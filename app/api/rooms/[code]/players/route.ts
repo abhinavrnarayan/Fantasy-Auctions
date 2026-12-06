@@ -1,12 +1,18 @@
+/**
+ * POST   /api/rooms/[code]/players — superadmin only: add rows to one room
+ * DELETE /api/rooms/[code]/players — superadmin only: remove lots from one room (refunds purses)
+ *
+ * Room admins no longer manage players. New rooms get the global pool (migration 018).
+ */
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 
 import { AppError } from "@/lib/domain/errors";
 import { playerUploadSchema, removePlayersSchema } from "@/lib/domain/schemas";
 import { readJson, handleRouteError } from "@/lib/server/api";
-import { requireApiUser, syncUserProfileFromAuthUser } from "@/lib/server/auth";
+import { requireSuperAdmin } from "@/lib/server/auth";
 import { insertPlayersIntoRoom } from "@/lib/server/player-import";
-import { getAuctionStateOnly, requireRoomAdmin, invalidateRoomCache } from "@/lib/server/room";
+import { findRoomByCode, getAuctionStateOnly, invalidateRoomCache } from "@/lib/server/room";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 
 export async function POST(
@@ -15,9 +21,9 @@ export async function POST(
 ) {
   try {
     const { code } = await context.params;
-    const authUser = await requireApiUser();
-    await syncUserProfileFromAuthUser(authUser);
-    const { room } = await requireRoomAdmin(code, authUser.id);
+    // The player pool is global: only the superadmin changes a room's players.
+    await requireSuperAdmin();
+    const room = await findRoomByCode(code);
     const input = await readJson(request, playerUploadSchema);
     const result = await insertPlayersIntoRoom(room, input.players);
 
@@ -38,9 +44,9 @@ export async function DELETE(
 ) {
   try {
     const { code } = await context.params;
-    const authUser = await requireApiUser();
-    await syncUserProfileFromAuthUser(authUser);
-    const { room } = await requireRoomAdmin(code, authUser.id);
+    // The player pool is global: only the superadmin changes a room's players.
+    await requireSuperAdmin();
+    const room = await findRoomByCode(code);
     const input = await readJson(request, removePlayersSchema);
     const admin = getSupabaseAdminClient();
     const auctionState = await getAuctionStateOnly(room.id);

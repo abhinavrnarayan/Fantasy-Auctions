@@ -61,7 +61,6 @@ export function ReadinessPanel({
   teams: Team[];
 }) {
   const router = useRouter();
-  const [pendingPlayerId, setPendingPlayerId] = useState<string | null>(null);
   const [pendingTeamId, setPendingTeamId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [openList, setOpenList] = useState<PlayerListKey>(null);
@@ -99,34 +98,6 @@ export function ReadinessPanel({
     () => players.filter((player) => player.status === "UNSOLD"),
     [players],
   );
-
-  async function removePlayer(player: Player) {
-    setPendingPlayerId(player.id);
-    setError(null);
-
-    try {
-      const response = await fetch(`/api/rooms/${roomCode}/players`, {
-        method: "DELETE",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          playerIds: [player.id],
-        }),
-      });
-
-      const payload = (await response.json()) as { error?: string };
-      if (!response.ok) {
-        throw new Error(payload.error ?? "Failed to remove player.");
-      }
-
-      router.refresh();
-    } catch (removeError) {
-      setError(toErrorMessage(removeError));
-    } finally {
-      setPendingPlayerId(null);
-    }
-  }
 
   async function updatePurse(teamId: string) {
     setPendingTeamId(teamId);
@@ -234,28 +205,6 @@ export function ReadinessPanel({
             </div>
           ) : null}
         </div>
-        {isAdmin ? (
-          <button
-            aria-label={`Remove ${player.name}`}
-            className="button ghost"
-            disabled={pendingPlayerId !== null}
-            onClick={() => {
-              if (!window.confirm(`Remove ${player.name} from this room?`)) return;
-              void removePlayer(player);
-            }}
-            style={{
-              minHeight: "30px",
-              minWidth: "30px",
-              padding: "0.2rem 0.45rem",
-              borderRadius: "999px",
-              fontSize: "0.85rem",
-              flexShrink: 0,
-            }}
-            type="button"
-          >
-            {pendingPlayerId === player.id ? "..." : "x"}
-          </button>
-        ) : null}
       </div>
     );
   }
@@ -496,7 +445,7 @@ export function ReadinessPanel({
         </div>
         <div className="subtle" style={{ fontSize: "0.8rem" }}>
           Click any count above to open the matching list.
-          {isAdmin ? " Admin can edit purse values and remove players here." : ""}
+          {isAdmin ? " Admin can edit purse values here. The player list comes from the global pool." : ""}
         </div>
       </div>
 

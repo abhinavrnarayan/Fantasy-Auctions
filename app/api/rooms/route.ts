@@ -5,6 +5,7 @@ import { createRoomSchema } from "@/lib/domain/schemas";
 import { AppError } from "@/lib/domain/errors";
 import { readJson, handleRouteError } from "@/lib/server/api";
 import { requireApiUser, syncUserProfileFromAuthUser } from "@/lib/server/auth";
+import { getPoolSettings, syncRoomFromCatalog } from "@/lib/server/player-pool";
 import { mapRoom } from "@/lib/server/room";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { generateRoomCode } from "@/lib/utils";
@@ -15,6 +16,7 @@ export async function POST(request: Request) {
     await syncUserProfileFromAuthUser(authUser);
     const input = await readJson(request, createRoomSchema);
     const admin = getSupabaseAdminClient();
+    const { season } = await getPoolSettings();
 
     let roomRow: Record<string, unknown> | null = null;
 
@@ -30,6 +32,7 @@ export async function POST(request: Request) {
           timer_seconds: input.timerSeconds,
           bid_increment: input.bidIncrement,
           owner_id: authUser.id,
+          season,
         })
         .select("*")
         .maybeSingle();
@@ -81,10 +84,19 @@ export async function POST(request: Request) {
       throw new AppError(auctionError.message, 500, "AUCTION_INIT_FAILED");
     }
 
+    // Every new room starts with the global player pool. The room still works
+    // if this fails: the superadmin can push the pool again from /admin.
+    let playersAdded = 0;
+    try {
+      playersAdded = (await syncRoomFromCatalog(room.id, room.code)).added;
+    } catch (poolError) {
+      console.error("[rooms] player pool fill failed", poolError);
+    }
+
     revalidatePath("/lobby");
     revalidatePath(`/room/${room.code}`);
 
-    return NextResponse.json({ room });
+    return NextResponse.json({ room, playersAdded });
   } catch (error) {
     return handleRouteError(error);
   }

@@ -8,7 +8,9 @@
  *   2. Keeps the source with the highest priority (rapidapi > cricsheet).
  *      Tie-break: latest accepted_at within same priority.
  *   3. Marks the other accepted rows of that match as accepted=false.
- *   4. Recalculates player stats for every affected room.
+ *   4. Does NOT touch player stats. Since migration 018 stats come from
+ *      global_match_results (lib/server/global-stats.ts), which already counts
+ *      each physical match once. This route only tidies the old per-room rows.
  *   5. Returns a detailed simulation report.
  *
  * Query params:
@@ -21,7 +23,6 @@ import { NextResponse } from "next/server";
 import { groupByMatch } from "@/lib/domain/match-identity";
 import { handleRouteError } from "@/lib/server/api";
 import { requireSuperAdmin } from "@/lib/server/auth";
-import { recalculateRoomStats } from "@/lib/server/score-push";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
@@ -151,7 +152,7 @@ export async function POST(request: Request) {
       }
 
       let pointsAfter: number | null = null;
-      let playersRecalculated: number | null = null;
+      const playersRecalculated: number | null = null; // stats are global now
 
       if (!dryRun && toRevoke.length > 0) {
         // Revoke the losers
@@ -164,10 +165,6 @@ export async function POST(request: Request) {
             .eq("source", source);
           if (revokeError) throw new Error(revokeError.message);
         }
-
-        // Recalculate stats for this room
-        const { playersUpdated } = await recalculateRoomStats(room.id, room.code);
-        playersRecalculated = playersUpdated;
 
         // Recompute points after
         const { data: remaining } = await admin

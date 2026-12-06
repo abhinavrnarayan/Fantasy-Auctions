@@ -67,6 +67,13 @@ function toClientMessage(status: number, code: string, originalMessage: string):
     "ROSTER_NOT_REPLACED",
     "ROOM_NOT_EMPTY",
     "RATE_LIMITED",
+    // Global player pool (migration 018)
+    "PLAYER_EXISTS",
+    "NO_SQUADS",
+    "API_NOT_CONFIGURED",
+    "BAD_PHOTO_TYPE",
+    "PHOTO_TOO_LARGE",
+    "POOL_IS_GLOBAL",
   ]);
 
   if (safePassthrough.has(code)) {

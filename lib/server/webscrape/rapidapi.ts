@@ -67,6 +67,8 @@ function get<T>(path: string, ttl = TTL.MATCH_LIST): Promise<T> {
 interface CricbuzzSeriesItem {
   id: string;
   name: string;
+  startDt?: string;
+  endDt?: string;
 }
 
 interface CricbuzzSeriesCategory {
@@ -113,7 +115,94 @@ export async function findIPLSeriesId(season: string): Promise<string> {
   );
 }
 
-interface CricbuzzMatch {
+export interface IPLSeriesInfo {
+  id: string;
+  name: string;
+  /** ISO dates, or null when Cricbuzz gives none. */
+  startDate: string | null;
+  endDate: string | null;
+}
+
+function toIsoDate(ms: string | undefined): string | null {
+  const value = Number(ms);
+  return Number.isFinite(value) && value > 0 ? new Date(value).toISOString().slice(0, 10) : null;
+}
+
+/** The IPL series of a season, with its dates. 1-3 API calls, cached. */
+export async function findIPLSeries(season: string): Promise<IPLSeriesInfo> {
+  const errors: string[] = [];
+  for (const category of ["league", "domestic", "international"]) {
+    try {
+      const data = await get<CricbuzzSeriesCategory>(`/series/v1/${category}`, TTL.SERIES_ID);
+      const found = extractSeries(data).find((series) => isIPLSeries(series.name ?? "", season));
+      if (found) {
+        return {
+          id: String(found.id),
+          name: found.name,
+          startDate: toIsoDate(found.startDt),
+          endDate: toIsoDate(found.endDt),
+        };
+      }
+    } catch (error) {
+      errors.push(`${category}: ${String(error)}`);
+    }
+  }
+  throw new Error(`IPL ${season} series not found on RapidAPI/Cricbuzz. ${errors.join(" | ")}`);
+}
+
+export interface CricbuzzSquadPlayer {
+  cricbuzzId: string;
+  name: string;
+  role: string;
+  teamName: string;
+  imageId: string | null;
+  battingStyle: string | null;
+  bowlingStyle: string | null;
+}
+
+// Shapes checked against real replies on 2026-12-07 (series 9249, IPL 2027):
+//   /series/v1/{id}/squads          → { squads: [{ isHeader } | { squadId, squadType: "Chennai Super Kings", teamId }] }
+//   /series/v1/{id}/squads/{squad}  → { player: [{ name: "BATTERS", isHeader } | { id, name, role, imageId, battingStyle, bowlingStyle }] }
+interface CricbuzzSquadList {
+  squads?: Array<{ squadId?: number; squadType?: string; isHeader?: boolean }>;
+}
+interface CricbuzzSquad {
+  player?: Array<{
+    id?: string | number;
+    name?: string;
+    role?: string;
+    imageId?: number | string;
+    battingStyle?: string;
+    bowlingStyle?: string;
+    isHeader?: boolean;
+  }>;
+}
+
+/** Every player of every team squad in a series. One call per team plus one. */
+export async function fetchSeriesSquadPlayers(seriesId: string): Promise<CricbuzzSquadPlayer[]> {
+  const list = await get<CricbuzzSquadList>(`/series/v1/${seriesId}/squads`, TTL.SERIES_ID);
+  const squads = (list.squads ?? []).filter((squad) => !squad.isHeader && squad.squadId);
+  const players: CricbuzzSquadPlayer[] = [];
+
+  for (const squad of squads) {
+    const data = await get<CricbuzzSquad>(`/series/v1/${seriesId}/squads/${squad.squadId}`, TTL.SERIES_ID);
+    for (const player of data.player ?? []) {
+      if (player.isHeader || player.id == null || !player.name) continue;
+      players.push({
+        cricbuzzId: String(player.id),
+        name: String(player.name).trim(),
+        role: String(player.role ?? "").trim(),
+        teamName: String(squad.squadType ?? "").trim(),
+        imageId: player.imageId != null ? String(player.imageId) : null,
+        battingStyle: player.battingStyle ?? null,
+        bowlingStyle: player.bowlingStyle ?? null,
+      });
+    }
+  }
+  return players;
+}
+
+export interface CricbuzzMatch {
   matchInfo?: {
     matchId?: number;
     startDate?: string;
@@ -125,7 +214,7 @@ interface CricbuzzMatch {
   };
 }
 
-function isCompletedMatch(match: CricbuzzMatch): boolean {
+export function isCompletedMatch(match: CricbuzzMatch): boolean {
   const state = match.matchInfo?.state?.trim().toLowerCase();
   const stateTitle = match.matchInfo?.stateTitle?.trim().toLowerCase();
   const status = match.matchInfo?.status?.trim().toLowerCase() ?? "";

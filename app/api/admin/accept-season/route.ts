@@ -2,8 +2,8 @@
  * POST /api/admin/accept-season
  *
  * Global admin only. Bulk-accepts all pending (unaccepted) global matches
- * for a season that have a single unambiguous source, then pushes each to
- * all rooms sequentially.
+ * for a season that have a single unambiguous source, then rebuilds the global
+ * season stats once (every room of the season follows).
  *
  * Body: { season: string, source?: string }
  *   source  — optional; if provided, only accepts rows from that source.
@@ -18,7 +18,7 @@ import { NextResponse } from "next/server";
 import { AppError } from "@/lib/domain/errors";
 import { handleRouteError } from "@/lib/server/api";
 import { requireSuperAdmin } from "@/lib/server/auth";
-import { pushMatchToAllRooms } from "@/lib/server/score-push";
+import { recomputeSeasonStats } from "@/lib/server/global-stats";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
@@ -67,14 +67,13 @@ export async function POST(request: Request) {
     }
 
     let accepted = 0;
-    let pushed = 0;
     const errors: string[] = [];
 
     for (const { matchId, source } of toAccept) {
       // Mark accepted, clear other sources
       const { error: acceptErr } = await admin
         .from("global_match_results")
-        .update({ accepted: true, accepted_at: new Date().toISOString() })
+        .update({ accepted: true, accepted_at: new Date().toISOString(), pushed_at: new Date().toISOString() })
         .eq("match_id", matchId)
         .eq("source", source);
 
@@ -86,20 +85,18 @@ export async function POST(request: Request) {
         .update({ accepted: false, accepted_at: null })
         .eq("match_id", matchId)
         .neq("source", source);
-
-      try {
-        await pushMatchToAllRooms(matchId, source);
-        pushed += 1;
-      } catch (pushErr) {
-        errors.push(`push ${matchId}: ${pushErr instanceof Error ? pushErr.message : String(pushErr)}`);
-      }
     }
+
+    // One global rebuild for the whole season instead of one push per match per room.
+    const result = await recomputeSeasonStats(season);
 
     return NextResponse.json({
       ok: true,
       season,
       accepted,
-      pushed,
+      pushed: accepted,
+      roomsUpdated: result.roomsUpdated,
+      unmatched: result.unmatched,
       errors: errors.length > 0 ? errors : undefined,
     });
   } catch (error) {

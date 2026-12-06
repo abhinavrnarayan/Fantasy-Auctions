@@ -6,6 +6,7 @@ import { AppError } from "@/lib/domain/errors";
 import { handleRouteError } from "@/lib/server/api";
 import { requireApiUser } from "@/lib/server/auth";
 import { requireRoomAdmin, invalidateRoomCache } from "@/lib/server/room";
+import { syncRoomFromCatalog } from "@/lib/server/player-pool";
 import { replaceRoomRoster, type RosterPlayer } from "@/lib/server/room-roster";
 import { uniqueShortCode } from "@/lib/utils";
 
@@ -205,6 +206,10 @@ export async function POST(
         : { phase: "COMPLETED", event: "RESULTS_IMPORTED" },
     );
 
+    // Link the imported players to the global pool by name so global stats reach
+    // them. add:false — an imported auction keeps exactly the sheet's players.
+    const pool = await syncRoomFromCatalog(room.id, room.code, { add: false });
+
     await invalidateRoomCache(room.id, room.code);
     revalidatePath(`/room/${room.code}`);
     revalidatePath(`/auction/${room.code}`);
@@ -216,6 +221,7 @@ export async function POST(
       soldPlayers: saved.squad,
       unsoldPlayers: unsoldRows.length,
       readyToContinue: hasRemainingAuctionPool,
+      linkedToPool: pool.linked,
     });
   } catch (error) {
     return handleRouteError(error);

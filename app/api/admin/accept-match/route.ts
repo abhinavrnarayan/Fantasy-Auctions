@@ -1,16 +1,16 @@
 /**
  * POST /api/admin/accept-match
  *
- * Global admin only. Accepts a single match-source pair and pushes
- * the stats to every room in the system.
+ * Global admin only. Accepts a single match-source pair, rebuilds the global
+ * season stats once and copies them into every room of the season.
  *
  * Body: { matchId: string, source: string }
  *
  * Flow:
  *  1. Mark global_match_results row as accepted
  *  2. Unaccept all other sources for the same matchId (one source per match)
- *  3. Call pushMatchToAllRooms() → upserts match_results + updates players.stats in all rooms
- *  4. Return { roomsUpdated, playersUpdated }
+ *  3. recomputeSeasonStats() → player_season_stats → players.stats in every room
+ *  4. Return { roomsUpdated, playersUpdated (lots changed), unmatched names }
  */
 
 import { NextResponse } from "next/server";
@@ -18,7 +18,7 @@ import { NextResponse } from "next/server";
 import { AppError } from "@/lib/domain/errors";
 import { handleRouteError } from "@/lib/server/api";
 import { requireSuperAdmin } from "@/lib/server/auth";
-import { pushMatchToAllRooms } from "@/lib/server/score-push";
+import { recomputeSeasonStats } from "@/lib/server/global-stats";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
@@ -54,10 +54,30 @@ export async function POST(request: Request) {
       .eq("match_id", matchId)
       .neq("source", source);
 
-    // Push to all rooms
-    const { roomsUpdated, playersUpdated } = await pushMatchToAllRooms(matchId, source);
+    const { data: row } = await admin
+      .from("global_match_results")
+      .select("season")
+      .eq("match_id", matchId)
+      .eq("source", source)
+      .maybeSingle();
+    if (!row) throw new AppError("Match not found.", 404, "MATCH_NOT_FOUND");
 
-    return NextResponse.json({ ok: true, matchId, source, roomsUpdated, playersUpdated });
+    // One global rebuild; every room of the season follows.
+    const result = await recomputeSeasonStats(String(row.season));
+    await admin
+      .from("global_match_results")
+      .update({ pushed_at: new Date().toISOString() })
+      .eq("match_id", matchId)
+      .eq("source", source);
+
+    return NextResponse.json({
+      ok: true,
+      matchId,
+      source,
+      roomsUpdated: result.roomsUpdated,
+      playersUpdated: result.lotsUpdated,
+      unmatched: result.unmatched,
+    });
   } catch (error) {
     return handleRouteError(error);
   }

@@ -3,16 +3,11 @@ import { SiteLogo } from "@/components/site-logo";
 
 import { ResultsBoard } from "@/components/results/results-board";
 import { ResultsExportBar } from "@/components/results/results-export-bar";
-import { ResultsResetButton } from "@/components/results/results-reset-button";
-import { UpdateScoresButton } from "@/components/results/update-scores-button";
-import { CollapsibleSection } from "@/components/room/collapsible-section";
-import { LiveScoreSyncDrawer } from "@/components/room/live-score-sync-drawer";
-import { PointsSyncPanel } from "@/components/room/points-sync-panel";
 import { hasSecretKeyEnv } from "@/lib/config";
 import { requireSessionUser } from "@/lib/server/auth";
+import { getLastStatsUpdate } from "@/lib/server/global-stats";
 import { getResultsSnapshot } from "@/lib/server/queries";
 import { showRoomNotFound } from "@/lib/server/room-page";
-import { getFeatureFlags } from "@/lib/server/settings";
 
 export default async function ResultsPage({
   params,
@@ -38,9 +33,9 @@ export default async function ResultsPage({
     );
   }
 
-  const [snapshot, flags] = await Promise.all([
+  const [snapshot, lastStatsUpdate] = await Promise.all([
     getResultsSnapshot(code, user).catch(showRoomNotFound),
-    getFeatureFlags(),
+    getLastStatsUpdate().catch(() => null),
   ]);
 
   if (!snapshot) {
@@ -75,14 +70,6 @@ export default async function ResultsPage({
           <Link className="button secondary" href={`/auction/${snapshot.room.code}`}>
             Auction
           </Link>
-          {/* Visible to all members when superadmin has the flag enabled,
-              or always to admins (they can use Reset Points for a full rebuild) */}
-          {(flags.user_score_fetch || snapshot.currentMember?.isAdmin) ? (
-            <UpdateScoresButton roomCode={snapshot.room.code} />
-          ) : null}
-          {snapshot.currentMember?.isAdmin ? (
-            <ResultsResetButton roomCode={snapshot.room.code} />
-          ) : null}
         </div>
       </div>
       <div style={{ display: "flex", justifyContent: "flex-end", padding: "0 0 0.5rem" }}>
@@ -90,29 +77,10 @@ export default async function ResultsPage({
       </div>
       <ResultsBoard snapshot={snapshot} />
 
-      {snapshot.currentMember?.isAdmin ? (
-        <div style={{ marginTop: "1rem", display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-          <CollapsibleSection
-            title="Score Sync"
-            eyebrow="Points management"
-            accentColor="rgba(99,102,241,0.3)"
-          >
-            <p className="subtle" style={{ marginBottom: "1rem", fontSize: "0.88rem" }}>
-              Reset clears all player points. Update Scores rebuilds from stored match data.
-            </p>
-            <PointsSyncPanel roomCode={snapshot.room.code} />
-          </CollapsibleSection>
-
-          <LiveScoreSyncDrawer
-            roomCode={snapshot.room.code}
-            initialProviders={[
-              { id: "rapidapi", label: "RapidAPI / Cricbuzz", configured: Boolean(process.env.RAPIDAPI_KEY || process.env.RAPIDAPI_KEY_2) },
-              { id: "cricsheet", label: "Cricsheet (ball-by-ball)", configured: true },
-            ]}
-          />
-
-        </div>
-      ) : null}
+      <p className="subtle" style={{ marginTop: "1rem", fontSize: "0.82rem" }}>
+        Player points update automatically after each IPL match, for every room.
+        {lastStatsUpdate ? ` Last update: ${new Date(lastStatsUpdate).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })} IST.` : ""}
+      </p>
     </main>
   );
 }

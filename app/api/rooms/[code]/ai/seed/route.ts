@@ -1,16 +1,35 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
-import * as fs from "fs";
-import * as path from "path";
 
 import { AppError } from "@/lib/domain/errors";
 import { handleRouteError } from "@/lib/server/api";
 import { requireApiUser } from "@/lib/server/auth";
+import { syncRoomFromCatalog } from "@/lib/server/player-pool";
 import { getRoomEntities, requireRoomAdmin, invalidateRoomCache } from "@/lib/server/room";
-import { replaceRoomRoster } from "@/lib/server/room-roster";
+import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 
+const DEFAULT_TEAMS = [
+  { name: "Chennai Super Kings", shortCode: "CSK" },
+  { name: "Mumbai Indians", shortCode: "MI" },
+  { name: "Royal Challengers Bengaluru", shortCode: "RCB" },
+  { name: "Kolkata Knight Riders", shortCode: "KKR" },
+  { name: "Sunrisers Hyderabad", shortCode: "SRH" },
+  { name: "Rajasthan Royals", shortCode: "RR" },
+  { name: "Gujarat Titans", shortCode: "GT" },
+  { name: "Lucknow Super Giants", shortCode: "LSG" },
+  { name: "Delhi Capitals", shortCode: "DC" },
+  { name: "Punjab Kings", shortCode: "PBKS" },
+];
+
+/**
+ * POST /api/rooms/[code]/ai/seed
+ *
+ * Room admin. Adds the 10 IPL teams to a room that has none. Players come from
+ * the global pool (the room got them when it was created); any pool player the
+ * room is missing is added while the auction has not started.
+ */
 export async function POST(
-  request: Request,
+  _request: Request,
   context: { params: Promise<{ code: string }> },
 ) {
   try {
@@ -18,66 +37,35 @@ export async function POST(
     const authUser = await requireApiUser();
     const { room } = await requireRoomAdmin(code, authUser.id);
 
-    // Seeding replaces every team and player, so it only fills an empty room.
-    // The default pool and default team loaders follow the same rule.
     const existing = await getRoomEntities(room.id, true);
-    if (existing.teams.length > 0 || existing.players.length > 0) {
+    if (existing.teams.length > 0) {
       throw new AppError(
-        "This room already has teams or players. The seed only fills an empty room.",
+        "This room already has teams. The seed only fills a room without teams.",
         400,
         "ROOM_NOT_EMPTY",
       );
     }
 
-    // 1. Create standard 10 teams
-    const defaultTeams = [
-      { name: "Chennai Super Kings", shortCode: "CSK" },
-      { name: "Mumbai Indians", shortCode: "MI" },
-      { name: "Royal Challengers Bengaluru", shortCode: "RCB" },
-      { name: "Kolkata Knight Riders", shortCode: "KKR" },
-      { name: "Sunrisers Hyderabad", shortCode: "SRH" },
-      { name: "Rajasthan Royals", shortCode: "RR" },
-      { name: "Gujarat Titans", shortCode: "GT" },
-      { name: "Lucknow Super Giants", shortCode: "LSG" },
-      { name: "Delhi Capitals", shortCode: "DC" },
-      { name: "Punjab Kings", shortCode: "PBKS" },
-    ];
+    const admin = getSupabaseAdminClient();
+    const { error } = await admin.from("teams").insert(
+      DEFAULT_TEAMS.map((team) => ({
+        room_id: room.id,
+        name: team.name,
+        short_code: team.shortCode,
+        purse_remaining: room.purse,
+        squad_limit: room.squadSize,
+      })),
+    );
+    if (error) throw new AppError(error.message, 500, "TEAM_CREATE_FAILED");
 
-    const teamRows = defaultTeams.map((t) => ({
-      name: t.name,
-      short_code: t.shortCode,
-      purse_remaining: room.purse,
-      squad_limit: room.squadSize,
-    }));
-
-    // 2. Read players from file
-    const filePath = path.join(process.cwd(), "data", "default-player-pool.json");
-    if (!fs.existsSync(filePath)) {
-       throw new AppError("Default player pool JSON file is missing from data directory.", 404);
-    }
-
-    const rawData = fs.readFileSync(filePath, "utf-8");
-    const parsedPlayers = JSON.parse(rawData) as any[];
-
-    // 3. Replace teams and players in one transaction
-    const playerRows = parsedPlayers.map((p, i) => ({
-      name: p.name,
-      role: p.role ?? "All-Rounder",
-      base_price: p.basePrice ?? 10,
-      status: "AVAILABLE" as const,
-      order_index: i + 1,
-      stats: { ipl_team: p.iplTeam ?? null },
-      team_name: null,
-      sold_price: null,
-    }));
-
-    await replaceRoomRoster(room.id, teamRows, playerRows);
+    const pool = await syncRoomFromCatalog(room.id, room.code);
+    const players = existing.players.length + pool.added;
 
     await invalidateRoomCache(room.id, room.code);
     revalidatePath(`/room/${room.code}`);
     revalidatePath(`/auction/${room.code}`);
 
-    return NextResponse.json({ ok: true, teamsImported: teamRows.length, playersImported: playerRows.length });
+    return NextResponse.json({ ok: true, teamsImported: DEFAULT_TEAMS.length, playersImported: players });
   } catch (error) {
     return handleRouteError(error);
   }

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toErrorMessage } from "@/lib/utils";
 import { auctionPhaseLabel } from "@/lib/domain/types";
-import { AdminPlayersForm } from "@/components/admin/admin-players-form";
+import { PlayerPoolPanel } from "@/components/admin/player-pool-panel";
 import { UploadTeamsForm } from "@/components/room/upload-teams-form";
 import { DrawerSection } from "@/components/room/drawer-section";
 
@@ -490,7 +490,7 @@ function PointsManagementPanel() {
       const res = await fetch("/api/admin/recalculate-points", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(scope ? { roomCode: scope } : {}),
+        body: JSON.stringify({}),
       });
       const data = (await res.json()) as {
         ok: boolean;
@@ -521,7 +521,7 @@ function PointsManagementPanel() {
       <p className="subtle" style={{ marginBottom: "1rem", fontSize: "0.88rem" }}>
         <strong>Reset points</strong> zeroes player stats but keeps match data — follow with Update Points to rebuild.
         <br />
-        <strong>Update points</strong> rebuilds from all accepted match results.
+        <strong>Update points</strong> rebuilds the global season stats from all accepted matches and copies them into every room.
       </p>
 
       <div className="field" style={{ marginBottom: "1rem", maxWidth: "320px" }}>
@@ -594,7 +594,7 @@ function PointsManagementPanel() {
           disabled={busy}
           type="button"
         >
-          {recalculating ? "Recalculating…" : `Update points — ${scopeLabel}`}
+          {recalculating ? "Recalculating…" : "Update points — all rooms"}
         </button>
       </div>
 
@@ -701,10 +701,11 @@ function PlayersTeamsTab() {
         <span className="eyebrow">Global — affects every room</span>
         <h2 style={{ marginTop: "0.4rem", marginBottom: "0.5rem" }}>Player Pool</h2>
         <p className="subtle" style={{ marginBottom: "1rem", fontSize: "0.88rem" }}>
-          The player list is shared across all rooms. Uploading here pushes to every room simultaneously.
-          Room admins cannot modify this list.
+          The one player list for the whole app. Every new room starts with the players marked
+          &quot;in pool&quot;. Room admins cannot change it. Match stats are summed here once and
+          copied into every room, so each team gets the points of the players it bought.
         </p>
-        <AdminPlayersForm />
+        <PlayerPoolPanel />
       </div>
 
       {/* Per-room team upload */}
@@ -1484,122 +1485,10 @@ function DangerZonePanel() {
 }
 
 function SettingsTab() {
-  const [flags, setFlags] = useState<{ user_score_fetch: boolean } | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    async function load() {
-      try {
-        const res = await fetch("/api/admin/settings");
-        const data = (await res.json()) as { ok: boolean; flags?: { user_score_fetch: boolean } };
-        if (data.ok && data.flags) setFlags(data.flags);
-      } catch { /* ignore */ } finally {
-        setLoading(false);
-      }
-    }
-    void load();
-  }, []);
-
-  async function toggle(flag: "user_score_fetch", value: boolean) {
-    setSaving(true);
-    setMessage(null);
-    setError(null);
-    try {
-      const res = await fetch("/api/admin/settings", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ [flag]: value }),
-      });
-      const data = (await res.json()) as { ok: boolean; flags?: typeof flags; error?: string };
-      if (!res.ok || !data.ok) throw new Error(data.error ?? "Save failed.");
-      if (data.flags) setFlags(data.flags);
-      setMessage("Settings saved.");
-    } catch (err) {
-      setError(toErrorMessage(err));
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  if (loading) return <div className="subtle" style={{ padding: "2rem" }}>Loading settings…</div>;
-
+  // The old "User Score Updates" switch is gone: since migration 018 points
+  // update globally (Player Pool tab → daily stats job), never per room.
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
-      <div
-        className="panel"
-        style={{ borderColor: "rgba(99,102,241,0.2)", background: "rgba(99,102,241,0.03)" }}
-      >
-        <span className="eyebrow">Feature Flags</span>
-        <h2 style={{ marginTop: "0.4rem", marginBottom: "0.5rem" }}>User Permissions</h2>
-        <p className="subtle" style={{ marginBottom: "1.25rem", fontSize: "0.88rem" }}>
-          Control which features are accessible to regular room members.
-        </p>
-
-        {message && <div className="notice success" style={{ marginBottom: "0.75rem" }}>{message}</div>}
-        {error   && <div className="notice warning" style={{ marginBottom: "0.75rem" }}>{error}</div>}
-
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            padding: "1rem",
-            borderRadius: "8px",
-            border: "1px solid rgba(255,255,255,0.08)",
-            background: "rgba(255,255,255,0.02)",
-          }}
-        >
-          <div>
-            <div style={{ fontWeight: 600, fontSize: "0.95rem", marginBottom: "0.2rem" }}>
-              User Score Updates
-            </div>
-            <div className="subtle" style={{ fontSize: "0.82rem" }}>
-              When ON — all room members see &ldquo;Update Scores&rdquo; on the results page.
-              <br />
-              When OFF — hidden for regular members. Room admins always see it regardless.
-            </div>
-          </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={!!flags?.user_score_fetch}
-            disabled={saving || !flags}
-            onClick={() => flags && void toggle("user_score_fetch", !flags.user_score_fetch)}
-            style={{
-              marginLeft: "1.5rem",
-              flexShrink: 0,
-              width: "52px",
-              height: "28px",
-              borderRadius: "14px",
-              border: "none",
-              cursor: saving ? "not-allowed" : "pointer",
-              background: flags?.user_score_fetch ? "var(--accent, #7468ff)" : "rgba(255,255,255,0.12)",
-              position: "relative",
-              transition: "background 0.2s",
-              opacity: saving ? 0.6 : 1,
-            }}
-            aria-label={flags?.user_score_fetch ? "Disable user score updates" : "Enable user score updates"}
-          >
-            <span
-              style={{
-                position: "absolute",
-                top: "3px",
-                left: flags?.user_score_fetch ? "26px" : "3px",
-                width: "22px",
-                height: "22px",
-                borderRadius: "50%",
-                background: "#fff",
-                transition: "left 0.2s",
-                display: "block",
-              }}
-            />
-          </button>
-        </div>
-      </div>
-
       <DangerZonePanel />
     </div>
   );

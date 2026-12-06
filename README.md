@@ -78,8 +78,9 @@ Fantasy points follow the rules in [`IPL-AUCTION-26/RULES.MD`](IPL-AUCTION-26/RU
 
 ### Teams and players
 
-- Upload teams and players from **CSV** or **Excel** (PapaParse + SheetJS; dynamic import for bundle size).
-- Load a built-in default IPL player pool (global admin) or room-scoped defaults where applicable.
+- **One global player pool**, managed only by the superadmin: import IPL squads from Cricbuzz (RapidAPI), import the built-in IPL 2026 list or a CSV/Excel file, or add players one by one with role, IPL team, nationality, base price and photo.
+- **Every new room starts with the pool**: all active pool players become auction lots (base price from the pool, or the room increment). Room admins cannot add or remove players.
+- Upload **teams** from CSV or Excel (PapaParse + SheetJS; dynamic import for bundle size).
 - Assign **team owners** so members manage their own squads and round-interest ballots.
 - **My team** panel for owned squads.
 
@@ -90,12 +91,12 @@ Fantasy points follow the rules in [`IPL-AUCTION-26/RULES.MD`](IPL-AUCTION-26/RU
 - **Export to CSV** or **Excel** (leaderboard + player stats sheets).
 - Import past results where supported.
 
-### Room admin tools
+### Player stats (global, automatic)
 
-- **Reset points** / **update scores** — zero or rebuild `players.stats` from accepted `match_results` for the room.
-- **Per-room Cricsheet sync** — auto-fetch season ZIP, upload ZIP, or upload single match JSON (drawer UI).
-- **Live score sync** — fetch RapidAPI scorecards, compare sources per match, accept or undo acceptance, manual overrides (drawer UI).
-- Incremental sync skips matches already accepted for the same `match_id::source` key.
+- A **daily cron job** (`vercel.json` → `GET /api/cron/player-stats`, 18:45 UTC / 00:15 IST, guarded by `CRON_SECRET`) fetches scorecards of newly finished IPL matches from Cricbuzz and accepts them.
+- Stats are summed **once per player per season** (`player_season_stats`) and copied into every room of that season in one statement, so each team gets the points of the players it bought.
+- The job makes **no API calls outside the season dates** or when switched off, and fetches only new scorecards (quota-friendly).
+- Rooms no longer run their own score syncs; the results page shows the time of the last update.
 
 ### UX and accessibility
 
@@ -115,12 +116,12 @@ A separate **global administration module** exists for **superadmin** operators 
 
 | Area | Capabilities |
 |------|----------------|
-| **Score sync** | Cricsheet: auto-fetch IPL ZIP, upload ZIP, or upload single match JSON. Live: RapidAPI / Cricbuzz fetch into `global_match_results`. Accept one match or bulk-accept a season; scores propagate to all rooms via `pushMatchToAllRooms()`. |
+| **Score sync** | Cricsheet: auto-fetch IPL ZIP, upload ZIP, or upload single match JSON. Live: RapidAPI / Cricbuzz fetch into `global_match_results`. Accept one match or bulk-accept a season; one global rebuild (`recomputeSeasonStats()`) reaches every room. |
 | **Rooms overview** | List rooms with player/team/member counts and last sync metadata. |
-| **Players and teams** | Push default IPL pool or file upload to **all** rooms; remove player by name or clear all rooms globally. |
+| **Player pool** | Season, daily stats job switch, Cricbuzz / built-in / file import, manual add with photo upload, edit, delete, push pool to rooms, fetch or rebuild stats, recent job runs. Per-room team upload. |
 | **Players and points** | Per-room searchable table: rank, name, IPL team, role, sold status, fantasy team, total points. |
 | **Score correction** | Select room + player; edit individual stat fields; save via PATCH. |
-| **Points management** | Reset or recalculate points for one room or all rooms. |
+| **Points management** | Reset points for one room or all rooms; rebuild the global season stats. |
 | **Superadmin management** | Grant or revoke superadmin by email. |
 | **Settings** | App settings; danger zone with two-step **DB reset** (must type `RESET` to confirm). |
 | **Diagnostics** | Bid timing summary (p50/p95 latency) for production tuning. |
@@ -130,9 +131,9 @@ A separate **global administration module** exists for **superadmin** operators 
 | Capability | Room admin | Global admin |
 |------------|:----------:|:------------:|
 | Run live auction, trades, skip votes | Yes | Yes |
-| Reset / update points for own room | Yes | Yes (one or all rooms) |
-| Per-room Cricsheet / live score drawers | Yes | Yes |
-| Upload or change player pool / teams for a room | No | Yes (global push) |
+| Update points | No (automatic) | Yes (global rebuild) |
+| Add, edit or remove players | No | Yes (global pool) |
+| Upload team lists for a room | No | Yes (admin panel) |
 | Ingest scores once and push to all rooms | No | Yes |
 | Grant superadmin access | No | Yes |
 | Full database reset | No | Yes (settings danger zone) |
