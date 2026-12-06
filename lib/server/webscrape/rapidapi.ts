@@ -147,6 +147,17 @@ export async function findIPLSeries(season: string): Promise<IPLSeriesInfo> {
       errors.push(`${category}: ${String(error)}`);
     }
   }
+  // A finished season leaves the current lists; the archive keeps it
+  // (checked 2026-12-07: IPL 2026 = series 9241 only in /series/v1/archives/league?year=2026).
+  try {
+    const data = await get<CricbuzzSeriesCategory>(`/series/v1/archives/league?year=${encodeURIComponent(season)}`, TTL.SERIES_ID);
+    const found = extractSeries(data).find((series) => isIPLSeries(series.name ?? "", season));
+    if (found) {
+      return { id: String(found.id), name: found.name, startDate: toIsoDate(found.startDt), endDate: toIsoDate(found.endDt) };
+    }
+  } catch (error) {
+    errors.push(`archive: ${String(error)}`);
+  }
   throw new Error(`IPL ${season} series not found on RapidAPI/Cricbuzz. ${errors.join(" | ")}`);
 }
 
