@@ -1,6 +1,7 @@
 /**
  * GET  /api/admin/player-stats?roomCode=X  — list all players in a room with their stats + computed points
- * PATCH /api/admin/player-stats            — overwrite a player's stats (score correction)
+ * PATCH /api/admin/player-stats            — score correction. For a pool player it is global
+ *                                            (every room, kept after rebuilds); otherwise one room.
  *   Body: { roomCode: string, playerId: string, stats: Record<string, unknown> }
  *   Replaces players.stats JSONB entirely. Call GET first to build the full stats object.
  */
@@ -12,6 +13,7 @@ import { scorePlayer } from "@/lib/domain/scoring";
 import type { Player } from "@/lib/domain/types";
 import { handleRouteError } from "@/lib/server/api";
 import { requireSuperAdmin } from "@/lib/server/auth";
+import { correctSeasonStats } from "@/lib/server/global-stats";
 import { invalidateRoomCache } from "@/lib/server/room";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 
@@ -111,11 +113,25 @@ export async function PATCH(request: Request) {
 
     const { data: room, error: roomError } = await admin
       .from("rooms")
-      .select("id, code")
+      .select("id, code, season")
       .eq("code", roomCode)
       .maybeSingle();
     if (roomError) throw new AppError(roomError.message, 500, "DB_QUERY_FAILED");
     if (!room) throw new AppError(`Room not found: ${roomCode}`, 404, "NOT_FOUND");
+
+    // A pool player: the correction is global and survives every later rebuild.
+    const { data: lot } = await admin
+      .from("players")
+      .select("catalog_player_id")
+      .eq("id", playerId)
+      .eq("room_id", room.id)
+      .maybeSingle();
+    if (lot?.catalog_player_id && room.season) {
+      const result = await correctSeasonStats(String(lot.catalog_player_id), String(room.season), stats);
+      return NextResponse.json({ ok: true, global: true, roomsUpdated: result.roomsUpdated });
+    }
+
+    // A lot outside the pool (e.g. an imported name with no match): this room only.
 
     const { error: updateError } = await admin
       .from("players")

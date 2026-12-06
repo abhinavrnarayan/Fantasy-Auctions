@@ -1068,9 +1068,11 @@ function ScoreCorrectionTab() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ roomCode: selectedRoomCode, playerId: selectedPlayerId, stats: merged }),
       });
-      const data = (await res.json()) as { ok: boolean; error?: string };
+      const data = (await res.json()) as { ok: boolean; error?: string; global?: boolean; roomsUpdated?: number };
       if (!res.ok || !data.ok) throw new Error(data.error ?? "Save failed.");
-      setMessage("Stats saved.");
+      setMessage(data.global
+        ? `Stats saved for every room of the season (${data.roomsUpdated ?? 0} rooms changed).`
+        : "Stats saved for this room only (player is not in the global pool).");
       setPlayers((prev) =>
         prev.map((p) => (p.id === selectedPlayerId ? { ...p, stats: merged } : p)),
       );

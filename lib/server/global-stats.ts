@@ -145,6 +145,19 @@ export async function recomputeSeasonStats(season: string): Promise<SeasonStatsR
     byPlayer.set(playerId, total);
   }
 
+  // Superadmin corrections are differences on top of the match totals.
+  const { data: adjustments, error: adjustmentError } = await admin
+    .from("player_stat_adjustments")
+    .select("player_id, delta")
+    .eq("season", season);
+  if (adjustmentError) throw new AppError(adjustmentError.message, 500, "DB_QUERY_FAILED");
+  for (const row of adjustments ?? []) {
+    const id = String(row.player_id);
+    const total = byPlayer.get(id) ?? {};
+    addStats(total, (row.delta ?? {}) as PlayerStats);
+    byPlayer.set(id, total);
+  }
+
   const payload = catalog.map((player) => ({
     player_id: player.id,
     stats: buildSeasonStatsPayload({}, byPlayer.get(player.id)),
@@ -171,6 +184,44 @@ export async function recomputeSeasonStats(season: string): Promise<SeasonStatsR
     roomsUpdated: rooms.length,
     unmatched: unmatched.sort(),
   };
+}
+
+/** The scoring fields of a season row (everything buildSeasonStatsPayload writes). */
+const SCORING_FIELDS = Object.keys(buildSeasonStatsPayload({}, undefined));
+
+/**
+ * Superadmin score correction for one catalog player. `edited` holds the totals the
+ * admin wants to see now; the difference to the current totals is stored, so new
+ * matches still add on top. Every room of the season follows.
+ */
+export async function correctSeasonStats(playerId: string, season: string, edited: Record<string, unknown>) {
+  const admin = getSupabaseAdminClient();
+  const [{ data: current, error: currentError }, { data: existing, error: existingError }] = await Promise.all([
+    admin.from("player_season_stats").select("stats").eq("player_id", playerId).eq("season", season).maybeSingle(),
+    admin.from("player_stat_adjustments").select("delta").eq("player_id", playerId).eq("season", season).maybeSingle(),
+  ]);
+  if (currentError || existingError) {
+    throw new AppError((currentError ?? existingError)!.message, 500, "DB_QUERY_FAILED");
+  }
+
+  const now = (current?.stats ?? {}) as Record<string, unknown>;
+  const delta: Record<string, number> = { ...((existing?.delta ?? {}) as Record<string, number>) };
+  for (const field of SCORING_FIELDS) {
+    if (!(field in edited)) continue;
+    const wanted = Number(edited[field]);
+    if (!Number.isFinite(wanted)) continue;
+    const change = wanted - Number(now[field] ?? 0);
+    const next = (delta[field] ?? 0) + change;
+    if (next === 0) delete delta[field];
+    else delta[field] = next;
+  }
+
+  const { error } = await admin.from("player_stat_adjustments").upsert(
+    { player_id: playerId, season, delta, updated_at: new Date().toISOString() },
+    { onConflict: "player_id,season" },
+  );
+  if (error) throw new AppError(error.message, 500, "DB_QUERY_FAILED");
+  return recomputeSeasonStats(season);
 }
 
 // ── The stats job ────────────────────────────────────────────────────────────
