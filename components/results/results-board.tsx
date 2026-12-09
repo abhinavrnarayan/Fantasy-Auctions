@@ -7,6 +7,15 @@ import type { ResultsSnapshot } from "@/lib/domain/types";
 import { fadeUp, staggerContainer, spring, slideRight } from "@/lib/animations";
 import { AnimatedNumber } from "@/components/ui/animated-number";
 import { DrawerSection } from "@/components/room/drawer-section";
+import {
+  BrushDivider,
+  EnsoWatermark,
+  HankoSeal,
+  KintsugiCorner,
+  KintsugiSeam,
+  SeigaihaCorner,
+  SumiLandscapeWatermark,
+} from "@/components/wabi-sabi-ornaments";
 import { formatCurrency, formatCurrencyShort } from "@/lib/utils";
 
 export function ResultsBoard({ snapshot }: { snapshot: ResultsSnapshot }) {
@@ -60,27 +69,37 @@ export function ResultsBoard({ snapshot }: { snapshot: ResultsSnapshot }) {
     <div className="grid" style={{ marginTop: "1rem" }}>
       {/* Hero stats */}
       <motion.section
-        className="panel"
+        className="panel wabi-surface-warm"
         variants={reduced ? undefined : staggerContainer(0.1)}
         initial={reduced ? undefined : "hidden"}
         animate={reduced ? undefined : "visible"}
       >
-        <motion.span className="eyebrow" variants={reduced ? undefined : fadeUp}>
-          Results centre
-        </motion.span>
-        <motion.h1
-          className="page-title"
-          style={{ fontSize: "clamp(1.6rem, 6vw, 3rem)", marginTop: "0.5rem" }}
-          variants={reduced ? undefined : fadeUp}
-        >
-          {snapshot.room.name}
-        </motion.h1>
-        <motion.p className="subtle results-hero-copy" variants={reduced ? undefined : fadeUp}>
-          Follow the overall standings, top fantasy scorers, and each squad in a team-style leaderboard view.
-        </motion.p>
+        <KintsugiCorner position="top-right" />
+        <SumiLandscapeWatermark variant="pine" />
+        <div style={{ position: "relative", zIndex: 1 }}>
+          <div style={{ display: "inline-flex", alignItems: "center", gap: "0.55rem" }}>
+            <HankoSeal variant="compass" size={24} />
+            <motion.span className="eyebrow" variants={reduced ? undefined : fadeUp}>
+              Results centre
+            </motion.span>
+          </div>
+          <motion.h1
+            className="page-title"
+            style={{ fontSize: "clamp(1.6rem, 6vw, 3rem)", marginTop: "0.5rem" }}
+            variants={reduced ? undefined : fadeUp}
+          >
+            {snapshot.room.name}
+          </motion.h1>
+          <motion.p className="subtle results-hero-copy" variants={reduced ? undefined : fadeUp}>
+            Follow the overall standings, top fantasy scorers, and each squad in a team-style leaderboard view.
+          </motion.p>
+          <div style={{ marginTop: "0.75rem" }}>
+            <KintsugiSeam />
+          </div>
+        </div>
         <motion.div
           className="stats-strip"
-          style={{ marginTop: "1rem" }}
+          style={{ marginTop: "0.85rem", position: "relative", zIndex: 1 }}
           variants={reduced ? undefined : staggerContainer(0.08, 0.3)}
         >
           {[
@@ -99,13 +118,17 @@ export function ResultsBoard({ snapshot }: { snapshot: ResultsSnapshot }) {
 
       {/* Leaderboard + Top scorers */}
       <section className="grid two results-top-grid">
-        <div className="panel results-panel-accent">
-          <div className="results-panel-head">
+        <div className="panel results-panel-accent" style={{ position: "relative", overflow: "hidden" }}>
+          <SeigaihaCorner position="bottom-right" />
+          <div className="results-panel-head" style={{ position: "relative", zIndex: 1 }}>
             <div>
               <span className="eyebrow">General leaderboard</span>
               <h2 style={{ marginBottom: "0.15rem" }}>Overall rankings</h2>
             </div>
             {topTeam ? <span className="pill highlight">Leader: {topTeam.teamName}</span> : null}
+          </div>
+          <div style={{ position: "relative", zIndex: 1, marginBottom: "0.75rem" }}>
+            <BrushDivider />
           </div>
           <motion.div
             className="leaderboard results-leaderboard"
@@ -119,7 +142,7 @@ export function ResultsBoard({ snapshot }: { snapshot: ResultsSnapshot }) {
                 key={teamScore.teamId}
                 variants={reduced ? undefined : slideRight}
                 transition={spring.smooth}
-                whileHover={reduced ? undefined : { x: 4, backgroundColor: "rgba(99,102,241,0.06)" }}
+                whileHover={reduced ? undefined : { x: 4, backgroundColor: "rgba(212,115,72,0.08)" }}
               >
                 <motion.div
                   className={`results-rank-chip rank-${teamScore.rank <= 3 ? teamScore.rank : "rest"}`}
@@ -148,12 +171,16 @@ export function ResultsBoard({ snapshot }: { snapshot: ResultsSnapshot }) {
           </motion.div>
         </div>
 
-        <div className="panel results-panel-accent">
-          <div className="results-panel-head">
+        <div className="panel results-panel-accent" style={{ position: "relative", overflow: "hidden" }}>
+          <EnsoWatermark size={76} />
+          <div className="results-panel-head" style={{ position: "relative", zIndex: 1 }}>
             <div>
               <span className="eyebrow">Top scorers</span>
               <h2 style={{ marginBottom: "0.15rem" }}>Best players across teams</h2>
             </div>
+          </div>
+          <div style={{ position: "relative", zIndex: 1, marginBottom: "0.75rem" }}>
+            <BrushDivider />
           </div>
           <motion.div
             className="results-top-scorers"
@@ -200,7 +227,7 @@ export function ResultsBoard({ snapshot }: { snapshot: ResultsSnapshot }) {
             <span className="pill">{snapshot.squads.length} players sold</span>
           </div>
         }
-        accentColor="rgba(99,102,241,0.2)"
+        accentColor="var(--panel-border)"
         width="min(1100px, 100vw)"
       >
         <div className="results-team-board-grid">
@@ -208,12 +235,14 @@ export function ResultsBoard({ snapshot }: { snapshot: ResultsSnapshot }) {
             <motion.article
               className="results-team-card"
               key={teamScore.teamId}
+              style={{ position: "relative", overflow: "hidden" }}
               initial={reduced ? undefined : { opacity: 0, y: 12 }}
               animate={reduced ? undefined : { opacity: 1, y: 0 }}
-              whileHover={reduced ? undefined : { y: -3, boxShadow: "0 16px 40px rgba(99,102,241,0.14)" }}
+              whileHover={reduced ? undefined : { y: -3, boxShadow: "0 14px 36px rgba(212,115,72,0.12)" }}
               transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             >
-              <div className="results-team-card-head">
+              <SeigaihaCorner position="bottom-right" />
+              <div className="results-team-card-head" style={{ position: "relative", zIndex: 1 }}>
                 <div>
                   <div className="results-team-chip">{teamScore.shortCode}</div>
                   <h3 style={{ margin: "0.55rem 0 0.15rem" }}>{teamScore.teamName}</h3>
@@ -265,7 +294,7 @@ export function ResultsBoard({ snapshot }: { snapshot: ResultsSnapshot }) {
               <span className="pill">{snapshot.squads.length} players</span>
             </div>
           }
-          accentColor="rgba(255,255,255,0.08)"
+          accentColor="var(--panel-border)"
           width="min(680px, 100vw)"
         >
           <div className="card-list">
@@ -297,7 +326,7 @@ export function ResultsBoard({ snapshot }: { snapshot: ResultsSnapshot }) {
               <span className="pill">{snapshot.trades.length} trade{snapshot.trades.length !== 1 ? "s" : ""}</span>
             </div>
           }
-          accentColor="rgba(255,255,255,0.08)"
+          accentColor="var(--panel-border)"
           width="min(560px, 100vw)"
         >
           {snapshot.trades.length === 0 ? (

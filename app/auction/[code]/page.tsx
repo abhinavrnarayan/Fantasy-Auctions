@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { ActionLink } from "@/components/ui/action-link";
 
 export const dynamic = "force-dynamic";
 
@@ -24,9 +24,9 @@ export default async function AuctionPage({
           <p className="subtle">
             Add the Supabase secret key before opening the live auction.
           </p>
-          <Link className="button" href="/lobby">
+          <ActionLink className="button" href="/lobby" pendingLabel="Opening…">
             Back to lobby
-          </Link>
+          </ActionLink>
         </div>
       </main>
     );
@@ -43,13 +43,13 @@ export default async function AuctionPage({
             Start the room auction from the setup page after players and teams
             have been uploaded.
           </p>
-          <Link className="button" href={`/room/${code}`}>
+          <ActionLink className="button" href={`/room/${code}`} pendingLabel="Opening…">
             Go to room setup
-          </Link>
+          </ActionLink>
         </div>
       </main>
     );
   }
 
-  return <AuctionRoomClient snapshot={snapshot} />;
+  return <AuctionRoomClient serverTime={Date.now()} snapshot={snapshot} />;
 }

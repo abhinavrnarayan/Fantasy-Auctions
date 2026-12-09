@@ -19,7 +19,7 @@ async function placeBid(
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ teamId, increment }),
   });
-  const payload = (await response.json()) as { error?: string };
+  const payload = (await response.json().catch(() => ({}))) as { error?: string };
   if (!response.ok) return payload.error ?? "Bid failed.";
   return null;
 }
@@ -48,8 +48,8 @@ function BidButton({
       style={{
         ...(highlighted
           ? {
-              boxShadow: "0 0 0 2px rgba(129, 140, 248, 0.95), 0 0 24px rgba(99, 102, 241, 0.35)",
-              borderColor: "rgba(129, 140, 248, 0.95)",
+              boxShadow: "0 0 0 2px rgba(212, 115, 72, 0.75), 0 0 20px rgba(212, 115, 72, 0.25)",
+              borderColor: "rgba(212, 115, 72, 0.85)",
             }
           : {}),
         ...style,

@@ -27,7 +27,7 @@ export default function ResultsLoading() {
       <div className="panel">
         <Skeleton block height={22} width="40%" style={{ marginBottom: "1.25rem" }} />
         {[1, 2, 3, 4, 5].map((i) => (
-          <div key={i} style={{ borderBottom: "1px solid rgba(99,102,241,0.08)", paddingBottom: "0.5rem", marginBottom: "0.5rem" }}>
+          <div key={i} style={{ borderBottom: "1px solid #242424", paddingBottom: "0.5rem", marginBottom: "0.5rem" }}>
             <SkeletonRow key={i} cols={4} />
           </div>
         ))}

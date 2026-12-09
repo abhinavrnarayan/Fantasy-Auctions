@@ -1,30 +1,30 @@
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
-import { Space_Grotesk, Manrope, JetBrains_Mono } from "next/font/google";
+import { Plus_Jakarta_Sans, Inter, Roboto_Mono } from "next/font/google";
 import IntroSplashWrapper from "@/components/intro-splash-wrapper";
 import AiLauncher from "@/components/ai/ai-launcher";
 import { AppSidebar } from "@/components/sidebar/app-sidebar";
+import { ThemeProvider } from "@/components/theme/theme-provider";
 import { getSessionUser } from "@/lib/server/auth";
 
 import "./globals.css";
 
 // No `weight` list: for static weights Google returns URLs without a file
 // extension, and next/font then fails the build. The variable font covers them.
-const displayFont = Space_Grotesk({
+const displayFont = Plus_Jakarta_Sans({
   subsets: ["latin"],
   variable: "--font-display",
 });
 
-const bodyFont = Manrope({
+const bodyFont = Inter({
   subsets: ["latin"],
   variable: "--font-body",
 });
 
-const monoFont = JetBrains_Mono({
+const monoFont = Roboto_Mono({
   subsets: ["latin"],
-  preload: false, // only a few codes and numbers use it
+  preload: false, // only a few codes and labels use it
   variable: "--font-mono",
-  weight: ["400", "500", "600", "700"],
 });
 
 const base =
@@ -208,18 +208,26 @@ export default async function RootLayout({
       <head>
         <meta name="sfl-server-time" content={Date.now().toString()} />
         <script
+          dangerouslySetInnerHTML={{
+            __html:
+              'try{var t=localStorage.getItem("sfl-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}',
+          }}
+        />
+        <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
       <body className={`${displayFont.variable} ${bodyFont.variable} ${monoFont.variable}`}>
-        <a href="#main-content" className="skip-to-main">Skip to main content</a>
-        <IntroSplashWrapper />
-        <AppSidebar user={user} />
+        <ThemeProvider>
+          <a href="#main-content" className="skip-to-main">Skip to main content</a>
+          <IntroSplashWrapper />
+          <AppSidebar user={user} />
 
-        {children}
+          {children}
 
-        <AiLauncher />
+          <AiLauncher />
+        </ThemeProvider>
       </body>
     </html>
   );

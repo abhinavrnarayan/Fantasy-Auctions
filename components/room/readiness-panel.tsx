@@ -33,7 +33,7 @@ function ScrollList({ children }: { children: ReactNode }) {
         display: "grid",
         gap: "0.4rem",
         scrollbarWidth: "thin",
-        scrollbarColor: "rgba(99,102,241,0.3) transparent",
+        scrollbarColor: "rgba(212,115,72,0.32) transparent",
       }}
     >
       {children}
@@ -191,7 +191,7 @@ export function ReadinessPanel({
           alignItems: "flex-start",
           fontSize: "0.85rem",
           padding: "0.3rem 0",
-          borderBottom: "1px solid rgba(255,255,255,0.05)",
+          borderBottom: "1px solid var(--border)",
         }}
       >
         <div style={{ minWidth: 0, flex: 1 }}>
@@ -230,8 +230,8 @@ export function ReadinessPanel({
           style={{
             marginBottom: "1rem",
             padding: "0.9rem",
-            background: "rgba(255,255,255,0.03)",
-            borderColor: "rgba(99,102,241,0.16)",
+            background: "var(--surface-inset)",
+            borderColor: "rgba(212,115,72,0.28)",
           }}
         >
           <div style={{ display: "grid", gap: "0.9rem" }}>
@@ -256,7 +256,7 @@ export function ReadinessPanel({
                 >
                   <input
                     className="input"
-                    disabled={pendingSquadSize || phase === "LIVE" || phase === "PAUSED"}
+                    disabled={pendingSquadSize || phase === "LIVE"}
                     min={1}
                     max={40}
                     onChange={(event) => setSquadSizeDraft(event.target.value)}
@@ -265,7 +265,7 @@ export function ReadinessPanel({
                   />
                   <button
                     className="button ghost"
-                    disabled={pendingSquadSize || phase === "LIVE" || phase === "PAUSED"}
+                    disabled={pendingSquadSize || phase === "LIVE"}
                     onClick={() => void updateSquadSize()}
                     type="button"
                   >
@@ -288,7 +288,7 @@ export function ReadinessPanel({
                 >
                   <input
                     className="input"
-                    disabled={pendingTimerSeconds || phase === "LIVE" || phase === "PAUSED"}
+                    disabled={pendingTimerSeconds || phase === "LIVE"}
                     min={5}
                     max={180}
                     onChange={(event) => setTimerSecondsDraft(event.target.value)}
@@ -297,7 +297,7 @@ export function ReadinessPanel({
                   />
                   <button
                     className="button ghost"
-                    disabled={pendingTimerSeconds || phase === "LIVE" || phase === "PAUSED"}
+                    disabled={pendingTimerSeconds || phase === "LIVE"}
                     onClick={() => void updateTimerSeconds()}
                     type="button"
                   >
@@ -335,7 +335,7 @@ export function ReadinessPanel({
               <div
                 key={team.id}
                 style={{
-                  borderBottom: "1px solid rgba(255,255,255,0.05)",
+                  borderBottom: "1px solid var(--border)",
                   paddingBottom: "0.5rem",
                   display: "grid",
                   gap: "0.45rem",
@@ -395,7 +395,7 @@ export function ReadinessPanel({
                 style={{
                   display: "flex",
                   justifyContent: "space-between",
-                  borderBottom: "1px solid rgba(255,255,255,0.05)",
+                  borderBottom: "1px solid var(--border)",
                   paddingBottom: "0.2rem",
                   gap: "0.5rem",
                 }}
@@ -432,11 +432,11 @@ export function ReadinessPanel({
                 maxHeight: "300px",
                 overflowY: "auto",
                 padding: "1rem",
-                background: "#141726",
-                border: "1px solid rgba(99,102,241,0.22)",
-                boxShadow: "0 24px 48px rgba(0,0,0,0.45)",
+                background: "var(--surface-popover)",
+                border: "1px solid rgba(212,115,72,0.28)",
+                boxShadow: "0 24px 48px rgba(0,0,0,0.55)",
                 scrollbarWidth: "thin",
-                scrollbarColor: "rgba(99,102,241,0.3) transparent",
+                scrollbarColor: "rgba(212,115,72,0.32) transparent",
               }}
             >
               {openPlayers.map((player) => renderPlayerRow(player, openList === "sold"))}

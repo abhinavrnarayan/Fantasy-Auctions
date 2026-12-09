@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { AppError } from "@/lib/domain/errors";
 import { roundInterestSchema } from "@/lib/domain/schemas";
 import { readJson, handleRouteError } from "@/lib/server/api";
-import { requireApiUser } from "@/lib/server/auth";
+import { requireApiUserId } from "@/lib/server/auth";
 import {
   getAuctionStateOnly,
   getRoomEntities,
@@ -20,8 +20,8 @@ export async function POST(
 ) {
   try {
     const { code } = await context.params;
-    const authUser = await requireApiUser();
-    const { room, member } = await requireRoomMember(code, authUser.id);
+    const userId = await requireApiUserId();
+    const { room, member } = await requireRoomMember(code, userId);
     const input = await readJson(request, roundInterestSchema);
     const admin = getSupabaseAdminClient();
 
@@ -38,7 +38,7 @@ export async function POST(
     if (!team) {
       throw new AppError("Team not found.", 404, "TEAM_NOT_FOUND");
     }
-    if (!member.isAdmin && team.ownerUserId !== authUser.id) {
+    if (!member.isAdmin && team.ownerUserId !== userId) {
       throw new AppError("You can only submit interest for your own team.", 403, "TEAM_ACCESS_DENIED");
     }
 
@@ -67,7 +67,7 @@ export async function POST(
         round: nextRound,
         team_id: team.id,
         player_id: playerId,
-        submitted_by: authUser.id,
+        submitted_by: userId,
       }));
       const { error: insertError } = await admin.from("round_interests").insert(rows);
       if (insertError) {

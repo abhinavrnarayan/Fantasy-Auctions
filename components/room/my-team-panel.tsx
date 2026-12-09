@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 
 import type { Player, SquadEntry, Team } from "@/lib/domain/types";
@@ -10,7 +11,7 @@ async function releasePlayer(roomCode: string, entryId: string) {
   const response = await fetch(`/api/rooms/${roomCode}/squad/${entryId}`, {
     method: "DELETE",
   });
-  const payload = (await response.json()) as { error?: string };
+  const payload = (await response.json().catch(() => ({}))) as { error?: string };
 
   if (!response.ok) {
     throw new Error(payload.error ?? "Could not drop the player.");
@@ -31,13 +32,42 @@ export function MyTeamPanel({
   team: Team | null;
 }) {
   const router = useRouter();
+  const [mounted, setMounted] = useState(false);
   const [confirmEntryId, setConfirmEntryId] = useState<string | null>(null);
   const [pendingEntryId, setPendingEntryId] = useState<string | null>(null);
+  const [droppedIds, setDroppedIds] = useState<string[]>([]);
+  const [optimisticRefund, setOptimisticRefund] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  // Reset optimistic overlays whenever server snapshot refreshes
+  useEffect(() => {
+    setDroppedIds([]);
+    setOptimisticRefund(0);
+  }, [squads, team?.purseRemaining, team?.squadLimit]);
+
+  useEffect(() => {
+    if (!confirmEntryId) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !pendingEntryId) {
+        setConfirmEntryId(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [confirmEntryId, pendingEntryId]);
+
   const teamEntries = useMemo(
-    () => (team ? squads.filter((entry) => entry.teamId === team.id) : []),
-    [squads, team],
+    () =>
+      team
+        ? squads.filter(
+            (entry) => entry.teamId === team.id && !droppedIds.includes(entry.id),
+          )
+        : [],
+    [droppedIds, squads, team],
   );
 
   const selectedEntry = teamEntries.find((entry) => entry.id === confirmEntryId) ?? null;
@@ -47,11 +77,15 @@ export function MyTeamPanel({
   async function handleConfirmDrop() {
     if (!selectedEntry) return;
 
-    setPendingEntryId(selectedEntry.id);
+    const entryId = selectedEntry.id;
+    const refund = selectedEntry.purchasePrice;
+    setPendingEntryId(entryId);
     setError(null);
 
     try {
-      await releasePlayer(roomCode, selectedEntry.id);
+      await releasePlayer(roomCode, entryId);
+      setDroppedIds((curr) => (curr.includes(entryId) ? curr : [...curr, entryId]));
+      setOptimisticRefund((curr) => curr + refund);
       setConfirmEntryId(null);
       router.refresh();
     } catch (releaseError) {
@@ -65,6 +99,8 @@ export function MyTeamPanel({
     return null;
   }
 
+  const displayPurse = team.purseRemaining + optimisticRefund;
+
   return (
     <>
       <details
@@ -74,7 +110,7 @@ export function MyTeamPanel({
             ? {
                 marginTop: "0.5rem",
                 cursor: "pointer",
-                borderColor: "rgba(251,191,36,0.15)",
+                borderColor: "rgba(212,115,72,0.34)",
               }
             : { marginTop: "0.5rem", cursor: "pointer" }
         }
@@ -90,8 +126,10 @@ export function MyTeamPanel({
           <strong>{team.name}</strong>
           <div className="subtle mono">{team.shortCode}</div>
           <div className="pill-row" style={{ marginTop: "0.5rem" }}>
-            <span className="pill highlight">{formatCurrencyShort(team.purseRemaining)}</span>
-            <span className="pill">Squad limit: {team.squadLimit}</span>
+            <span className="pill highlight">{formatCurrencyShort(displayPurse)}</span>
+            <span className="pill">
+              Squad: {teamEntries.length} / {team.squadLimit}
+            </span>
           </div>
         </summary>
         <div
@@ -121,9 +159,9 @@ export function MyTeamPanel({
                     gap: "0.75rem",
                     alignItems: "center",
                     padding: "0.7rem 0.85rem",
-                    borderRadius: "16px",
-                    background: "rgba(255,255,255,0.03)",
-                    border: "1px solid rgba(255,255,255,0.06)",
+                    borderRadius: "10px",
+                    background: "var(--surface-inset)",
+                    border: "1px solid var(--border)",
                   }}
                 >
                   <div style={{ minWidth: 0 }}>
@@ -152,8 +190,8 @@ export function MyTeamPanel({
                     style={{
                       minHeight: "36px",
                       padding: "0.4rem 0.8rem",
-                      color: "var(--danger)",
-                      borderColor: "rgba(244,63,94,0.22)",
+                      color: "var(--danger-ink)",
+                      borderColor: "rgba(201, 107, 99, 0.35)",
                     }}
                     type="button"
                   >
@@ -163,50 +201,62 @@ export function MyTeamPanel({
               );
             })
           )}
-          {error ? <div className="notice warning">{error}</div> : null}
+          {error && !confirmEntryId ? <div className="notice warning">{error}</div> : null}
         </div>
       </details>
 
-      {selectedEntry && selectedPlayer ? (
-        <div className="app-modal-backdrop" onClick={() => setConfirmEntryId(null)}>
-          <div
-            className="app-modal"
-            onClick={(event) => event.stopPropagation()}
-            role="dialog"
-            aria-modal="true"
-          >
-            <div className="app-modal-head">
-              <h3 style={{ margin: 0 }}>Drop player</h3>
-            </div>
-            <p className="subtle" style={{ margin: 0, lineHeight: 1.6 }}>
-              Remove <strong style={{ color: "var(--text)" }}>{selectedPlayer.name}</strong> from{" "}
-              <strong style={{ color: "var(--text)" }}>{team.name}</strong> and return{" "}
-              <strong style={{ color: "var(--text)" }}>
-                {formatCurrencyShort(selectedEntry.purchasePrice)}
-              </strong>{" "}
-              back to the purse?
-            </p>
-            <div className="app-modal-actions">
-              <button
-                className="button ghost"
-                disabled={pendingEntryId === selectedEntry.id}
-                onClick={() => setConfirmEntryId(null)}
-                type="button"
+      {mounted && selectedEntry
+        ? createPortal(
+            <div
+              className="app-modal-backdrop"
+              onClick={() => {
+                if (!pendingEntryId) setConfirmEntryId(null);
+              }}
+            >
+              <div
+                aria-modal="true"
+                className="app-modal"
+                role="dialog"
+                onClick={(event) => event.stopPropagation()}
               >
-                Cancel
-              </button>
-              <button
-                className="button danger"
-                disabled={pendingEntryId === selectedEntry.id}
-                onClick={() => void handleConfirmDrop()}
-                type="button"
-              >
-                {pendingEntryId === selectedEntry.id ? "Dropping..." : "Confirm drop"}
-              </button>
-            </div>
-          </div>
-        </div>
-      ) : null}
+                <div className="app-modal-head">
+                  <h3 style={{ margin: 0 }}>Drop player</h3>
+                </div>
+                <p className="subtle" style={{ margin: 0, lineHeight: 1.6 }}>
+                  Remove{" "}
+                  <strong style={{ color: "var(--text)" }}>
+                    {selectedPlayer?.name ?? "this player"}
+                  </strong>{" "}
+                  from <strong style={{ color: "var(--text)" }}>{team.name}</strong> and return{" "}
+                  <strong style={{ color: "var(--text)" }}>
+                    {formatCurrencyShort(selectedEntry.purchasePrice)}
+                  </strong>{" "}
+                  back to the purse?
+                </p>
+                {error ? <div className="notice warning">{error}</div> : null}
+                <div className="app-modal-actions">
+                  <button
+                    className="button ghost"
+                    disabled={pendingEntryId === selectedEntry.id}
+                    type="button"
+                    onClick={() => setConfirmEntryId(null)}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    className="button danger"
+                    disabled={pendingEntryId === selectedEntry.id}
+                    type="button"
+                    onClick={() => void handleConfirmDrop()}
+                  >
+                    {pendingEntryId === selectedEntry.id ? "Dropping..." : "Confirm drop"}
+                  </button>
+                </div>
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
     </>
   );
 }

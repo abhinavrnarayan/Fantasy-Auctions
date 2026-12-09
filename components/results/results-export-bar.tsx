@@ -79,12 +79,12 @@ export function ResultsExportBar({ snapshot }: { snapshot: ResultsSnapshot }) {
         const badgeWidth = vertical ? 120 : 150;
         const badgeTextX = badgeX + badgeWidth / 2;
         return `
-          <rect x="36" y="${y}" width="${width - 72}" height="58" rx="20" fill="rgba(20,22,40,0.96)" stroke="rgba(107,114,255,0.22)" />
-          <circle cx="78" cy="${y + 29}" r="19" fill="rgba(93,104,255,0.16)" stroke="rgba(117,127,255,0.34)" />
-          <text x="78" y="${y + 36}" text-anchor="middle" font-size="19" font-weight="800" fill="#8b92ff">${index + 1}</text>
-          <text x="122" y="${y + 35}" font-size="${vertical ? 22 : 25}" font-weight="700" fill="#f4f5ff">${team.teamName}</text>
-          <rect x="${badgeX}" y="${y + 11}" width="${badgeWidth}" height="36" rx="18" fill="rgba(24,214,151,0.12)" stroke="rgba(24,214,151,0.26)" />
-          <text x="${badgeTextX}" y="${y + 35}" text-anchor="middle" font-size="${vertical ? 18 : 22}" font-weight="800" fill="#25d69b">${team.totalPoints} pts</text>
+          <rect x="36" y="${y}" width="${width - 72}" height="58" rx="12" fill="#191714" stroke="rgba(235,226,212,0.12)" />
+          <rect x="56" y="${y + 11}" width="36" height="36" rx="8" fill="rgba(212,115,72,0.16)" stroke="rgba(212,115,72,0.4)" />
+          <text x="74" y="${y + 36}" text-anchor="middle" font-size="19" font-weight="700" fill="#e28b63">${index + 1}</text>
+          <text x="110" y="${y + 35}" font-size="${vertical ? 22 : 25}" font-weight="700" fill="#ede6db">${team.teamName}</text>
+          <rect x="${badgeX}" y="${y + 11}" width="${badgeWidth}" height="36" rx="10" fill="#d47348" />
+          <text x="${badgeTextX}" y="${y + 35}" text-anchor="middle" font-size="${vertical ? 18 : 22}" font-weight="700" fill="#16120f">${team.totalPoints} pts</text>
         `;
       })
       .join("");
@@ -94,17 +94,10 @@ export function ResultsExportBar({ snapshot }: { snapshot: ResultsSnapshot }) {
       height,
       svg: `
         <svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
-          <rect width="100%" height="100%" fill="#090b16" />
-          <rect x="0" y="0" width="${width}" height="${height}" fill="url(#bgGlow)" />
-          <defs>
-            <radialGradient id="bgGlow" cx="20%" cy="0%" r="90%">
-              <stop offset="0%" stop-color="#2e3cff" stop-opacity="0.22" />
-              <stop offset="55%" stop-color="#0f1223" stop-opacity="0.08" />
-              <stop offset="100%" stop-color="#090b16" stop-opacity="0" />
-            </radialGradient>
-          </defs>
-          <text x="36" y="56" font-size="20" font-weight="700" fill="#8b92ff">SFL RESULTS</text>
-          <text x="36" y="${vertical ? 100 : 92}" font-size="${vertical ? 34 : 40}" font-weight="800" fill="#f4f5ff">Team Rankings</text>
+          <rect width="100%" height="100%" fill="#12110f" />
+          <rect x="0" y="0" width="${width}" height="4" fill="#d47348" />
+          <text x="36" y="56" font-size="18" font-weight="600" letter-spacing="2" fill="#d47348">SFL · RESULTS</text>
+          <text x="36" y="${vertical ? 100 : 92}" font-size="${vertical ? 34 : 40}" font-weight="700" fill="#ede6db">Team Rankings</text>
           ${rowMarkup}
         </svg>
       `,

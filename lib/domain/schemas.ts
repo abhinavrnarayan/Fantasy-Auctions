@@ -63,12 +63,19 @@ export const teamPurseSchema = z.object({
 
 export const roomSettingsSchema = z
   .object({
+    name: z.string().trim().min(3, "Room name must be at least 3 characters.").max(60).optional(),
     squadSize: z.coerce.number().int().min(1).max(40).optional(),
     timerSeconds: z.coerce.number().int().min(5).max(180).optional(),
   })
-  .refine((value) => value.squadSize !== undefined || value.timerSeconds !== undefined, {
-    message: "Provide a squad size or bid timer to update.",
-  });
+  .refine(
+    (value) =>
+      value.name !== undefined ||
+      value.squadSize !== undefined ||
+      value.timerSeconds !== undefined,
+    {
+      message: "Provide a room name, squad size, or bid timer to update.",
+    },
+  );
 
 export const teamOwnerSchema = z.object({
   ownerUserId: z.string().uuid().nullable(),

@@ -199,7 +199,7 @@ function Photo({ url, name, size = 40 }: { url: string | null; name: string; siz
     // eslint-disable-next-line @next/next/no-img-element
     <img src={url} alt={name} width={size} height={size} style={{ width: size, height: size, borderRadius: "50%", objectFit: "cover", flexShrink: 0 }} />
   ) : (
-    <span aria-hidden style={{ width: size, height: size, borderRadius: "50%", display: "inline-grid", placeItems: "center", flexShrink: 0, background: "rgba(99,102,241,0.15)", fontSize: "0.75rem", fontWeight: 700 }}>
+    <span aria-hidden style={{ width: size, height: size, borderRadius: "50%", display: "inline-grid", placeItems: "center", flexShrink: 0, background: "var(--primary-soft)", fontSize: "0.75rem", fontWeight: 700 }}>
       {initials}
     </span>
   );
@@ -437,7 +437,7 @@ export function PlayerPoolPanel() {
           <div style={{ display: "grid", gap: "0.35rem", marginTop: "0.5rem", fontSize: "0.8rem" }}>
             {data!.runs!.map((r, i) => (
               <div key={i}>
-                <strong style={{ color: r.status === "error" ? "#f87171" : r.status === "ok" ? "#4ade80" : undefined }}>{r.status}</strong>{" "}
+                <strong style={{ color: r.status === "error" ? "var(--danger)" : r.status === "ok" ? "var(--success)" : undefined }}>{r.status}</strong>{" "}
                 {formatTime(r.finishedAt)} · {r.trigger} · {r.matchesNew} new · {r.lotsUpdated} lots — {r.message}
                 {r.unmatched.length ? <span className="subtle"> · not in pool: {r.unmatched.slice(0, 8).join(", ")}</span> : null}
               </div>
@@ -447,7 +447,7 @@ export function PlayerPoolPanel() {
       )}
 
       {/* Manual add */}
-      <form onSubmit={onAdd} style={{ borderTop: "1px solid rgba(255,255,255,0.06)", paddingTop: "1rem", display: "grid", gap: "0.6rem" }}>
+      <form onSubmit={onAdd} style={{ borderTop: "1px solid var(--border)", paddingTop: "1rem", display: "grid", gap: "0.6rem" }}>
         <h3 style={{ margin: 0, fontSize: "0.92rem" }}>Add a player</h3>
         <PlayerFields draft={newPlayer} onChange={setNewPlayer} disabled={!!busy} />
         <div style={{ display: "flex", gap: "0.6rem", alignItems: "center", flexWrap: "wrap" }}>
@@ -459,7 +459,7 @@ export function PlayerPoolPanel() {
       </form>
 
       {/* List */}
-      <div style={{ borderTop: "1px solid rgba(255,255,255,0.06)", paddingTop: "1rem", display: "grid", gap: "0.6rem" }}>
+      <div style={{ borderTop: "1px solid var(--border)", paddingTop: "1rem", display: "grid", gap: "0.6rem" }}>
         <div style={{ display: "flex", gap: "0.6rem", flexWrap: "wrap", alignItems: "flex-end" }}>
           <div className="field" style={{ marginBottom: 0, flex: 1, minWidth: "200px" }}>
             <label>Search</label>
@@ -479,7 +479,7 @@ export function PlayerPoolPanel() {
         {!data ? <p className="subtle">Loading…</p> : visible.length === 0 ? <p className="subtle">No players. Import a list or add one above.</p> : (
           <div style={{ display: "grid", gap: "0.35rem", maxHeight: "560px", overflowY: "auto" }}>
             {visible.map((player) => (
-              <div key={player.id} style={{ padding: "0.5rem 0.6rem", borderRadius: "10px", background: "rgba(255,255,255,0.03)", opacity: player.isActive ? 1 : 0.55 }}>
+              <div key={player.id} style={{ padding: "0.5rem 0.6rem", borderRadius: "10px", background: "var(--surface-inset)", opacity: player.isActive ? 1 : 0.55 }}>
                 {editingId === player.id ? (
                   <div style={{ display: "grid", gap: "0.6rem" }}>
                     <PlayerFields draft={editDraft} onChange={setEditDraft} disabled={!!busy} />
@@ -516,7 +516,7 @@ export function PlayerPoolPanel() {
                       onClick={() => { setEditingId(player.id); setEditDraft(toDraft(player)); }}>
                       Edit
                     </button>
-                    <button className="button ghost" type="button" style={{ fontSize: "0.78rem", padding: "0.3rem 0.6rem", color: "var(--error, #f87171)" }} disabled={!!busy}
+                    <button className="button ghost" type="button" style={{ fontSize: "0.78rem", padding: "0.3rem 0.6rem", color: "var(--danger)" }} disabled={!!busy}
                       onClick={() => {
                         if (!window.confirm(`Delete ${player.name} from the pool? Rooms keep their copy, but it stops getting stats.`)) return;
                         void run("delete", async () => {

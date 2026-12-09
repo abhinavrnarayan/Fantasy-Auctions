@@ -38,9 +38,9 @@ export default async function AdminPage() {
 
   if (!profile?.is_superadmin) {
     return (
-      <main style={{ padding: "3rem", fontFamily: "var(--font-body, system-ui)", color: "var(--fg, #fff)" }}>
+      <main style={{ padding: "3rem", fontFamily: "var(--font-body, system-ui)", color: "var(--fg1)" }}>
         <h1 style={{ fontSize: "1.5rem", marginBottom: "0.5rem" }}>403</h1>
-        <p style={{ color: "var(--subtle, #888)" }}>You do not have access to this page.</p>
+        <p className="subtle">You do not have access to this page.</p>
       </main>
     );
   }

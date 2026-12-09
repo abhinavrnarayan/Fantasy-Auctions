@@ -10,6 +10,14 @@ export async function updateSession(request: NextRequest) {
     });
   }
 
+  // Skip the Supabase Auth round-trip when there is no session cookie at all.
+  const hasAuthCookie = request.cookies
+    .getAll()
+    .some(({ name }) => name.startsWith("sb-") && name.includes("-auth-token"));
+  if (!hasAuthCookie) {
+    return NextResponse.next({ request });
+  }
+
   let supabaseResponse = NextResponse.next({
     request: {
       headers: request.headers,
