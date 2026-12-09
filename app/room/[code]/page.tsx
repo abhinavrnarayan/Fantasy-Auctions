@@ -1,5 +1,13 @@
 ﻿import Link from "next/link";
+import { ActionLink } from "@/components/ui/action-link";
 import { SiteLogo } from "@/components/site-logo";
+import {
+  HankoSeal,
+  KintsugiCorner,
+  KintsugiSeam,
+  StoneAccentDots,
+  SumiLandscapeWatermark,
+} from "@/components/wabi-sabi-ornaments";
 
 import { ImportResultsForm } from "@/components/room/import-results-form";
 import { MyTeamPanel } from "@/components/room/my-team-panel";
@@ -12,6 +20,7 @@ import { CollapsibleSection } from "@/components/room/collapsible-section";
 import { DrawerSection } from "@/components/room/drawer-section";
 import { SelfCreateTeamForm } from "@/components/room/self-create-team-form";
 import { TradePanel } from "@/components/trades/trade-panel";
+import { SquadBoard } from "@/components/auction/squad-board";
 import { SoldPlayerShowcase } from "@/components/sold-player-showcase";
 import { hasSecretKeyEnv } from "@/lib/config";
 import { auctionPhaseLabel } from "@/lib/domain/types";
@@ -36,9 +45,9 @@ export default async function RoomPage({
           <p className="subtle">
             Finish the remaining setup before opening room controls.
           </p>
-          <Link className="button" href="/lobby">
+          <ActionLink className="button" href="/lobby" pendingLabel="Opening…">
             Back to lobby
-          </Link>
+          </ActionLink>
         </div>
       </main>
     );
@@ -54,9 +63,9 @@ export default async function RoomPage({
           <p className="subtle">
             Enter this room from the lobby first so your access is ready.
           </p>
-          <Link className="button" href="/lobby">
+          <ActionLink className="button" href="/lobby" pendingLabel="Opening…">
             Back to lobby
-          </Link>
+          </ActionLink>
         </div>
       </main>
     );
@@ -93,40 +102,52 @@ export default async function RoomPage({
               teams={snapshot.teams}
             />
           ) : null}
-          <Link className="button ghost" href="/lobby">
+          <ActionLink className="button ghost" href="/lobby" pendingLabel="Opening…">
             Lobby
-          </Link>
-          <Link className="button ghost" href="/profile">
+          </ActionLink>
+          <ActionLink className="button ghost" href="/profile" pendingLabel="Opening…">
             Profile
-          </Link>
-          <Link className="button secondary" href={`/results/${snapshot.room.code}`}>
+          </ActionLink>
+          <ActionLink className="button secondary" href={`/results/${snapshot.room.code}`} pendingLabel="Opening…">
             Results
-          </Link>
+          </ActionLink>
           {snapshot.auctionState?.phase !== "WAITING" ? (
-            <Link className="button" href={`/auction/${snapshot.room.code}`}>
+            <ActionLink className="button" href={`/auction/${snapshot.room.code}`} pendingLabel="Opening…">
               Open auction
-            </Link>
+            </ActionLink>
           ) : null}
         </div>
       </div>
 
-      <section className="panel">
-        <div className="header-row">
+      <section className="panel wabi-surface-warm">
+        <KintsugiCorner position="top-right" />
+        <SumiLandscapeWatermark variant="vessel" />
+        <div className="header-row" style={{ position: "relative", zIndex: 1 }}>
           <div>
-            <span className="eyebrow">Room setup</span>
-            <h1 className="page-title" style={{ fontSize: "clamp(1.6rem, 6vw, 3.2rem)", marginTop: "0.4rem" }}>
+            <div style={{ display: "inline-flex", alignItems: "center", gap: "0.55rem" }}>
+              <HankoSeal variant="vessel" size={24} />
+              <span className="eyebrow">Room setup</span>
+            </div>
+            <h1 className="page-title" style={{ fontSize: "clamp(1.6rem, 6vw, 3.2rem)", marginTop: "0.45rem" }}>
               Get the room ready
             </h1>
           </div>
-          <div className="pill-row">
-            <span className="pill">{deriveRoleLabel(snapshot.currentMember)}</span>
-            <span className="pill highlight">
-              {auctionPhaseLabel(snapshot.auctionState?.phase)}
-            </span>
+          <div style={{ display: "flex", alignItems: "center", gap: "0.9rem" }}>
+            <div className="pill-row">
+              <span className="pill">{deriveRoleLabel(snapshot.currentMember)}</span>
+              <span className="pill highlight">
+                {auctionPhaseLabel(snapshot.auctionState?.phase)}
+              </span>
+            </div>
+            <StoneAccentDots />
           </div>
         </div>
 
-        <div className="stats-strip" style={{ marginTop: "1rem" }}>
+        <div style={{ position: "relative", zIndex: 1, marginTop: "0.75rem" }}>
+          <KintsugiSeam />
+        </div>
+
+        <div className="stats-strip" style={{ marginTop: "0.75rem", position: "relative", zIndex: 1 }}>
           <div className="stat-tile">
             <strong>{formatCurrency(snapshot.room.purse)}</strong>
             Starting purse
@@ -175,7 +196,7 @@ export default async function RoomPage({
           {snapshot.currentMember.isAdmin ? (
             <>
               {/* Admin My Team — same panel as member view */}
-              <div className="panel" style={{ borderColor: "rgba(251,191,36,0.18)", background: "linear-gradient(145deg, rgba(251,191,36,0.05), rgba(10,8,30,0.5))" }}>
+              <div className="panel" style={{ borderColor: "rgba(212, 115, 72, 0.28)", background: "var(--surface-card)" }}>
                 <h2 style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
                   <span>My Team</span>
                   <span className="eyebrow" style={{ fontSize: "0.65rem" }}>Admin</span>
@@ -309,7 +330,7 @@ export default async function RoomPage({
                 Upload a completed auction sheet to fill teams, players, and squads in one step.
               </span>
             }
-            accentColor="rgba(183,121,31,0.3)"
+            accentColor="rgba(235, 226, 212, 0.14)"
             width="min(600px, 100vw)"
           >
             <ImportResultsForm roomCode={snapshot.room.code} />
@@ -321,7 +342,35 @@ export default async function RoomPage({
 
       {snapshot.currentMember.isAdmin && snapshot.teams.length > 0 ? (
         <div style={{ marginTop: "1rem" }}>
-          <CollapsibleSection title="Team ownership" accentColor="rgba(255,255,255,0.1)">
+          <DrawerSection
+            title="Team squads & player drops"
+            eyebrow="Admin rosters"
+            summary={
+              <span className="subtle" style={{ fontSize: "0.82rem" }}>
+                Inspect every team roster ({snapshot.squads.length} signed player
+                {snapshot.squads.length !== 1 ? "s" : ""}) and drop players back to the pool.
+              </span>
+            }
+            accentColor="rgba(235, 226, 212, 0.14)"
+            width="min(760px, 100vw)"
+          >
+            <SquadBoard
+              currentUserId={snapshot.currentMember.userId}
+              isAdmin
+              phase={snapshot.auctionState?.phase ?? "WAITING"}
+              players={snapshot.players}
+              roomCode={snapshot.room.code}
+              scrollable={false}
+              squads={snapshot.squads}
+              teams={snapshot.teams}
+            />
+          </DrawerSection>
+        </div>
+      ) : null}
+
+      {snapshot.currentMember.isAdmin && snapshot.teams.length > 0 ? (
+        <div style={{ marginTop: "1rem" }}>
+          <CollapsibleSection title="Team ownership" accentColor="rgba(255, 255, 255, 0.14)">
             <p className="subtle" style={{ marginBottom: "1rem", fontSize: "0.88rem" }}>
               Assign joined room members to teams. Each member can only own one team at a time.
             </p>
@@ -346,7 +395,7 @@ export default async function RoomPage({
                 <span className="pill">{snapshot.trades.filter((t) => t.status === "PENDING").length} pending</span>
               </div>
             }
-            accentColor="rgba(183,121,31,0.25)"
+            accentColor="rgba(235, 226, 212, 0.14)"
             width="min(820px, 100vw)"
           >
             <TradePanel

@@ -337,15 +337,23 @@ export async function fetchIPLMatchesFromRapidAPI(
 
   const results: NormalizedMatch[] = [];
   let lastError: unknown = null;
-  for (let index = 0; index < completed.length; index++) {
-    const match = completed[index]!;
-    try {
-      const normalizedMatch = await fetchMatchScorecard(match, season);
-      results.push(normalizedMatch);
-    } catch (error) {
-      lastError = error;
+  let completedCount = 0;
+  const SCORECARD_CONCURRENCY = 4;
+
+  for (let start = 0; start < completed.length; start += SCORECARD_CONCURRENCY) {
+    const batch = completed.slice(start, start + SCORECARD_CONCURRENCY);
+    const settled = await Promise.allSettled(
+      batch.map((match) => fetchMatchScorecard(match, season)),
+    );
+    for (const outcome of settled) {
+      if (outcome.status === "fulfilled") {
+        results.push(outcome.value);
+      } else {
+        lastError = outcome.reason;
+      }
+      completedCount += 1;
+      onProgress?.(completedCount, completed.length);
     }
-    onProgress?.(index + 1, completed.length);
   }
 
   if (results.length === 0) {

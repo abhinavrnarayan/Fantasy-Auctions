@@ -248,7 +248,7 @@ export function AdminPlayersForm() {
       </button>
 
       {/* Remove by name */}
-      <div style={{ borderTop: "1px solid rgba(255,255,255,0.06)", paddingTop: "1.1rem" }}>
+      <div style={{ borderTop: "1px solid var(--border)", paddingTop: "1.1rem" }}>
         <h3 style={{ margin: "0 0 0.65rem", fontSize: "0.92rem" }}>Remove player from all rooms</h3>
         <div style={{ display: "flex", gap: "0.65rem", flexWrap: "wrap" }}>
           <input

@@ -1,10 +1,18 @@
 "use client";
 
-import { memo, useState } from "react";
+import { memo, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 
 import type { AuctionPhase, Player, SquadEntry, Team } from "@/lib/domain/types";
 import { formatCurrencyShort } from "@/lib/utils";
+
+export interface DroppedPlayerInfo {
+  entryId: string;
+  playerId: string;
+  teamId: string;
+  refund: number;
+}
 
 async function renameTeam(
   roomCode: string,
@@ -16,16 +24,19 @@ async function renameTeam(
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ name }),
   });
-  const payload = (await res.json()) as { error?: string };
+  const payload = (await res.json().catch(() => ({}))) as { error?: string };
   if (!res.ok) return payload.error ?? "Rename failed.";
   return null;
 }
 
-async function releasePlayer(roomCode: string, entryId: string): Promise<string | null> {
+async function releasePlayer(
+  roomCode: string,
+  entryId: string,
+): Promise<{ error: string | null }> {
   const res = await fetch(`/api/rooms/${roomCode}/squad/${entryId}`, { method: "DELETE" });
-  const payload = (await res.json()) as { error?: string };
-  if (!res.ok) return payload.error ?? "Release failed.";
-  return null;
+  const payload = (await res.json().catch(() => ({}))) as { error?: string };
+  if (!res.ok) return { error: payload.error ?? "Release failed." };
+  return { error: null };
 }
 
 function PlayerRow({
@@ -33,27 +44,54 @@ function PlayerRow({
   player,
   canRelease,
   roomCode,
+  onDropped,
 }: {
   entry: SquadEntry;
   player: Player | null;
   canRelease: boolean;
   roomCode: string;
+  onDropped?: (info: DroppedPlayerInfo) => void;
 }) {
   const router = useRouter();
+  const [mounted, setMounted] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
 
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!confirmOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !pending) {
+        setConfirmOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [confirmOpen, pending]);
+
   async function handleRelease() {
     setPending(true);
-    const err = await releasePlayer(roomCode, entry.id);
-    if (err) {
-      setError(err);
-    } else {
-      setConfirmOpen(false);
-      router.refresh();
+    setError(null);
+    const { error: releaseError } = await releasePlayer(roomCode, entry.id);
+    if (releaseError) {
+      setError(releaseError);
+      setPending(false);
+      return;
     }
+
+    setConfirmOpen(false);
     setPending(false);
+    onDropped?.({
+      entryId: entry.id,
+      playerId: entry.playerId,
+      teamId: entry.teamId,
+      refund: entry.purchasePrice,
+    });
+    router.refresh();
   }
 
   return (
@@ -66,56 +104,71 @@ function PlayerRow({
           <button
             className="squad-edit-btn"
             disabled={pending}
-            onClick={() => setConfirmOpen(true)}
-            style={{ color: "var(--danger)", opacity: 0.8 }}
+            onClick={() => {
+              setError(null);
+              setConfirmOpen(true);
+            }}
+            style={{ color: "var(--danger-ink)", opacity: 0.9 }}
             title="Drop player"
             type="button"
           >
             Drop
           </button>
         ) : null}
-        {error ? (
-          <span style={{ fontSize: "0.7rem", color: "var(--danger)" }}>{error}</span>
+        {error && !confirmOpen ? (
+          <span style={{ fontSize: "0.72rem", color: "var(--danger-ink)" }}>{error}</span>
         ) : null}
       </div>
 
-      {confirmOpen ? (
-        <div className="app-modal-backdrop" onClick={() => setConfirmOpen(false)}>
-          <div
-            className="app-modal"
-            onClick={(event) => event.stopPropagation()}
-            role="dialog"
-            aria-modal="true"
-          >
-            <div className="app-modal-head">
-              <h3 style={{ margin: 0 }}>Drop player</h3>
-            </div>
-            <p className="subtle" style={{ margin: 0, lineHeight: 1.6 }}>
-              Remove <strong style={{ color: "var(--text)" }}>{player?.name ?? "this player"}</strong> and
-              return <strong style={{ color: "var(--text)" }}>{formatCurrencyShort(entry.purchasePrice)}</strong> back
-              to the team purse?
-            </p>
-            <div className="app-modal-actions">
-              <button
-                className="button ghost"
-                disabled={pending}
-                onClick={() => setConfirmOpen(false)}
-                type="button"
+      {mounted && confirmOpen
+        ? createPortal(
+            <div
+              className="app-modal-backdrop"
+              onClick={() => {
+                if (!pending) setConfirmOpen(false);
+              }}
+            >
+              <div
+                aria-modal="true"
+                className="app-modal"
+                role="dialog"
+                onClick={(event) => event.stopPropagation()}
               >
-                Cancel
-              </button>
-              <button
-                className="button danger"
-                disabled={pending}
-                onClick={() => void handleRelease()}
-                type="button"
-              >
-                {pending ? "Dropping..." : "Confirm drop"}
-              </button>
-            </div>
-          </div>
-        </div>
-      ) : null}
+                <div className="app-modal-head">
+                  <h3 style={{ margin: 0 }}>Drop player</h3>
+                </div>
+                <p className="subtle" style={{ margin: 0, lineHeight: 1.6 }}>
+                  Remove <strong style={{ color: "var(--text)" }}>{player?.name ?? "this player"}</strong>{" "}
+                  and return{" "}
+                  <strong style={{ color: "var(--text)" }}>
+                    {formatCurrencyShort(entry.purchasePrice)}
+                  </strong>{" "}
+                  back to the team purse?
+                </p>
+                {error ? <div className="notice warning">{error}</div> : null}
+                <div className="app-modal-actions">
+                  <button
+                    className="button ghost"
+                    disabled={pending}
+                    type="button"
+                    onClick={() => setConfirmOpen(false)}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    className="button danger"
+                    disabled={pending}
+                    type="button"
+                    onClick={() => void handleRelease()}
+                  >
+                    {pending ? "Dropping..." : "Confirm drop"}
+                  </button>
+                </div>
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
     </>
   );
 }
@@ -128,6 +181,7 @@ function TeamSection({
   canRelease,
   roomCode,
   phase,
+  onPlayerDropped,
 }: {
   team: Team;
   entries: SquadEntry[];
@@ -136,6 +190,7 @@ function TeamSection({
   canRelease: boolean;
   roomCode: string;
   phase: AuctionPhase;
+  onPlayerDropped?: (info: DroppedPlayerInfo) => void;
 }) {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
@@ -143,7 +198,16 @@ function TeamSection({
   const [nameInput, setNameInput] = useState(team.name);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [localDroppedIds, setLocalDroppedIds] = useState<string[]>([]);
+  const [localRefund, setLocalRefund] = useState(0);
   const isLive = phase === "LIVE";
+
+  useEffect(() => {
+    setLocalDroppedIds([]);
+    setLocalRefund(0);
+  }, [entries, team.purseRemaining]);
+
+  const visibleEntries = entries.filter((entry) => !localDroppedIds.includes(entry.id));
 
   async function handleRename() {
     if (nameInput.trim() === team.name || !nameInput.trim()) {
@@ -169,8 +233,8 @@ function TeamSection({
         marginBottom: "0.5rem",
         borderRadius: "8px",
         overflow: "hidden",
-        border: "1px solid rgba(255,255,255,0.05)",
-        background: "rgba(255,255,255,0.02)",
+        border: "1px solid var(--border)",
+        background: "var(--surface-inset)",
       }}
     >
       <button
@@ -187,9 +251,10 @@ function TeamSection({
           cursor: "pointer",
           textAlign: "left",
           transition: "background 0.2s",
+          flexWrap: "wrap",
+          gap: "0.5rem",
         }}
-        onMouseOver={(e) => (e.currentTarget.style.background = "rgba(255,255,255,0.05)")}
-        onMouseOut={(e) => (e.currentTarget.style.background = "transparent")}
+        type="button"
       >
         <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flex: 1, minWidth: 0 }}>
           <span
@@ -197,7 +262,7 @@ function TeamSection({
             style={{
               padding: "0.2rem 0.5rem",
               background: "var(--primary)",
-              color: "#fff",
+              color: "var(--ink-on-primary)",
               borderRadius: "4px",
               fontSize: "0.75rem",
               fontWeight: "bold",
@@ -240,7 +305,7 @@ function TeamSection({
                 setEditing(true);
                 setNameInput(team.name);
               }}
-              style={{ padding: "0.2rem 0.5rem", cursor: "pointer", fontSize: "0.8rem", opacity: 0.6 }}
+              style={{ padding: "0.2rem 0.5rem", cursor: "pointer", fontSize: "0.8rem", opacity: 0.7 }}
             >
               Edit
             </div>
@@ -248,10 +313,10 @@ function TeamSection({
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", flexShrink: 0 }}>
           <span className="subtle" style={{ fontSize: "0.8rem", color: "var(--muted)" }}>
-            {entries.length}/{team.squadLimit} Players
+            {visibleEntries.length}/{team.squadLimit} Players
           </span>
           <span className="squad-purse" style={{ fontWeight: "bold", color: "var(--success)" }}>
-            {formatCurrencyShort(team.purseRemaining)}
+            {formatCurrencyShort(team.purseRemaining + localRefund)}
           </span>
           <span
             style={{
@@ -262,13 +327,13 @@ function TeamSection({
               transition: "transform 0.2s",
             }}
           >
-            ?
+            ▾
           </span>
         </div>
       </button>
 
       {error ? (
-        <div style={{ padding: "0.25rem 1rem", fontSize: "0.78rem", color: "var(--danger)" }}>
+        <div style={{ padding: "0.25rem 1rem", fontSize: "0.78rem", color: "var(--danger-ink)" }}>
           {error}
         </div>
       ) : null}
@@ -276,19 +341,17 @@ function TeamSection({
       {expanded ? (
         <div
           style={{
-            padding: "0 1rem 0.75rem 1rem",
-            borderTop: "1px solid rgba(255,255,255,0.05)",
-            marginTop: "0.25rem",
-            paddingTop: "0.75rem",
+            padding: "0.75rem 1rem",
+            borderTop: "1px solid var(--border)",
           }}
         >
-          {entries.length === 0 ? (
+          {visibleEntries.length === 0 ? (
             <div className="squad-empty" style={{ fontSize: "0.85rem", opacity: 0.6, fontStyle: "italic" }}>
               No players purchased yet.
             </div>
           ) : (
             <div className="squad-players" style={{ display: "flex", flexDirection: "column", gap: "0.25rem" }}>
-              {entries.map((entry) => {
+              {visibleEntries.map((entry) => {
                 const player = players.get(entry.playerId);
                 return (
                   <PlayerRow
@@ -297,6 +360,13 @@ function TeamSection({
                     key={entry.id}
                     player={player ?? null}
                     roomCode={roomCode}
+                    onDropped={(info) => {
+                      setLocalDroppedIds((curr) =>
+                        curr.includes(info.entryId) ? curr : [...curr, info.entryId],
+                      );
+                      setLocalRefund((curr) => curr + info.refund);
+                      onPlayerDropped?.(info);
+                    }}
                   />
                 );
               })}
@@ -317,6 +387,7 @@ function SquadBoardView({
   currentUserId,
   isAdmin = false,
   scrollable = true,
+  onPlayerDropped,
 }: {
   teams: Team[];
   squads: SquadEntry[];
@@ -326,6 +397,7 @@ function SquadBoardView({
   currentUserId: string | null;
   isAdmin?: boolean;
   scrollable?: boolean;
+  onPlayerDropped?: (info: DroppedPlayerInfo) => void;
 }) {
   const playerById = new Map(players.map((p) => [p.id, p]));
 
@@ -340,7 +412,7 @@ function SquadBoardView({
           const entries = squads.filter((s) => s.teamId === team.id);
           const isOwner = currentUserId !== null && team.ownerUserId === currentUserId;
           const canRename = isOwner;
-          const canRelease = isAdmin;
+          const canRelease = isAdmin || isOwner;
 
           return (
             <TeamSection
@@ -352,6 +424,7 @@ function SquadBoardView({
               players={playerById}
               roomCode={roomCode}
               team={team}
+              onPlayerDropped={onPlayerDropped}
             />
           );
         })}

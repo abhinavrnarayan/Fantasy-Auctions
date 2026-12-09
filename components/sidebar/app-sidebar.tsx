@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
 
 import { signOutAction } from "@/app/login/actions";
+import { AuthSubmitButton } from "@/components/auth/auth-submit-button";
+import { SiteLogo } from "@/components/site-logo";
+import { useTheme } from "@/components/theme/theme-provider";
 import type { UserProfile } from "@/lib/domain/types";
 
 /* ─────────────────────────────────────────────
@@ -40,7 +42,6 @@ const NAV = [
   },
 ];
 
-const HIDDEN_PATHS = ["/", "/login", "/signup"];
 const LS_KEY = "sfl-sidebar-collapsed";
 
 /* ─── Avatar helpers ─── */
@@ -54,12 +55,12 @@ function getInitials(displayName: string | null, email: string | null): string {
 }
 
 const AVATAR_GRADIENTS = [
-  "linear-gradient(135deg, #6366f1, #2a3b7a)",
-  "linear-gradient(135deg, #10b981, #047857)",
-  "linear-gradient(135deg, #f472b6, #be185d)",
-  "linear-gradient(135deg, #fbbf24, #c9182b)",
-  "linear-gradient(135deg, #60a5fa, #1e40af)",
-  "linear-gradient(135deg, #a78bfa, #5b21b6)",
+  "linear-gradient(135deg, #d47348, #9a4726)",
+  "linear-gradient(135deg, #84a57d, #556e50)",
+  "linear-gradient(135deg, #c7a96b, #8a7241)",
+  "linear-gradient(135deg, #9e6a52, #634031)",
+  "linear-gradient(135deg, #6d7f74, #445249)",
+  "linear-gradient(135deg, #b85b33, #7a391e)",
 ];
 function avatarColor(id: string) {
   return AVATAR_GRADIENTS[id.charCodeAt(0) % AVATAR_GRADIENTS.length];
@@ -74,6 +75,7 @@ interface AppSidebarProps {
 
 export function AppSidebar({ user }: AppSidebarProps) {
   const pathname = usePathname();
+  const { theme, isTransitioning, toggleTheme } = useTheme();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [sportsOpen, setSportsOpen] = useState<Record<string, boolean>>({
@@ -83,7 +85,11 @@ export function AppSidebar({ user }: AppSidebarProps) {
   const [profileOpen, setProfileOpen] = useState(false);
   const profileRef = useRef<HTMLDivElement>(null);
 
-  const hidden = HIDDEN_PATHS.includes(pathname);
+  const hidden =
+    pathname === "/" ||
+    pathname.startsWith("/login") ||
+    pathname.startsWith("/signup");
+  const isAuction = pathname.startsWith("/auction");
 
   /* ── Restore collapsed state from localStorage ── */
   useEffect(() => {
@@ -174,11 +180,12 @@ export function AppSidebar({ user }: AppSidebarProps) {
         />
       )}
 
-      {/* Mobile hamburger — only shows on mobile, outside sidebar */}
+      {/* Floating mobile navigation button — sits symmetrically bottom-left; opens drawer, closes back to button */}
       <button
-        className={`sidebar-hamburger${mobileOpen ? " is-open" : ""}`}
+        className={`sidebar-hamburger${mobileOpen ? " is-open" : ""}${isAuction ? " is-auction" : ""}`}
         onClick={() => setMobileOpen((v) => !v)}
         aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
+        aria-expanded={mobileOpen}
         type="button"
       >
         <span />
@@ -199,15 +206,17 @@ export function AppSidebar({ user }: AppSidebarProps) {
         {/* ── Brand + collapse toggle ── */}
         <div className="sidebar-brand">
           <Link href="/lobby" className="sidebar-logo-link" title="SFL Home">
-            <Image
-              alt="SFL"
-              src="/images/sfl.png"
-              width={28}
-              height={28}
-              style={{ objectFit: "contain", flexShrink: 0 }}
-            />
-            {!collapsed && <span className="sidebar-brand-text">SFL</span>}
+            <SiteLogo compact={collapsed} size={22} />
           </Link>
+
+          <button
+            type="button"
+            className="sidebar-mobile-close"
+            onClick={() => setMobileOpen(false)}
+            aria-label="Close navigation"
+          >
+            ×
+          </button>
 
           {/* Desktop collapse toggle */}
           <button
@@ -307,6 +316,55 @@ export function AppSidebar({ user }: AppSidebarProps) {
           })}
         </nav>
 
+        {/* ═════════════ Single Sun / Half-Moon Theme Toggle ═════════════ */}
+        <div className="sidebar-theme-row">
+          <button
+            type="button"
+            className={`sidebar-theme-toggle${theme === "light" ? " is-light" : " is-dark"}`}
+            disabled={isTransitioning}
+            onClick={() => {
+              setMobileOpen(false);
+              toggleTheme();
+            }}
+            aria-label={
+              theme === "light"
+                ? "Switch to dark mode"
+                : "Switch to light mode"
+            }
+            title={
+              theme === "light"
+                ? "Switch to dark mode"
+                : "Switch to light mode"
+            }
+          >
+            <span className="sidebar-theme-icon" aria-hidden="true">
+              {theme === "light" ? (
+                /* Sun icon in light mode — clicking transforms to half-moon & dark mode */
+                <svg fill="none" height="18" viewBox="0 0 24 24" width="18">
+                  <circle cx="12" cy="12" r="4.2" fill="currentColor" />
+                  <path
+                    d="M12 2.5V5M12 19V21.5M4.9 4.9L6.7 6.7M17.3 17.3L19.1 19.1M2.5 12H5M19 12H21.5M4.9 19.1L6.7 17.3M17.3 6.7L19.1 4.9"
+                    stroke="currentColor"
+                    strokeLinecap="round"
+                    strokeWidth="2"
+                  />
+                </svg>
+              ) : (
+                /* Half-moon icon in dark mode — clicking transforms to sun & light mode */
+                <svg fill="none" height="18" viewBox="0 0 24 24" width="18">
+                  <circle cx="12" cy="12" r="8.2" stroke="currentColor" strokeWidth="1.9" />
+                  <path d="M12 3.8A8.2 8.2 0 0 0 12 20.2Z" fill="currentColor" />
+                </svg>
+              )}
+            </span>
+            {!collapsed && (
+              <span className="sidebar-theme-label">
+                {theme === "light" ? "Light mode" : "Dark mode"}
+              </span>
+            )}
+          </button>
+        </div>
+
         {/* ═════════════ Profile footer ═════════════ */}
         <div className="sidebar-footer" ref={profileRef}>
           {/* Profile button — expands a mini-popover */}
@@ -324,12 +382,13 @@ export function AppSidebar({ user }: AppSidebarProps) {
               aria-hidden="true"
             >
               {user?.avatarUrl ? (
-                <Image
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
                   src={user.avatarUrl}
                   alt={displayName}
                   width={30}
                   height={30}
-                  style={{ borderRadius: "50%", objectFit: "cover" }}
+                  style={{ width: 30, height: 30, borderRadius: "50%", objectFit: "cover" }}
                 />
               ) : (
                 <span className="sidebar-avatar-initials">{initials}</span>
@@ -377,12 +436,13 @@ export function AppSidebar({ user }: AppSidebarProps) {
                   style={{ background: bgColor }}
                 >
                   {user?.avatarUrl ? (
-                    <Image
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
                       src={user.avatarUrl}
                       alt={displayName}
                       width={42}
                       height={42}
-                      style={{ borderRadius: "50%", objectFit: "cover" }}
+                      style={{ width: 42, height: 42, borderRadius: "50%", objectFit: "cover" }}
                     />
                   ) : (
                     <span className="sidebar-avatar-initials">{initials}</span>
@@ -416,19 +476,20 @@ export function AppSidebar({ user }: AppSidebarProps) {
               <div className="sidebar-popover-divider" />
 
               <form action={signOutAction}>
-                <button
-                  type="submit"
+                <AuthSubmitButton
                   className="sidebar-popover-item sidebar-popover-signout"
-                >
-                  <span className="sidebar-popover-icon" aria-hidden="true">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-                      <polyline points="16 17 21 12 16 7"/>
-                      <line x1="21" y1="12" x2="9" y2="12"/>
-                    </svg>
-                  </span>
-                  Sign out
-                </button>
+                  icon={
+                    <span className="sidebar-popover-icon" aria-hidden="true">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                        <polyline points="16 17 21 12 16 7"/>
+                        <line x1="21" y1="12" x2="9" y2="12"/>
+                      </svg>
+                    </span>
+                  }
+                  label="Sign out"
+                  pendingLabel="Signing out…"
+                />
               </form>
             </div>
           )}

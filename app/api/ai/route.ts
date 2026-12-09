@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireApiUser } from "@/lib/server/auth";
+import { requireApiUserId } from "@/lib/server/auth";
 import { getRoomEntities, requireRoomMember } from "@/lib/server/room";
 import { buildTeamLeaderboard } from "@/lib/domain/scoring";
 
@@ -127,21 +127,31 @@ export async function POST(req: NextRequest) {
     }
 
     // Everything past here costs money and may read room data.
-    const user = await requireApiUser().catch(() => null);
-    if (!user) {
+    const userId = await requireApiUserId().catch(() => null);
+    if (!userId) {
       return info("Sign in and I can answer that.", 401);
     }
-    if (isRateLimited(user.id)) {
+    if (isRateLimited(userId)) {
       return info("Too many questions at once. Try again in a minute.", 429);
     }
+
+    const groqKey = process.env.GROQ_API_KEY?.trim();
+    if (!groqKey) {
+      return info("The AI assistant is not configured on this server yet.", 503);
+    }
+
+    const isCasualGreeting =
+      /^(?:hi|hello|hey|yo|sup|good\s+(?:morning|afternoon|evening)|how\s+are\s+you|who\s+are\s+you|thanks|thank\s+you)[!?. ]*$/i.test(
+        trimmed,
+      );
 
     let roomContext = "";
     let dataRule = "";
 
-    if (roomCode) {
+    if (roomCode && !isCasualGreeting) {
       try {
         // Members only: the room data includes every team's purse and squad.
-        const { room } = await requireRoomMember(roomCode, user.id);
+        const { room } = await requireRoomMember(roomCode, userId);
         const { players, teams, squads } = await getRoomEntities(room.id);
         const leaderboard = buildTeamLeaderboard(teams, squads, players);
 
@@ -152,14 +162,14 @@ export async function POST(req: NextRequest) {
           return `${p.name} (${p.role}): Base ${p.basePrice}L. ${squad ? `Sold to ${team?.name} for ${squad.purchasePrice}L in Round ${squad.acquiredInRound}` : p.status}`;
         }).join("\n");
 
-        if (playerStrs.length > 10000) {
+        if (playerStrs.length > 4000) {
            const queryWords = trimmed.toLowerCase().split(/\s+/).filter(w => w.length > 2);
            const matchedPlayers = players.filter(p => queryWords.some(w => p.name.toLowerCase().includes(w)));
            const soldPlayers = players.filter(p => p.status === "SOLD");
            
            const combined = Array.from(new Set([...matchedPlayers, ...soldPlayers, ...players]));
            
-           playerStrs = combined.slice(0, 100).map(p => {
+           playerStrs = combined.slice(0, 50).map(p => {
              const squad = squads.find(s => s.playerId === p.id);
              const team = squad ? teams.find(t => t.id === squad.teamId) : null;
              return `${p.name} (${p.role}): Base ${p.basePrice}L. ${squad ? `Sold to ${team?.name} for ${squad.purchasePrice}L` : p.status}`;
@@ -184,14 +194,15 @@ ${dataRule}
 
     const formatConstraints = `
 CRITICAL FORMATTING RULES:
-Output ONLY valid JSON.
-No markdown.
-No explanation.
+Output ONLY a valid JSON object.
+No markdown fences, no extra prose outside JSON.
 
-Valid shapes:
-{ "type": "navigation", "route": string, "target"?: string }
-{ "type": "action", "action": string, "room_code"?: string, "amount_text"?: string }
-{ "type": "info", "message": string }
+Valid JSON object shapes (choose one):
+1) { "type": "navigation", "route": "/lobby" }
+   or { "type": "navigation", "route": "", "target": "auction" }
+2) { "type": "action", "action": "join_room", "room_code": "AB12CD" }
+   or { "type": "action", "action": "auction_bid", "amount_text": "2cr" }
+3) { "type": "info", "message": "Your reply to the user here." }
 
 Supported actions:
 - join_room
@@ -202,7 +213,7 @@ Supported actions:
 - seed_default_players
 - show_leading_team
 
-CRITICAL SAFETY RULE: NEVER invent or hallucinate pages that don't exist. If the user asks you to go to a page or do something completely outside your knowledge or off-topic, DO NOT output a navigation block. Instead, output: { "type": "info", "message": "I don't know..." }
+CRITICAL SAFETY RULE: NEVER invent or hallucinate pages that don't exist. If the user asks you to go to a page or do something completely outside your knowledge or off-topic, output: { "type": "info", "message": "I'm Rocky, the SFL cricket bot — I can help with auction rooms, players, teams, and bidding!" }
 
 If the user asks "how to join an auction", "how to play", or "how to start":
 { "type": "navigation", "route": "/login", "message": "To join an auction, please log in first, create a team, and then you can join or start an auction room! I'll take you to the login page right now." }
@@ -214,33 +225,131 @@ If the user says "upload players" or "seed players" or "upload default players" 
 { "type": "action", "action": "seed_default_players" }
 
 If the user says "create teams" or "make teams" or "add teams" or "setup teams":
-{ "type": "navigation", "route": "/room/{{roomCode}}", "message": "Head to the room setup page and use the Team upload section to add your teams! You can add team names there easily." }
+${roomCode ? `{ "type": "navigation", "route": "/room/${roomCode}", "message": "Head to the room setup page and use the Team upload section to add your teams! You can add team names there easily." }` : `{ "type": "navigation", "route": "/lobby", "message": "Join or create a room first, then add your teams from the room setup page." }`}
 `;
 
     const finalSystemPrompt = `${identityPrompt}\n${roomContext}\n${formatConstraints}`;
 
-    const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-      method: "POST",
-      signal: AbortSignal.timeout(8_000),
-      headers: {
-        Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "llama-3.1-8b-instant",
+    type GroqChatResult = {
+      ok: boolean;
+      status: number;
+      content: string;
+      errorCode?: string;
+      errorMessage?: string;
+    };
+
+    const callGroq = async (model: string, useJsonMode: boolean): Promise<GroqChatResult> => {
+      const payload: Record<string, unknown> = {
+        model,
         messages: [
           { role: "system", content: finalSystemPrompt },
           { role: "user", content: trimmed },
         ],
         temperature: 0.2,
-        max_tokens: 300,
-      }),
-    });
+        max_tokens: 700,
+      };
+      if (useJsonMode) {
+        payload.response_format = { type: "json_object" };
+      }
 
-    const data = (await response.json()) as {
-      choices?: Array<{ message?: { content?: string } }>;
+      const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        signal: AbortSignal.timeout(5_000),
+        headers: {
+          Authorization: `Bearer ${groqKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const body = (await res.json().catch(() => ({}))) as {
+        choices?: Array<{ message?: { content?: string | null } }>;
+        error?: { message?: string; code?: string };
+      };
+
+      return {
+        ok: res.ok,
+        status: res.status,
+        content: body.choices?.[0]?.message?.content ?? "",
+        errorCode: body.error?.code,
+        errorMessage: body.error?.message,
+      };
     };
-    const rawContent = data.choices?.[0]?.message?.content ?? "";
+
+    const discoverActiveGroqModel = async (): Promise<string | null> => {
+      try {
+        const res = await fetch("https://api.groq.com/openai/v1/models", {
+          signal: AbortSignal.timeout(4_000),
+          headers: { Authorization: `Bearer ${groqKey}` },
+        });
+        if (!res.ok) return null;
+        const payload = (await res.json().catch(() => ({}))) as {
+          data?: Array<{ id?: string; active?: boolean }>;
+        };
+        const candidates = (payload.data ?? [])
+          .filter((m) => m.id && m.active !== false)
+          .map((m) => m.id as string)
+          .filter(
+            (id) =>
+              !/whisper|guard|tts|playai|compound/i.test(id) &&
+              /(llama|gpt-oss|qwen|mixtral|gemma)/i.test(id),
+          );
+        return candidates[0] ?? null;
+      } catch {
+        return null;
+      }
+    };
+
+    const candidateModels = [
+      "llama-3.1-8b-instant",
+      "openai/gpt-oss-20b",
+      "llama-3.3-70b-versatile",
+    ];
+
+    let result: GroqChatResult | null = null;
+    for (const model of candidateModels) {
+      result = await callGroq(model, true);
+      if (!result.ok && result.status === 400 && /json_validate/i.test(`${result.errorCode ?? ""} ${result.errorMessage ?? ""}`)) {
+        result = await callGroq(model, false);
+      }
+      if (result.ok) break;
+      if (result.status === 401 || result.status === 403 || result.status === 413 || result.status === 429) {
+        break;
+      }
+      const isModelIssue =
+        result.status === 404 ||
+        (result.status === 400 && /model|decommissioned|not_found|does not exist/i.test(`${result.errorCode ?? ""} ${result.errorMessage ?? ""}`));
+      if (!isModelIssue) break;
+    }
+
+    if (result && !result.ok && (result.status === 400 || result.status === 404)) {
+      const discoveredModel = await discoverActiveGroqModel();
+      if (discoveredModel && !candidateModels.includes(discoveredModel)) {
+        result = await callGroq(discoveredModel, true);
+        if (!result.ok && result.status === 400 && /json_validate/i.test(`${result.errorCode ?? ""} ${result.errorMessage ?? ""}`)) {
+          result = await callGroq(discoveredModel, false);
+        }
+      }
+    }
+
+    if (!result || !result.ok) {
+      const status = result?.status ?? 502;
+      console.error("[ai] Groq request failed", {
+        status,
+        code: result?.errorCode,
+        message: result?.errorMessage,
+      });
+      if (status === 401 || status === 403) {
+        return info("My AI API key was rejected. Please check GROQ_API_KEY and redeploy.", 502);
+      }
+      if (status === 413 || status === 429) {
+        return info("I'm getting too many requests or too much room data right now. Try a shorter question in a moment.", 429);
+      }
+      const detail = result?.errorCode ? ` (${result.errorCode})` : ` (HTTP ${status})`;
+      return info(`The AI service returned an error${detail}. Please try again in a moment.`, 502);
+    }
+
+    const rawContent = result.content;
     const cleanContent = rawContent.replace(/```json/i, "").replace(/```/g, "").trim();
 
     try {

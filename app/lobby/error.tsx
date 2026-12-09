@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import Link from "next/link";
+import { ActionLink } from "@/components/ui/action-link";
 
 export default function LobbyError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
@@ -21,9 +21,9 @@ export default function LobbyError({ error, reset }: { error: Error & { digest?:
           <button className="button" type="button" onClick={() => reset()}>
             Try again
           </button>
-          <Link className="button ghost" href="/lobby">
+          <ActionLink className="button ghost" href="/lobby" pendingLabel="Opening…">
             Back to lobby
-          </Link>
+          </ActionLink>
         </div>
       </div>
     </main>

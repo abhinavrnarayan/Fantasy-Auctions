@@ -1,5 +1,7 @@
+import { waitUntil } from "@vercel/functions";
 import { NextResponse } from "next/server";
 
+import { AppError } from "@/lib/domain/errors";
 import { handleRouteError } from "@/lib/server/api";
 import { advanceAuction } from "@/lib/server/auction-commands";
 import { requireApiUserId } from "@/lib/server/auth";
@@ -21,19 +23,20 @@ export async function POST(
     let expectedPlayerId: string | undefined;
     let expectedVersion: number | undefined;
     let auto = false;
-    if (rawBody) {
+    if (rawBody.trim()) {
+      let parsed: {
+        expectedPlayerId?: string;
+        expectedVersion?: number;
+        auto?: boolean;
+      };
       try {
-        const parsed = JSON.parse(rawBody) as {
-          expectedPlayerId?: string;
-          expectedVersion?: number;
-          auto?: boolean;
-        };
-        expectedPlayerId = parsed?.expectedPlayerId;
-        expectedVersion = parsed?.expectedVersion;
-        auto = parsed?.auto === true;
+        parsed = JSON.parse(rawBody);
       } catch {
-        // malformed body — proceed without guard
+        throw new AppError("Invalid JSON body.", 400, "VALIDATION_ERROR");
       }
+      expectedPlayerId = parsed?.expectedPlayerId;
+      expectedVersion = parsed?.expectedVersion;
+      auto = parsed?.auto === true;
     }
 
     const { body, settled } = await advanceAuction({
@@ -43,7 +46,7 @@ export async function POST(
       expectedVersion,
       auto,
     });
-    await settled;
+    waitUntil(settled.catch(() => {}));
 
     return NextResponse.json(body);
   } catch (error) {

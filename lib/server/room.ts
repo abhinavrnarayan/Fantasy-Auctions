@@ -32,10 +32,13 @@ export const auctionLiveKey = (roomId: string) =>
 export async function invalidateRoomCache(
   roomId: string,
   code?: string,
-  { quiet = false }: { quiet?: boolean } = {},
+  { quiet = false, scope = "all" }: { quiet?: boolean; scope?: "live" | "all" } = {},
 ) {
-  const keys = [roomEntitiesKey(roomId), roomMembersKey(roomId), auctionLiveKey(roomId)];
-  if (code) keys.push(roomCodeKey(code));
+  const keys =
+    scope === "live"
+      ? [auctionLiveKey(roomId)]
+      : [roomEntitiesKey(roomId), roomMembersKey(roomId), auctionLiveKey(roomId)];
+  if (code && scope === "all") keys.push(roomCodeKey(code));
   await cacheDel(...keys);
   // After the clear: a screen that reloads now must not get the old snapshot.
   if (!quiet) await emitLiveEvent(roomId, { type: "changed" });
@@ -260,6 +263,21 @@ export async function getAuctionStateOnly(roomId: string) {
   }
 
   return data ? mapAuctionState(data as Record<string, unknown>) : null;
+}
+
+export async function getRoomTeams(roomId: string) {
+  const admin = getSupabaseAdminClient();
+  const { data, error } = await admin
+    .from("teams")
+    .select("*")
+    .eq("room_id", roomId)
+    .order("created_at");
+
+  if (error) {
+    throw new AppError(error.message, 500, "TEAM_FETCH_FAILED");
+  }
+
+  return (data ?? []).map((row) => mapTeam(row as Record<string, unknown>));
 }
 
 export async function getRoomEntities(roomId: string, bypassCache = false) {

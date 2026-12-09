@@ -1,8 +1,17 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { requireSessionUser } from "@/lib/server/auth";
 import { updateDisplayNameAction } from "@/app/profile/actions";
+import { ProfileAvatarViewer } from "@/components/profile/profile-avatar-viewer";
+import { ProfileForm } from "@/components/profile/profile-form";
+import { ActionLink } from "@/components/ui/action-link";
 import { SiteLogo } from "@/components/site-logo";
+import {
+  HankoSeal,
+  KintsugiCorner,
+  KintsugiSeam,
+  SeigaihaCorner,
+  SumiLandscapeWatermark,
+} from "@/components/wabi-sabi-ornaments";
 
 export const metadata: Metadata = {
   title: "Profile",
@@ -13,14 +22,17 @@ export const metadata: Metadata = {
 const ERRORS: Record<string, string> = {
   name_too_short: "Display name must be at least 2 characters.",
   name_too_long: "Display name cannot exceed 40 characters.",
+  invalid_avatar: "Profile picture could not be saved. Try a smaller PNG, JPG, or WebP photo.",
+  save_failed: "Could not save profile changes. Please try again.",
 };
 const NOTICES: Record<string, string> = {
-  name_updated: "Display name updated successfully.",
+  name_updated: "Profile updated successfully.",
+  profile_updated: "Profile updated successfully.",
 };
 
 /* Deterministic avatar background from user id */
 const COLORS = [
-  "#6366f1","#10b981","#f472b6","#f59e0b","#3b82f6","#8b5cf6",
+  "#d47348","#84a57d","#c7a96b","#9e6a52","#6d7f74","#b85b33",
 ];
 function avatarBg(id: string) {
   return COLORS[id.charCodeAt(0) % COLORS.length];
@@ -59,28 +71,22 @@ export default async function ProfilePage({
           <div className="subtle">{user.displayName ?? user.email ?? ""}</div>
         </div>
         <div className="button-row">
-          <Link className="button ghost" href="/lobby">Lobby</Link>
+          <ActionLink className="button ghost" href="/lobby" pendingLabel="Opening…">
+            Lobby
+          </ActionLink>
         </div>
       </div>
 
       <div className="profile-page-grid">
         {/* ── Avatar card ── */}
-        <section className="panel profile-avatar-card">
-          <div
-            className="profile-avatar-xl"
-            style={{ background: bg }}
-          >
-            {user.avatarUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={user.avatarUrl}
-                alt={displayName}
-                className="profile-avatar-img"
-              />
-            ) : (
-              <span className="profile-avatar-initials">{initials}</span>
-            )}
-          </div>
+        <section className="panel profile-avatar-card wabi-surface-warm">
+          <KintsugiCorner position="top-right" />
+          <ProfileAvatarViewer
+            avatarBg={bg}
+            avatarUrl={user.avatarUrl}
+            displayName={displayName}
+            initials={initials}
+          />
 
           <div className="profile-identity">
             <div className="profile-display-name">
@@ -97,57 +103,51 @@ export default async function ProfilePage({
         </section>
 
         {/* ── Edit panel ── */}
-        <section className="panel">
-          <h2 style={{ marginTop: 0 }}>Edit profile</h2>
-
-          {errorKey && ERRORS[errorKey] && (
-            <div role="alert" className="notice warning" style={{ marginBottom: "1rem" }}>
-              {ERRORS[errorKey]}
+        <section className="panel wabi-surface-warm">
+          <SumiLandscapeWatermark variant="bamboo" />
+          <div style={{ position: "relative", zIndex: 1 }}>
+            <div style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", marginBottom: "0.5rem" }}>
+              <HankoSeal variant="leaf" size={22} />
+              <span className="eyebrow">Identity</span>
             </div>
-          )}
-          {noticeKey && NOTICES[noticeKey] && (
-            <div role="status" className="notice success" style={{ marginBottom: "1rem" }}>
-              {NOTICES[noticeKey]}
-            </div>
-          )}
+            <h2 style={{ marginTop: 0 }}>Edit profile</h2>
+            <KintsugiSeam />
 
-          <form action={updateDisplayNameAction} className="form-grid">
-            <div className="field">
-              <label htmlFor="displayName">Display name</label>
-              <input
-                required
-                className="input"
-                id="displayName"
-                name="displayName"
-                type="text"
-                defaultValue={displayName}
-                minLength={2}
-                maxLength={40}
-                placeholder="How others will see you"
-                autoComplete="nickname"
-              />
-              <span className="subtle" style={{ fontSize: "0.78rem" }}>
-                2–40 characters. Shown in rooms and during auctions.
-              </span>
-            </div>
+            {errorKey && ERRORS[errorKey] && (
+              <div role="alert" className="notice warning" style={{ marginBottom: "1rem" }}>
+                {ERRORS[errorKey]}
+              </div>
+            )}
+            {noticeKey && NOTICES[noticeKey] && (
+              <div role="status" className="notice success" style={{ marginBottom: "1rem" }}>
+                {NOTICES[noticeKey]}
+              </div>
+            )}
 
-            <button className="button" type="submit">
-              Save changes
-            </button>
-          </form>
+            <ProfileForm
+              action={updateDisplayNameAction}
+              avatarBg={bg}
+              defaultDisplayName={displayName}
+              initialAvatarUrl={user.avatarUrl}
+              initials={initials}
+            />
+          </div>
         </section>
 
         {/* ── Account info ── */}
-        <section className="panel">
-          <h2 style={{ marginTop: 0 }}>Account details</h2>
-          <dl className="profile-details-list">
-            <dt>Email</dt>
-            <dd>{user.email ?? "—"}</dd>
-            <dt>Account ID</dt>
-            <dd className="mono" style={{ fontSize: "0.8rem" }} title="Short reference only; full ID is hidden">
-              {user.id.slice(0, 8)}…{user.id.slice(-4)}
-            </dd>
-          </dl>
+        <section className="panel wabi-surface-warm">
+          <SeigaihaCorner position="bottom-right" />
+          <div style={{ position: "relative", zIndex: 1 }}>
+            <h2 style={{ marginTop: 0 }}>Account details</h2>
+            <dl className="profile-details-list">
+              <dt>Email</dt>
+              <dd>{user.email ?? "—"}</dd>
+              <dt>Account ID</dt>
+              <dd className="mono" style={{ fontSize: "0.8rem" }} title="Short reference only; full ID is hidden">
+                {user.id.slice(0, 8)}…{user.id.slice(-4)}
+              </dd>
+            </dl>
+          </div>
         </section>
       </div>
     </main>

@@ -1,13 +1,43 @@
-import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 
 import { AppError } from "@/lib/domain/errors";
 import { tradeSchema } from "@/lib/domain/schemas";
 import { readJson, handleRouteError } from "@/lib/server/api";
-import { requireApiUser } from "@/lib/server/auth";
-import { getRoomEntities, requireRoomMember } from "@/lib/server/room";
+import { requireApiUserId } from "@/lib/server/auth";
+import { getRoomEntities, mapTrade, requireRoomMember, requireRoomMemberCached } from "@/lib/server/room";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { validateTrade } from "@/lib/domain/trade";
+
+export const dynamic = "force-dynamic";
+
+export async function GET(
+  _request: Request,
+  context: { params: Promise<{ code: string }> },
+) {
+  try {
+    const { code } = await context.params;
+    const userId = await requireApiUserId();
+    const { room } = await requireRoomMemberCached(code, userId);
+    const admin = getSupabaseAdminClient();
+    const { data, error } = await admin
+      .from("trades")
+      .select("*")
+      .eq("room_id", room.id)
+      .in("status", ["PENDING", "EXECUTED"])
+      .order("created_at", { ascending: false })
+      .limit(40);
+
+    if (error) {
+      throw new AppError(error.message, 500, "TRADES_FETCH_FAILED");
+    }
+
+    return NextResponse.json({
+      trades: (data ?? []).map((row) => mapTrade(row as Record<string, unknown>)),
+    });
+  } catch (error) {
+    return handleRouteError(error);
+  }
+}
 
 export async function POST(
   request: Request,
@@ -15,8 +45,8 @@ export async function POST(
 ) {
   try {
     const { code } = await context.params;
-    const authUser = await requireApiUser();
-    const { room, member } = await requireRoomMember(code, authUser.id);
+    const userId = await requireApiUserId();
+    const { room, member } = await requireRoomMember(code, userId);
     const input = await readJson(request, tradeSchema);
     const admin = getSupabaseAdminClient();
     const { teams, squads } = await getRoomEntities(room.id);
@@ -34,7 +64,7 @@ export async function POST(
         .eq("room_id", room.id)
         .maybeSingle();
 
-      if (!teamRow || (teamRow.owner_user_id as string | null) !== authUser.id) {
+      if (!teamRow || (teamRow.owner_user_id as string | null) !== userId) {
         throw new AppError(
           "You can only propose trades on behalf of your own team.",
           403,
@@ -52,7 +82,7 @@ export async function POST(
       cash_from_a: input.cashFromA,
       cash_from_b: input.cashFromB,
       status: "PENDING",
-      initiated_by: authUser.id,
+      initiated_by: userId,
       approved_by: null,
       executed_at: null,
     });
@@ -60,8 +90,6 @@ export async function POST(
     if (tradeError) {
       throw new AppError(tradeError.message, 500, "TRADE_CREATE_FAILED");
     }
-
-    revalidatePath(`/auction/${room.code}`);
 
     return NextResponse.json({ proposed: true });
   } catch (error) {

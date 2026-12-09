@@ -4,6 +4,7 @@ import { memo, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import type { Player, SquadEntry, Team, Trade } from "@/lib/domain/types";
+import { BrushDivider, HankoSeal, KintsugiCorner } from "@/components/wabi-sabi-ornaments";
 import { formatCurrencyShort, toErrorMessage } from "@/lib/utils";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { getRoomChannelName } from "@/lib/domain/realtime";
@@ -273,7 +274,7 @@ function ProposeForm({
       </div>
 
       <div className="grid two" style={{ gap: "1rem", marginTop: "1rem", marginBottom: "1rem" }}>
-        <div className="panel" style={{ background: "linear-gradient(145deg, rgba(59, 130, 246, 0.08), rgba(0, 0, 0, 0.2))", borderColor: "rgba(59, 130, 246, 0.3)" }}>
+        <div className="panel" style={{ background: "var(--surface-inset)", borderColor: "rgba(212, 115, 72, 0.28)" }}>
           <strong style={{ fontSize: "1rem", display: "block", marginBottom: "0.2rem", color: "var(--primary-strong)" }}>
             {myTeam?.shortCode ?? "Select Team"} offers
           </strong>
@@ -290,7 +291,7 @@ function ProposeForm({
               mySquad.map((entry) => {
                 const player = playerById.get(entry.playerId);
                 return (
-                  <label className="checkbox-row" key={entry.id} style={{ fontSize: "0.9rem", padding: "0.4rem 0.6rem", background: "rgba(255,255,255,0.03)", borderRadius: "8px", border: "1px solid rgba(255,255,255,0.05)" }}>
+                  <label className="checkbox-row" key={entry.id} style={{ fontSize: "0.9rem", padding: "0.4rem 0.6rem", background: "var(--bg-1)", borderRadius: "8px", border: "1px solid var(--border)" }}>
                     <input
                       checked={playersFromA.includes(entry.playerId)}
                       onChange={() => setPlayersFromA((p) => toggleId(p, entry.playerId))}
@@ -317,13 +318,13 @@ function ProposeForm({
               type="number"
               value={cashFromA}
               onChange={(e) => setCashFromA(Number(e.target.value))}
-              style={{ background: "rgba(16, 185, 129, 0.05)", borderColor: "rgba(16, 185, 129, 0.2)" }}
+              style={{ background: "var(--surface-input)", borderColor: "rgba(34, 152, 92, 0.34)" }}
             />
           </div>
         </div>
 
-        <div className="panel" style={{ background: "linear-gradient(145deg, rgba(139, 92, 246, 0.08), rgba(0, 0, 0, 0.2))", borderColor: "rgba(139, 92, 246, 0.3)" }}>
-          <strong style={{ fontSize: "1rem", display: "block", marginBottom: "0.2rem", color: "var(--secondary)" }}>
+        <div className="panel" style={{ background: "var(--surface-inset)", borderColor: "var(--border-strong)" }}>
+          <strong style={{ fontSize: "1rem", display: "block", marginBottom: "0.2rem", color: "var(--fg1)" }}>
             {theirTeam?.shortCode ?? "Select Target"} offers
           </strong>
           <div className="subtle" style={{ fontSize: "0.75rem", marginBottom: "0.75rem" }}>
@@ -339,7 +340,7 @@ function ProposeForm({
               theirSquad.map((entry) => {
                 const player = playerById.get(entry.playerId);
                 return (
-                  <label className="checkbox-row" key={entry.id} style={{ fontSize: "0.9rem", padding: "0.4rem 0.6rem", background: "rgba(255,255,255,0.03)", borderRadius: "8px", border: "1px solid rgba(255,255,255,0.05)" }}>
+                  <label className="checkbox-row" key={entry.id} style={{ fontSize: "0.9rem", padding: "0.4rem 0.6rem", background: "var(--bg-1)", borderRadius: "8px", border: "1px solid var(--border)" }}>
                     <input
                       checked={playersFromB.includes(entry.playerId)}
                       onChange={() => setPlayersFromB((p) => toggleId(p, entry.playerId))}
@@ -366,7 +367,7 @@ function ProposeForm({
               type="number"
               value={cashFromB}
               onChange={(e) => setCashFromB(Number(e.target.value))}
-              style={{ background: "rgba(16, 185, 129, 0.05)", borderColor: "rgba(16, 185, 129, 0.2)" }}
+              style={{ background: "var(--surface-input)", borderColor: "rgba(34, 152, 92, 0.34)" }}
             />
           </div>
         </div>
@@ -422,19 +423,24 @@ function TradePanelView({
   const incomingCount = incomingToMe.length;
 
   return (
-    <div className="panel">
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          marginBottom: "0.75rem",
-          flexWrap: "wrap",
-          gap: "0.5rem",
-        }}
-      >
-        <h2 style={{ margin: 0 }}>Trade desk</h2>
-        <div className="button-row">
+    <div className="panel wabi-surface-warm">
+      <KintsugiCorner position="top-right" />
+      <div style={{ position: "relative", zIndex: 1 }}>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            marginBottom: "0.55rem",
+            flexWrap: "wrap",
+            gap: "0.5rem",
+          }}
+        >
+          <div style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem" }}>
+            <HankoSeal variant="crest" size={20} />
+            <h2 style={{ margin: 0 }}>Trade desk</h2>
+          </div>
+          <div className="button-row">
           <button
             className={`button ${tab === "incoming" ? "secondary" : "ghost"}`}
             onClick={() => setTab("incoming")}
@@ -454,6 +460,10 @@ function TradePanelView({
             </button>
           )}
         </div>
+      </div>
+
+      <div style={{ marginBottom: "0.75rem" }}>
+        <BrushDivider />
       </div>
 
       {tab === "incoming" && (
@@ -509,6 +519,7 @@ function TradePanelView({
           )}
         </>
       )}
+      </div>
     </div>
   );
 }

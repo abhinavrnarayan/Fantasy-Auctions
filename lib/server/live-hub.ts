@@ -163,7 +163,7 @@ async function subscribe(roomId: string) {
       // Events sent before this point were missed: have the screens reload.
       if (late) deliver(roomId, { type: "changed" });
     })
-    .catch((error) => console.warn("[live] subscribe failed:", reason(error)));
+    .catch((error: unknown) => console.warn("[live] subscribe failed:", reason(error)));
   // A slow Redis must not hold the screen back; the subscribe stays queued.
   await Promise.race([
     subscribed,

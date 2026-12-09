@@ -18,12 +18,12 @@ export function LiveScoreSyncDrawer({ roomCode, initialProviders = [] }: LiveSco
     return () => window.removeEventListener("open-live-score-sync", onCricsheetSynced);
   }, []);
 
-  const ACCENT = "rgba(99,220,120,0.25)";
+  const ACCENT = "var(--border)";
 
   return (
     <>
       {/* Section-style trigger — visually matches CollapsibleSection but opens a drawer */}
-      <div style={{ border: `1px solid ${ACCENT}`, borderRadius: "12px", overflow: "hidden" }}>
+      <div style={{ border: `1px solid ${ACCENT}`, borderRadius: "16px", overflow: "hidden", background: "var(--surface-card)" }}>
         <button
           type="button"
           onClick={() => setOpen(true)}
@@ -33,14 +33,14 @@ export function LiveScoreSyncDrawer({ roomCode, initialProviders = [] }: LiveSco
             alignItems: "center",
             gap: "0.6rem",
             padding: "0.9rem 1.2rem",
-            background: "rgba(255,255,255,0.01)",
+            background: "transparent",
             border: "none",
             cursor: "pointer",
             textAlign: "left",
           }}
         >
           <span className="eyebrow" style={{ fontSize: "0.72rem" }}>Fetch &amp; accept match scores</span>
-          <span style={{ fontWeight: 600, fontSize: "1rem", flex: 1, color: "var(--foreground, #fff)" }}>
+          <span style={{ fontWeight: 600, fontSize: "1rem", flex: 1, color: "var(--fg1)" }}>
             Live Score Sync
           </span>
           {/* Right-arrow icon — signals "opens drawer", not expand-in-place */}
@@ -79,14 +79,14 @@ export function LiveScoreSyncDrawer({ roomCode, initialProviders = [] }: LiveSco
           right: 0,
           height: "100dvh",
           width: "min(960px, 97vw)",
-          background: "#0d0b1f",
-          borderLeft: "1px solid rgba(255,255,255,0.1)",
+          background: "var(--bg-1)",
+          borderLeft: "1px solid var(--border)",
           zIndex: 201,
           display: "flex",
           flexDirection: "column",
           transform: open ? "translateX(0)" : "translateX(100%)",
           transition: "transform 0.28s cubic-bezier(0.4,0,0.2,1)",
-          boxShadow: "-8px 0 48px rgba(0,0,0,0.55)",
+          boxShadow: "-8px 0 48px rgba(0,0,0,0.4)",
         }}
       >
         {/* Header */}
@@ -95,9 +95,9 @@ export function LiveScoreSyncDrawer({ roomCode, initialProviders = [] }: LiveSco
           alignItems: "center",
           justifyContent: "space-between",
           padding: "1rem 1.5rem",
-          borderBottom: "1px solid rgba(255,255,255,0.08)",
+          borderBottom: "1px solid var(--border)",
           flexShrink: 0,
-          background: "rgba(99,220,120,0.05)",
+          background: "var(--primary-soft)",
         }}>
           <div>
             <span className="eyebrow" style={{ fontSize: "0.7rem" }}>Fetch &amp; accept match scores</span>

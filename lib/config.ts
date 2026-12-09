@@ -1,25 +1,35 @@
 export const appConfig = {
   appUrl: process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
   supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
-  /** Safe in the browser (sb_publishable_...). */
-  supabasePublishableKey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "",
-  /** Server only (sb_secret_...). Bypasses Row Level Security. */
-  supabaseSecretKey: process.env.SUPABASE_SECRET_KEY ?? "",
+  /** Safe in the browser (sb_publishable_... or legacy anon JWT). */
+  supabasePublishableKey:
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+    "",
+  /** Server only (sb_secret_... or legacy service_role JWT). Bypasses Row Level Security. */
+  supabaseSecretKey:
+    process.env.SUPABASE_SECRET_KEY ||
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    "",
   /** Live auction over a WebSocket. Needs a host that supports it (Vercel). */
   liveSocket: process.env.NEXT_PUBLIC_AUCTION_LIVE_SOCKET === "1",
 };
 
 // A secret key in a NEXT_PUBLIC_ variable is shipped to every browser. Throwing
 // at import time makes `next build` fail before that can happen.
+function getJwtRole(key: string): string | null {
+  try {
+    const payload = key.split(".")[1]?.replace(/-/g, "+").replace(/_/g, "/");
+    if (!payload) return null;
+    return (JSON.parse(atob(payload)) as { role?: string }).role ?? null;
+  } catch {
+    return null;
+  }
+}
+
 function isSecretKey(key: string) {
   if (key.startsWith("sb_secret_")) return true;
-  try {
-    // Legacy JWT keys carry their role in the payload.
-    const payload = key.split(".")[1]!.replace(/-/g, "+").replace(/_/g, "/");
-    return JSON.parse(atob(payload)).role === "service_role";
-  } catch {
-    return false;
-  }
+  return getJwtRole(key) === "service_role";
 }
 
 if (isSecretKey(appConfig.supabasePublishableKey)) {
@@ -33,8 +43,10 @@ export const hasBrowserSupabaseEnv = Boolean(
   appConfig.supabaseUrl && appConfig.supabasePublishableKey,
 );
 
-// With a publishable key here every query returns zero rows and no error.
-const secretKeyIsPublishable = appConfig.supabaseSecretKey.startsWith("sb_publishable_");
+// With a publishable/anon key here every query returns zero rows and no error.
+const secretKeyIsPublishable =
+  appConfig.supabaseSecretKey.startsWith("sb_publishable_") ||
+  getJwtRole(appConfig.supabaseSecretKey) === "anon";
 
 export const hasSecretKeyEnv =
   hasBrowserSupabaseEnv && Boolean(appConfig.supabaseSecretKey) && !secretKeyIsPublishable;

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SiteLogo } from "@/components/site-logo";
+import { AuthSubmitButton } from "@/components/auth/auth-submit-button";
+import { HankoSeal, KintsugiCorner, KintsugiSeam } from "@/components/wabi-sabi-ornaments";
 
 import {
   getLoginAuthErrorMessage,
@@ -41,14 +43,21 @@ export default async function LoginPage({
   return (
     <div className="auth-shell">
       <div className="auth-card">
+        <KintsugiCorner position="top-right" />
         {/* Brand */}
-        <div style={{ marginBottom: "1.75rem", textAlign: "center" }}>
-          <div className="brand" style={{ justifyContent: "center", display: "flex" }}>
-            <SiteLogo suffix="Fantasy IPL" />
+        <div style={{ marginBottom: "1.35rem", textAlign: "center" }}>
+          <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: "0.55rem" }}>
+            <HankoSeal variant="crest" size={24} />
+            <div className="brand" style={{ justifyContent: "center", display: "flex" }}>
+              <SiteLogo suffix="Fantasy IPL" />
+            </div>
           </div>
-          <p className="subtle" style={{ marginTop: "0.5rem", fontSize: "0.92rem" }}>
+          <p className="subtle" style={{ marginTop: "0.55rem", fontSize: "0.92rem" }}>
             Sign in to your account to continue
           </p>
+          <div style={{ marginTop: "0.75rem" }}>
+            <KintsugiSeam />
+          </div>
         </div>
 
         {!hasBrowserSupabaseEnv && (
@@ -97,9 +106,11 @@ export default async function LoginPage({
               />
             </div>
 
-            <button className="button" type="submit" style={{ marginTop: "0.25rem" }}>
-              Sign in
-            </button>
+            <AuthSubmitButton
+              label="Sign in"
+              pendingLabel="Signing in…"
+              style={{ marginTop: "0.25rem" }}
+            />
           </form>
         )}
 

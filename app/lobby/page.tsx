@@ -1,5 +1,14 @@
-import Link from "next/link";
+import { AuthSubmitButton } from "@/components/auth/auth-submit-button";
+import { ActionLink } from "@/components/ui/action-link";
 import { SiteLogo } from "@/components/site-logo";
+import {
+  BrushDivider,
+  HankoSeal,
+  KintsugiCorner,
+  KintsugiSeam,
+  SeigaihaCorner,
+  SumiLandscapeWatermark,
+} from "@/components/wabi-sabi-ornaments";
 
 import { signOutAction } from "@/app/login/actions";
 import { CreateRoomForm } from "@/components/lobby/create-room-form";
@@ -67,22 +76,24 @@ export default async function LobbyPage() {
     <main className="shell">
       <div className="nav">
         <div>
-          <div className="brand">Lobby</div>
+          <div className="brand"><SiteLogo suffix="Lobby" /></div>
           <div className="subtle">
             {user.displayName ?? user.email ?? "Signed-in user"}
           </div>
         </div>
         <div className="button-row">
-          <Link className="button ghost" href="/">
+          <ActionLink className="button ghost" href="/" pendingLabel="Opening…">
             Home
-          </Link>
-          <Link className="button ghost" href="/profile">
+          </ActionLink>
+          <ActionLink className="button ghost" href="/profile" pendingLabel="Opening…">
             Profile
-          </Link>
+          </ActionLink>
           <form action={signOutAction}>
-            <button className="button ghost" type="submit">
-              Sign out
-            </button>
+            <AuthSubmitButton
+              className="button ghost"
+              label="Sign out"
+              pendingLabel="Signing out…"
+            />
           </form>
         </div>
       </div>
@@ -94,22 +105,50 @@ export default async function LobbyPage() {
       ) : null}
 
       <section className="grid two" style={{ marginTop: "1rem" }}>
-        <div className="panel">
-          <h2>Create a room</h2>
-          <p className="subtle">
-            Start a private SFL room with its own purse, squad size, timer, and auction settings.
-          </p>
-          <CreateRoomForm />
+        <div className="panel wabi-surface-warm">
+          <KintsugiCorner position="top-right" />
+          <SeigaihaCorner position="bottom-right" />
+          <SumiLandscapeWatermark variant="vessel" />
+          <div style={{ position: "relative", zIndex: 1 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "0.55rem", marginBottom: "0.45rem" }}>
+              <HankoSeal variant="vessel" size={22} />
+              <span className="eyebrow">Private House</span>
+            </div>
+            <h2>Create a room</h2>
+            <p className="subtle">
+              Start a private SFL room with its own purse, squad size, timer, and auction settings.
+            </p>
+            <div style={{ margin: "0.65rem 0" }}>
+              <BrushDivider />
+            </div>
+            <CreateRoomForm />
+          </div>
         </div>
 
-        <div className="panel">
-          <h2>Join by code</h2>
-          <p className="subtle">
-            Enter a room code and join the auction with your group.
-          </p>
-          <JoinRoomForm />
+        <div className="panel wabi-surface-warm">
+          <KintsugiCorner position="top-right" />
+          <SeigaihaCorner position="bottom-right" />
+          <SumiLandscapeWatermark variant="bamboo" />
+          <div style={{ position: "relative", zIndex: 1 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "0.55rem", marginBottom: "0.45rem" }}>
+              <HankoSeal variant="leaf" size={22} />
+              <span className="eyebrow">Invite Access</span>
+            </div>
+            <h2>Join by code</h2>
+            <p className="subtle">
+              Enter a room code and join the auction with your group.
+            </p>
+            <div style={{ margin: "0.65rem 0" }}>
+              <BrushDivider />
+            </div>
+            <JoinRoomForm />
+          </div>
         </div>
       </section>
+
+      <div style={{ margin: "1rem 0 0.25rem" }}>
+        <KintsugiSeam />
+      </div>
 
       <div style={{ marginTop: "1rem" }}>
         <DrawerSection
@@ -121,7 +160,7 @@ export default async function LobbyPage() {
               <span className="pill">{snapshot.rooms.length} room{snapshot.rooms.length !== 1 ? "s" : ""}</span>
             ) : null
           }
-          accentColor="rgba(99,102,241,0.2)"
+          accentColor="var(--panel-border)"
         >
           <RoomCardList rooms={snapshot.rooms} />
         </DrawerSection>

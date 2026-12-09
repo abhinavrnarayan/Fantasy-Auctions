@@ -105,7 +105,7 @@ function parseUnsoldSheet(ws: XLSX.WorkSheet): Array<{ name: string; role: strin
 
 export const dynamic = "force-dynamic";
 
-const UNSOLD_SHEET_NAMES = ["Unsold Players", "Excel", "Excel", "Unsold"] as const;
+const UNSOLD_SHEET_NAMES = ["Unsold Players", "Excel", "Unsold"] as const;
 
 function isTeamSheet(ws: XLSX.WorkSheet) {
   return XLSX.utils
@@ -197,7 +197,7 @@ export async function POST(
         name: t.name,
         short_code: t.shortCode,
         purse_remaining: t.purseRemaining,
-        squad_limit: 25,
+        squad_limit: room.squadSize || 25,
       })),
       [...soldRows, ...unsoldRows],
       hasRemainingAuctionPool

@@ -1,3 +1,4 @@
+import { waitUntil } from "@vercel/functions";
 import { NextResponse } from "next/server";
 
 import { bidSchema } from "@/lib/domain/schemas";
@@ -31,16 +32,17 @@ export async function POST(
   const mark = (step: string) => {
     marks.push({ step, ms: Date.now() - startedAt });
   };
+  let roomCode = "(unknown)";
   try {
     const { code } = await context.params;
+    roomCode = code.toUpperCase();
     mark("params");
     const userId = await requireApiUserId();
     mark("requireApiUser");
     const input = await readJson(request, bidSchema);
     mark("readJson");
     const { body, settled } = await placeBid({ code, userId, input, mark });
-    await settled;
-    mark("cacheClear");
+    waitUntil(settled.catch(() => {}));
 
     return respond(body, code, startedAt, marks);
   } catch (error) {
@@ -49,7 +51,7 @@ export async function POST(
       steps: marks,
       message: error instanceof Error ? error.message : String(error),
     }));
-    recordBidTiming({ totalMs: Date.now() - startedAt, steps: marks, roomCode: "(unknown)", outcome: "error" });
+    recordBidTiming({ totalMs: Date.now() - startedAt, steps: marks, roomCode, outcome: "error" });
     return handleRouteError(error);
   }
 }

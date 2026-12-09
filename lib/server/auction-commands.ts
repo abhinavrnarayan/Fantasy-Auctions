@@ -23,6 +23,7 @@ import {
   findRoomByCode,
   getAuctionStateOnly,
   getRoomEntities,
+  getRoomTeams,
   invalidateRoomCache,
   mapAuctionState,
   mapPlayer,
@@ -54,9 +55,10 @@ function commit<T>(
   room: { id: string; code?: string },
   event: LiveEvent,
   source?: unknown,
+  scope: "live" | "all" = "all",
 ): Committed<T> {
   const sent = emitLiveEvent(room.id, event, source);
-  const cleared = invalidateRoomCache(room.id, room.code, { quiet: true });
+  const cleared = invalidateRoomCache(room.id, room.code, { quiet: true, scope });
   return { body, settled: Promise.all([sent, cleared]) };
 }
 
@@ -130,16 +132,15 @@ export async function placeBid({
   let playerId = input.expectedPlayerId;
 
   if (error) {
-    // "Missing" also covers a database that has the old function but not
-    // migration 016. The path below makes the same checks, only slower.
-    if (!isMissingRpc(error)) {
-      // Map RPC raise-exception messages to safe-passthrough codes so the
-      // UI shows the actual reason (e.g. "Highest bidder cannot bid again
-      // immediately") instead of the generic "Something went wrong."
+    // Only surface intentional business-rule errors raised by place_auction_bid directly.
+    // Missing functions OR older schema/type mismatches fall back cleanly to placeBidWithoutRpc.
+    const mappedCode = mapRpcErrorToCode(error.message ?? "");
+    const isBusinessRuleRejection = mappedCode !== "BID_RPC_FAILED" && !isMissingRpc(error);
+    if (isBusinessRuleRejection) {
       const message = /auction state changed/i.test(error.message)
         ? "Auction state changed: someone bid first. Check the new price and bid again."
         : error.message || "Bid failed.";
-      throw new AppError(message, 400, mapRpcErrorToCode(message));
+      throw new AppError(message, 400, mappedCode);
     }
 
     const fallback = await placeBidWithoutRpc({ admin, userId, code, input, mark });
@@ -147,19 +148,37 @@ export async function placeBid({
     roomId = fallback.roomId;
     playerId = fallback.playerId;
   } else {
-    const result = Array.isArray(data) ? data[0] : data;
-    if (!result) {
-      throw new AppError("Bid failed.", 500, "BID_RPC_EMPTY");
+    const raw = Array.isArray(data) ? data[0] : data;
+    const result = (raw ?? null) as Record<string, unknown> | null;
+    const rpcAmount = Number(
+      result?.amount ?? result?.current_bid ?? result?.new_amount ?? result?.bid_amount,
+    );
+    const rpcVersion = Number(result?.version ?? result?.new_version);
+    const rpcExpiresAt = result?.expires_at ? String(result.expires_at) : null;
+
+    if (
+      result &&
+      Number.isFinite(rpcAmount) &&
+      rpcAmount > 0 &&
+      Number.isFinite(rpcVersion) &&
+      rpcExpiresAt
+    ) {
+      const room = await roomPromise;
+      mark("roomForCache");
+      roomId = room?.id;
+      body = {
+        amount: rpcAmount,
+        expiresAt: rpcExpiresAt,
+        timerSeconds: room?.timerSeconds,
+        version: rpcVersion,
+      };
+    } else {
+      console.warn("[placeBid] RPC returned incomplete bid payload, running fallback:", result);
+      const fallback = await placeBidWithoutRpc({ admin, userId, code, input, mark });
+      body = fallback.body;
+      roomId = fallback.roomId;
+      playerId = fallback.playerId;
     }
-    const room = await roomPromise;
-    mark("roomForCache");
-    roomId = room?.id;
-    body = {
-      amount: Number(result.amount),
-      expiresAt: result.expires_at ? String(result.expires_at) : null,
-      timerSeconds: room?.timerSeconds,
-      version: Number(result.version),
-    };
   }
 
   if (!roomId) return done(body);
@@ -179,7 +198,7 @@ export async function placeBid({
         }
       : { type: "changed" };
 
-  return commit(body, { id: roomId }, event, source);
+  return commit(body, { id: roomId }, event, source, "live");
 }
 
 async function placeBidWithoutRpc({
@@ -302,7 +321,7 @@ async function placeBidWithoutRpc({
   mark("bidInsert");
 
   if (bidError) {
-    throw new AppError(bidError.message, 500, "BID_LOG_FAILED");
+    console.warn("[placeBidWithoutRpc] bid log insert failed:", bidError.message);
   }
 
   const body: BidResult = {
@@ -655,9 +674,13 @@ export async function voteSkip({
 }) {
   const admin = getSupabaseAdminClient();
 
+  const [teams, auctionState] = await Promise.all([
+    getRoomTeams(room.id),
+    requireAuctionState(room.id),
+  ]);
+
   // Players may only vote for their own team; admins can vote for any team
   if (!member.isAdmin) {
-    const { teams } = await getRoomEntities(room.id, true);
     const team = teams.find((t) => t.id === teamId);
     if (!team) {
       throw new AppError("Team not found.", 404, "TEAM_NOT_FOUND");
@@ -666,8 +689,6 @@ export async function voteSkip({
       throw new AppError("You can only vote to skip for your own team.", 403, "TEAM_ACCESS_DENIED");
     }
   }
-
-  const auctionState = await requireAuctionState(room.id);
 
   if (auctionState.phase !== "LIVE") {
     throw new AppError("Auction is not live.", 400, "INVALID_PHASE");
@@ -683,9 +704,6 @@ export async function voteSkip({
   }
 
   const nextSkipVotes = [...auctionState.skipVoteTeamIds, teamId];
-
-  // Fetch total teams to check if all have voted
-  const { teams } = await getRoomEntities(room.id, true);
   const allVoted = member.isAdmin || nextSkipVotes.length >= teams.length;
 
   // If all teams voted, expire the timer immediately to trigger auto-advance
@@ -724,6 +742,7 @@ export async function voteSkip({
     { id: room.id },
     { type: "state", state: mapAuctionState(data as Record<string, unknown>) },
     source,
+    "live",
   );
 }
 

@@ -14,7 +14,7 @@ import { NextResponse } from "next/server";
 
 import { AppError } from "@/lib/domain/errors";
 import { handleRouteError } from "@/lib/server/api";
-import { requireApiUser } from "@/lib/server/auth";
+import { requireApiUserId } from "@/lib/server/auth";
 import { requireRoomMember } from "@/lib/server/room";
 import { recalculateRoomStats } from "@/lib/server/score-push";
 import { getFeatureFlags } from "@/lib/server/settings";
@@ -29,6 +29,7 @@ import { computeMatchPoints } from "@/lib/server/webscrape/parser";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 function isProviderId(v: unknown): v is WebscrapeProviderId {
   return v === "rapidapi";
@@ -55,8 +56,8 @@ export async function GET(
 ) {
   try {
     const { code } = await context.params;
-    const authUser = await requireApiUser();
-    await checkAccess(code, authUser.id);
+    const userId = await requireApiUserId();
+    await checkAccess(code, userId);
     return NextResponse.json({ ok: true, providers: availableProviders() });
   } catch (error) {
     return handleRouteError(error);
@@ -69,8 +70,8 @@ export async function POST(
 ) {
   try {
     const { code } = await context.params;
-    const authUser = await requireApiUser();
-    const { room } = await checkAccess(code, authUser.id);
+    const userId = await requireApiUserId();
+    const { room } = await checkAccess(code, userId);
 
     const admin = getSupabaseAdminClient();
     const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
@@ -133,14 +134,14 @@ export async function POST(
     const alreadyAccepted = matches.length - newMatches.length;
 
     // Upsert new matches directly as accepted=true (auto-accept, no review step)
-    for (const m of newMatches) {
-      const calculatedPoints: Record<string, number> = {};
-      for (const [playerName, stats] of Object.entries(m.playerStats)) {
-        calculatedPoints[playerName] = computeMatchPoints(stats);
-      }
-
-      await admin.from("match_results").upsert(
-        {
+    if (newMatches.length > 0) {
+      const nowIso = new Date().toISOString();
+      const upsertRows = newMatches.map((m) => {
+        const calculatedPoints: Record<string, number> = {};
+        for (const [playerName, stats] of Object.entries(m.playerStats)) {
+          calculatedPoints[playerName] = computeMatchPoints(stats);
+        }
+        return {
           room_id: room.id,
           match_id: m.matchId,
           match_date: m.matchDate || null,
@@ -151,10 +152,17 @@ export async function POST(
           player_stats: m.playerStats as unknown as Record<string, unknown>,
           calculated_points: calculatedPoints as unknown as Record<string, unknown>,
           accepted: true,
-          accepted_at: new Date().toISOString(),
-        },
-        { onConflict: "room_id,match_id,source" },
-      );
+          accepted_at: nowIso,
+        };
+      });
+
+      const { error: upsertError } = await admin
+        .from("match_results")
+        .upsert(upsertRows, { onConflict: "room_id,match_id,source" });
+
+      if (upsertError) {
+        throw new AppError(upsertError.message, 500, "MATCH_UPSERT_FAILED");
+      }
     }
 
     const { playersUpdated } = newMatches.length > 0

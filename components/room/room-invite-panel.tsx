@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { BrushDivider, HankoSeal, KintsugiCorner, SeigaihaCorner } from "@/components/wabi-sabi-ornaments";
 
 type RoomInvitePanelProps = {
   roomCode: string;
@@ -48,15 +49,23 @@ export function RoomInvitePanel({
   }
 
   return (
-    <div className="invite-panel">
-      <div className="header-row">
+    <div className="invite-panel" style={{ position: "relative" }}>
+      <KintsugiCorner position="top-right" />
+      <SeigaihaCorner position="bottom-right" />
+      <div className="header-row" style={{ position: "relative", zIndex: 1 }}>
         <div>
-          <span className="eyebrow">Share Room Code</span>
+          <div style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem" }}>
+            <HankoSeal variant="compass" size={22} />
+            <span className="eyebrow">Share Room Code</span>
+          </div>
           <h3 style={{ marginTop: "0.5rem" }}>Invite participants with this code</h3>
           <p className="subtle" style={{ margin: "0.35rem 0 0" }}>
             Share the code below so the rest of the room can join from the lobby.
           </p>
         </div>
+      </div>
+      <div style={{ position: "relative", zIndex: 1 }}>
+        <BrushDivider />
       </div>
       <div
         className="invite-code"

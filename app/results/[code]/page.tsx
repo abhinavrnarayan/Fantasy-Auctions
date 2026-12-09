@@ -1,5 +1,6 @@
-import Link from "next/link";
+import { ActionLink } from "@/components/ui/action-link";
 import { SiteLogo } from "@/components/site-logo";
+import { KintsugiSeam } from "@/components/wabi-sabi-ornaments";
 
 import { ResultsBoard } from "@/components/results/results-board";
 import { ResultsExportBar } from "@/components/results/results-export-bar";
@@ -30,9 +31,9 @@ export default async function ResultsPage({
           <p className="subtle">
             Add the Supabase secret key before opening the results view.
           </p>
-          <Link className="button" href="/lobby">
+          <ActionLink className="button" href="/lobby" pendingLabel="Opening…">
             Back to lobby
-          </Link>
+          </ActionLink>
         </div>
       </main>
     );
@@ -52,9 +53,9 @@ export default async function ResultsPage({
             Join the room first or complete some auction activity before opening
             results.
           </p>
-          <Link className="button" href={`/room/${code}`}>
+          <ActionLink className="button" href={`/room/${code}`} pendingLabel="Opening…">
             Back to room
-          </Link>
+          </ActionLink>
         </div>
       </main>
     );
@@ -69,12 +70,12 @@ export default async function ResultsPage({
           <div className="subtle mono">{snapshot.room.code}</div>
         </div>
         <div className="link-row">
-          <Link className="button ghost" href={`/room/${snapshot.room.code}`}>
+          <ActionLink className="button ghost" href={`/room/${snapshot.room.code}`} pendingLabel="Opening…">
             Room
-          </Link>
-          <Link className="button secondary" href={`/auction/${snapshot.room.code}`}>
+          </ActionLink>
+          <ActionLink className="button secondary" href={`/auction/${snapshot.room.code}`} pendingLabel="Opening…">
             Auction
-          </Link>
+          </ActionLink>
           {/* Visible to all members when superadmin has the flag enabled,
               or always to admins (they can use Reset Points for a full rebuild) */}
           {(flags.user_score_fetch || snapshot.currentMember?.isAdmin) ? (
@@ -84,6 +85,9 @@ export default async function ResultsPage({
             <ResultsResetButton roomCode={snapshot.room.code} />
           ) : null}
         </div>
+      </div>
+      <div style={{ margin: "0.25rem 0 0.65rem" }}>
+        <KintsugiSeam />
       </div>
       <div style={{ display: "flex", justifyContent: "flex-end", padding: "0 0 0.5rem" }}>
         <ResultsExportBar snapshot={snapshot} />
@@ -95,7 +99,7 @@ export default async function ResultsPage({
           <CollapsibleSection
             title="Score Sync"
             eyebrow="Points management"
-            accentColor="rgba(99,102,241,0.3)"
+            accentColor="var(--panel-border)"
           >
             <p className="subtle" style={{ marginBottom: "1rem", fontSize: "0.88rem" }}>
               Reset clears all player points. Update Scores rebuilds from stored match data.
