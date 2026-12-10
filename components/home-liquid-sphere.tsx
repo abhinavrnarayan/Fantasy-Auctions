@@ -9,7 +9,7 @@ const DAMPING = 0.03;
 const SPREAD = 0.25;
 const CRACK_TAP_THRESHOLD = 4;
 
-type OrbPhase = "intact" | "shattered" | "reforming";
+type OrbPhase = "intact" | "shattered";
 
 interface Ripple {
   x: number;
@@ -27,6 +27,14 @@ interface CrackLine {
   pts: CrackPoint[];
   revealAt: number;
   width: number;
+}
+
+interface RestingShard {
+  x: number;
+  y: number;
+  rot: number;
+  size: number;
+  skew: number;
 }
 
 interface SprayDot {
@@ -136,6 +144,70 @@ function createCrackTree(
   return lines;
 }
 
+function createShatterCutouts(
+  impactX: number,
+  impactY: number,
+  orbSize: number
+): { hole: CrackPoint[]; rimNotches: CrackPoint[][]; webArcs: CrackLine[] } {
+  const cx = orbSize / 2;
+  const cy = orbSize / 2;
+  const radius = orbSize / 2 - 4;
+  // Pull impact slightly inward so blowout opens clearly across center
+  const hx = cx * 0.42 + impactX * 0.58;
+  const hy = cy * 0.42 + impactY * 0.58;
+
+  const hole: CrackPoint[] = [];
+  const spikes = 16;
+  for (let i = 0; i < spikes; i++) {
+    const ang = (Math.PI * 2 * i) / spikes + (Math.random() - 0.5) * 0.18;
+    const jaggedR = (i % 2 === 0 ? 52 : 31) + Math.random() * 24;
+    let px = hx + Math.cos(ang) * jaggedR;
+    let py = hy + Math.sin(ang) * jaggedR;
+    const d = Math.hypot(px - cx, py - cy);
+    if (d > radius * 0.86) {
+      px = cx + ((px - cx) / d) * radius * 0.86;
+      py = cy + ((py - cy) / d) * radius * 0.86;
+    }
+    hole.push({ x: px, y: py });
+  }
+
+  // Rim chunks blown off the outer circle (especially bottom & edges)
+  const notchAngles = [Math.PI * 0.5, Math.PI * 0.14, Math.PI * 0.88, Math.PI * 1.42];
+  const rimNotches: CrackPoint[][] = notchAngles.map((baseAng, idx) => {
+    const span = idx === 0 ? 0.36 : 0.22 + Math.random() * 0.1;
+    const depth = idx === 0 ? 34 : 20 + Math.random() * 14;
+    const a1 = baseAng - span;
+    const a2 = baseAng + span;
+    return [
+      { x: cx + Math.cos(a1) * (radius + 6), y: cy + Math.sin(a1) * (radius + 6) },
+      { x: cx + Math.cos(a1 + span * 0.45) * (radius - depth * 0.65), y: cy + Math.sin(a1 + span * 0.45) * (radius - depth * 0.65) },
+      { x: cx + Math.cos(baseAng) * (radius - depth), y: cy + Math.sin(baseAng) * (radius - depth) },
+      { x: cx + Math.cos(a2 - span * 0.45) * (radius - depth * 0.6), y: cy + Math.sin(a2 - span * 0.45) * (radius - depth * 0.6) },
+      { x: cx + Math.cos(a2) * (radius + 6), y: cy + Math.sin(a2) * (radius + 6) },
+    ];
+  });
+
+  // Concentric spiderweb fracture rings radiating out from impact
+  const webArcs: CrackLine[] = [];
+  for (const ringR of [48, 76, 106]) {
+    const segs = 12;
+    for (let s = 0; s < segs; s++) {
+      if (Math.random() < 0.22) continue;
+      const aStart = (Math.PI * 2 * s) / segs;
+      const aEnd = (Math.PI * 2 * (s + 1)) / segs;
+      const midA = (aStart + aEnd) / 2;
+      const pts: CrackPoint[] = [
+        { x: hx + Math.cos(aStart) * ringR, y: hy + Math.sin(aStart) * ringR },
+        { x: hx + Math.cos(midA) * (ringR + (Math.random() - 0.5) * 10), y: hy + Math.sin(midA) * (ringR + (Math.random() - 0.5) * 10) },
+        { x: hx + Math.cos(aEnd) * ringR, y: hy + Math.sin(aEnd) * ringR },
+      ];
+      webArcs.push({ pts, revealAt: 0.9, width: 0.95 });
+    }
+  }
+
+  return { hole, rimNotches, webArcs };
+}
+
 /**
  * Interactive Wabi-Sabi water orb aligned to the 24-hour clock
  * (12 AM midnight = full, 12 PM noon = half), with high sensitivity waves,
@@ -153,6 +225,12 @@ export function HomeLiquidSphere() {
   const sprayRef = useRef<SprayDot[]>([]);
   const cracksRef = useRef<CrackLine[]>([]);
   const shardsRef = useRef<GlassShard[]>([]);
+  const restingShardsRef = useRef<RestingShard[]>([]);
+  const shatterCutoutRef = useRef<{
+    hole: CrackPoint[];
+    rimNotches: CrackPoint[][];
+    webArcs: CrackLine[];
+  } | null>(null);
   const leaksRef = useRef<LeakDrop[]>([]);
 
   const lastPointerRef = useRef<{ x: number; y: number; time: number } | null>(null);
@@ -244,8 +322,17 @@ export function HomeLiquidSphere() {
       setOrbPhase("shattered");
       setCrackStage(3);
       holdingRef.current.down = false;
-      shakeRef.current = 12;
+      shakeRef.current = 14;
       puddleLevelRef.current = 0;
+
+      // Build jagged missing-glass hole, rim chunks & spiderweb arcs
+      const cutout = createShatterCutouts(impactX * 280, impactY * 280, 280);
+      shatterCutoutRef.current = cutout;
+      cracksRef.current = [
+        ...cracksRef.current,
+        ...createCrackTree(impactX * 280, impactY * 280, 280, 100),
+        ...cutout.webArcs,
+      ];
 
       // Massive wave recoil inside broken orb
       injectSplash(impactX, impactY, 26, true, true);
@@ -258,42 +345,46 @@ export function HomeLiquidSphere() {
       const orbR = 136;
 
       const newShards: GlassShard[] = [];
-      for (let i = 0; i < 28; i++) {
-        const ang = (Math.PI * 2 * i) / 28 + (Math.random() - 0.5) * 0.35;
-        const dist = orbR * (0.25 + Math.random() * 0.72);
+      for (let i = 0; i < 36; i++) {
+        const ang = (Math.PI * 2 * i) / 36 + (Math.random() - 0.5) * 0.35;
+        const dist = orbR * (0.15 + Math.random() * 0.8);
         const sx = cx + Math.cos(ang) * dist;
         const sy = cy + Math.sin(ang) * dist;
-        const speed = 2.6 + Math.random() * 5.2;
+        const speed = 2.8 + Math.random() * 5.8;
         newShards.push({
           x: sx,
           y: sy,
-          vx: Math.cos(ang) * speed + (Math.random() - 0.5) * 1.4,
-          vy: Math.sin(ang) * speed - 1.5 - Math.random() * 2.2,
+          vx: Math.cos(ang) * speed + (Math.random() - 0.5) * 1.6,
+          vy: Math.sin(ang) * speed - 1.6 - Math.random() * 2.4,
           rot: Math.random() * Math.PI * 2,
-          vRot: (Math.random() - 0.5) * 0.26,
-          size: 8 + Math.random() * 14,
-          skew: 0.45 + Math.random() * 0.5,
-          alpha: 0.95,
+          vRot: (Math.random() - 0.5) * 0.28,
+          size: 8 + Math.random() * 15,
+          skew: 0.4 + Math.random() * 0.55,
+          alpha: 0.96,
         });
       }
       shardsRef.current = newShards;
+
+      // Scatter resting shards on the floor below the broken glass
+      const settled: RestingShard[] = [];
+      for (let i = 0; i < 12; i++) {
+        settled.push({
+          x: cx + (Math.random() - 0.5) * 190,
+          y: fxH - 25 + (Math.random() - 0.5) * 9,
+          rot: Math.random() * Math.PI * 2,
+          size: 6 + Math.random() * 9,
+          skew: 0.4 + Math.random() * 0.5,
+        });
+      }
+      restingShardsRef.current = settled;
     },
     [injectSplash]
   );
 
-  const beginReform = useCallback(() => {
-    phaseRef.current = { state: "reforming", enteredAt: performance.now() };
-    stressRef.current = 0;
-    tapCountRef.current = 0;
-    cracksRef.current = [];
-    setOrbPhase("reforming");
-    setCrackStage(0);
-    injectSplash(0.5, 0.65, -11, false, false);
-  }, [injectSplash]);
-
-  // Sync live local clock & daily liquid fill target
+  // Sync live local clock & daily liquid fill target (only while intact; broken orb stays drained until refresh)
   useEffect(() => {
     const syncClock = () => {
+      if (phaseRef.current.state === "shattered") return;
       const info = getDayFillInfo();
       targetDayFillRef.current = info.fillRatio;
       setTimeBadge(info.label);
@@ -376,27 +467,18 @@ export function HomeLiquidSphere() {
           prevStage = nextStage;
           setCrackStage(nextStage);
         }
-      } else if (phaseRef.current.state === "shattered") {
-        const elapsed = now - phaseRef.current.enteredAt;
-        if (elapsed > 3500) {
-          beginReform();
-        }
-      } else if (phaseRef.current.state === "reforming") {
-        const elapsed = now - phaseRef.current.enteredAt;
-        if (elapsed > 950) {
-          phaseRef.current = { state: "intact", enteredAt: now };
-          setOrbPhase("intact");
-          prevStage = 0;
-        }
       }
 
-      // Compute active liquid fill level
+      // Broken orb stays shattered & empty until page refresh
       if (phaseRef.current.state === "shattered") {
-        // Drain swiftly as liquid pours out bottom fracture
-        displayedFillRef.current += (0.01 - displayedFillRef.current) * Math.min(1, dtSec * 1.45);
-      } else if (phaseRef.current.state === "reforming") {
-        displayedFillRef.current +=
-          (targetDayFillRef.current - displayedFillRef.current) * Math.min(1, dtSec * 3.8);
+        // Drain completely to 0 as liquid pours out bottom fracture
+        displayedFillRef.current = Math.max(
+          0,
+          displayedFillRef.current - Math.max(0.06, displayedFillRef.current * 1.6) * dtSec
+        );
+        if (displayedFillRef.current < 0.008) {
+          displayedFillRef.current = 0;
+        }
       } else {
         displayedFillRef.current +=
           (targetDayFillRef.current - displayedFillRef.current) * Math.min(1, dtSec * 4.5);
@@ -609,7 +691,7 @@ export function HomeLiquidSphere() {
       if (cracksRef.current.length > 0 && stressNorm > 0.05) {
         const crackAlpha =
           phaseRef.current.state === "shattered"
-            ? Math.max(0.2, 0.85 - (now - phaseRef.current.enteredAt) / 3800)
+            ? 0.92
             : Math.min(0.95, 0.35 + stressNorm * 0.65);
 
         for (const c of cracksRef.current) {
@@ -620,14 +702,17 @@ export function HomeLiquidSphere() {
             if (i === 0) ctx.moveTo(p.x, p.y);
             else ctx.lineTo(p.x, p.y);
           }
-          // Dark fracture core + luminous white/gold specular edge
+          // Dark fracture core + bright glass edge refraction
           ctx.strokeStyle = isLight
-            ? `rgba(42, 30, 22, ${crackAlpha * 0.65})`
-            : `rgba(255, 250, 240, ${crackAlpha * 0.9})`;
-          ctx.lineWidth = c.width + 0.6;
+            ? `rgba(42, 30, 22, ${crackAlpha * 0.72})`
+            : `rgba(255, 250, 240, ${crackAlpha * 0.94})`;
+          ctx.lineWidth = c.width + 0.75;
           ctx.stroke();
 
-          ctx.strokeStyle = `rgba(235, 174, 82, ${crackAlpha * 0.82})`;
+          ctx.strokeStyle =
+            phaseRef.current.state === "shattered"
+              ? `rgba(226, 236, 244, ${crackAlpha * 0.75})`
+              : `rgba(235, 174, 82, ${crackAlpha * 0.82})`;
           ctx.lineWidth = c.width * 0.55;
           ctx.stroke();
         }
@@ -651,6 +736,63 @@ export function HomeLiquidSphere() {
             ? "rgba(255, 255, 255, 0.54)"
             : "rgba(243, 237, 226, 0.14)";
       ctx.fill();
+
+      // If shattered, punch out realistic jagged missing-glass hole & broken rim chunks
+      const cutout = shatterCutoutRef.current;
+      if (phaseRef.current.state === "shattered" && cutout) {
+        ctx.globalCompositeOperation = "destination-out";
+
+        // Center blowout hole
+        ctx.beginPath();
+        cutout.hole.forEach((p, idx) => {
+          if (idx === 0) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
+        });
+        ctx.closePath();
+        ctx.fillStyle = "#000";
+        ctx.fill();
+
+        // Outer blown-out rim notches
+        for (const notch of cutout.rimNotches) {
+          ctx.beginPath();
+          notch.forEach((p, idx) => {
+            if (idx === 0) ctx.moveTo(p.x, p.y);
+            else ctx.lineTo(p.x, p.y);
+          });
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Draw crisp fractured glass thickness bevel along the jagged edges
+        ctx.globalCompositeOperation = "source-over";
+        const drawFractureEdge = (poly: CrackPoint[], closed: boolean) => {
+          ctx.beginPath();
+          poly.forEach((p, idx) => {
+            if (idx === 0) ctx.moveTo(p.x, p.y);
+            else ctx.lineTo(p.x, p.y);
+          });
+          if (closed) ctx.closePath();
+          ctx.strokeStyle = isLight ? "rgba(28, 22, 18, 0.58)" : "rgba(0, 0, 0, 0.72)";
+          ctx.lineWidth = 3.2;
+          ctx.stroke();
+
+          ctx.strokeStyle = isLight ? "rgba(255, 255, 255, 0.9)" : "rgba(240, 244, 248, 0.85)";
+          ctx.lineWidth = 1.35;
+          ctx.stroke();
+        };
+
+        drawFractureEdge(cutout.hole, true);
+        for (const notch of cutout.rimNotches) {
+          drawFractureEdge(notch.slice(1, -1), false);
+        }
+
+        // Outer broken circular glass rim trace
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius - 0.8, 0, Math.PI * 2);
+        ctx.strokeStyle = isLight ? "rgba(170, 152, 128, 0.45)" : "rgba(230, 220, 206, 0.28)";
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+      }
 
       ctx.restore();
 
@@ -679,23 +821,26 @@ export function HomeLiquidSphere() {
       }
 
       // Spawn active liquid leak streams while glass is shattered & still draining
-      if (phaseRef.current.state === "shattered" && displayedFillRef.current > 0.025) {
-        const leakRate = Math.max(1, Math.round(displayedFillRef.current * 5));
+      if (phaseRef.current.state === "shattered" && displayedFillRef.current > 0.008) {
+        const leakRate = Math.max(1, Math.round(displayedFillRef.current * 6));
         for (let k = 0; k < leakRate; k++) {
-          if (leaksRef.current.length < 110) {
-            const spoutOffset = (Math.random() - 0.5) * 110;
+          if (leaksRef.current.length < 120) {
+            const spoutOffset = (Math.random() - 0.5) * 95;
             leaksRef.current.push({
               x: fxCenterX + spoutOffset,
-              y: fxBottomY - 14 + Math.random() * 12,
+              y: fxBottomY - 18 + Math.random() * 14,
               vx: spoutOffset * 0.018 + (Math.random() - 0.5) * 1.6,
-              vy: 1.6 + Math.random() * 2.8,
+              vy: 1.8 + Math.random() * 2.9,
               r: 2.6 + Math.random() * 3.6,
               alpha: 0.95,
               splashed: false,
             });
           }
         }
-        puddleLevelRef.current = Math.min(1, puddleLevelRef.current + dtSec * 0.9);
+        puddleLevelRef.current = Math.min(1, puddleLevelRef.current + dtSec * 1.1);
+      } else if (phaseRef.current.state === "shattered") {
+        // Slowly fade leaked puddle after orb drains empty
+        puddleLevelRef.current = Math.max(0.18, puddleLevelRef.current - dtSec * 0.08);
       } else {
         puddleLevelRef.current = Math.max(0, puddleLevelRef.current - dtSec * 0.35);
       }
@@ -784,6 +929,26 @@ export function HomeLiquidSphere() {
       }
       shardsRef.current = nextShards;
 
+      // Draw resting glass shards on the floor while shattered
+      if (phaseRef.current.state === "shattered" && restingShardsRef.current.length > 0) {
+        for (const rsh of restingShardsRef.current) {
+          fxCtx.save();
+          fxCtx.translate(rsh.x, rsh.y);
+          fxCtx.rotate(rsh.rot);
+          fxCtx.beginPath();
+          fxCtx.moveTo(-rsh.size * 0.55, -rsh.size * 0.3);
+          fxCtx.lineTo(rsh.size * 0.65, -rsh.size * 0.08 * rsh.skew);
+          fxCtx.lineTo(-rsh.size * 0.1, rsh.size * 0.55);
+          fxCtx.closePath();
+          fxCtx.fillStyle = isLight ? "rgba(255, 252, 245, 0.72)" : "rgba(235, 224, 206, 0.38)";
+          fxCtx.fill();
+          fxCtx.strokeStyle = isLight ? "rgba(60, 48, 38, 0.55)" : "rgba(235, 242, 248, 0.65)";
+          fxCtx.lineWidth = 1;
+          fxCtx.stroke();
+          fxCtx.restore();
+        }
+      }
+
       if (!reducedMotion) {
         rafId = window.requestAnimationFrame(step);
       }
@@ -793,7 +958,7 @@ export function HomeLiquidSphere() {
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
     };
-  }, [beginReform, injectSplash, theme, triggerShatter]);
+  }, [injectSplash, theme, triggerShatter]);
 
   const handlePointerMoveOrEnter = (
     clientX: number,
@@ -854,9 +1019,9 @@ export function HomeLiquidSphere() {
       gly: 0.34 + normY * 0.22,
     };
 
-    // If tapped while shattered & leaking, re-seal early
+    // Once shattered, stay broken & drained until the page is refreshed
     if (phaseRef.current.state === "shattered") {
-      beginReform();
+      shakeRef.current = 2.4;
       return;
     }
 
@@ -890,21 +1055,21 @@ export function HomeLiquidSphere() {
 
   const statusText =
     orbPhase === "shattered"
-      ? "Glass shattered — liquid leaking · Tap to repair"
-      : orbPhase === "reforming"
-        ? "Sealing glass with gold..."
-        : crackStage >= 2
-          ? "Cracks spreading — tap again to break"
-          : crackStage === 1
-            ? "Hairline crack formed — keep tapping"
-            : "Hover to stir · Tap glass to crack";
+      ? "Glass broken · Refresh page to refill"
+      : crackStage >= 2
+        ? "Cracks spreading — tap again to break"
+        : crackStage === 1
+          ? "Hairline crack formed — keep tapping"
+          : "Hover to stir · Tap glass to crack";
+
+  const displayedBadge = orbPhase === "shattered" ? "Drained · 0%" : timeBadge;
 
   return (
     <div className="wabi-orb-stage">
       <div
         ref={shellRef}
-        aria-label={`Interactive liquid sphere (${timeBadge || "time-aligned"}) — hover to stir water, or tap repeatedly to crack and break glass`}
-        className={`wabi-orb-shell${active ? " is-active" : ""}${crackStage > 0 ? " is-cracking" : ""}${orbPhase === "shattered" ? " is-shattered" : ""}${orbPhase === "reforming" ? " is-reforming" : ""}`}
+        aria-label={`Interactive liquid sphere (${displayedBadge || "time-aligned"}) — hover to stir water, or tap repeatedly to crack and break glass`}
+        className={`wabi-orb-shell${active ? " is-active" : ""}${crackStage > 0 ? " is-cracking" : ""}${orbPhase === "shattered" ? " is-shattered" : ""}`}
         onPointerCancel={() => {
           holdingRef.current.down = false;
         }}
@@ -946,7 +1111,7 @@ export function HomeLiquidSphere() {
       </div>
       <div className="wabi-orb-caption">
         <span>{statusText}</span>
-        {timeBadge ? <span className="wabi-orb-time-pill">{timeBadge}</span> : null}
+        {displayedBadge ? <span className="wabi-orb-time-pill">{displayedBadge}</span> : null}
       </div>
     </div>
   );

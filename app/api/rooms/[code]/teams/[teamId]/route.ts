@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { AppError } from "@/lib/domain/errors";
-import { teamPurseSchema, teamRenameSchema } from "@/lib/domain/schemas";
+import { teamPurseSchema, teamRenameSchema, teamShortCodeSchema } from "@/lib/domain/schemas";
 import { handleRouteError } from "@/lib/server/api";
 import { requireApiUser } from "@/lib/server/auth";
 import { getAuctionStateOnly, getRoomEntities, requireRoomMember, invalidateRoomCache } from "@/lib/server/room";
@@ -12,11 +12,18 @@ import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 const teamUpdateSchema = z
   .object({
     name: z.string().trim().min(1).max(60).optional(),
+    shortCode: z.string().trim().min(2).max(6).optional(),
     purseRemaining: z.coerce.number().int().nonnegative().max(5_000_000_000).optional(),
   })
-  .refine((value) => value.name !== undefined || value.purseRemaining !== undefined, {
-    message: "Provide a team name or purse value to update.",
-  });
+  .refine(
+    (value) =>
+      value.name !== undefined ||
+      value.shortCode !== undefined ||
+      value.purseRemaining !== undefined,
+    {
+      message: "Provide a team name, acronym, or purse value to update.",
+    },
+  );
 
 export async function PATCH(
   request: Request,
@@ -32,10 +39,10 @@ export async function PATCH(
 
     const auctionState = await getAuctionStateOnly(room.id);
 
-    // Block rename during live auction
+    // Block team identity/purse edits during live auction
     if (auctionState && auctionState.phase === "LIVE") {
       throw new AppError(
-        "Team names and purses cannot be changed while the auction is live. Pause first.",
+        "Team names, acronyms, and purses cannot be changed while the auction is live. Pause first.",
         400,
         "AUCTION_LIVE",
       );
@@ -61,7 +68,18 @@ export async function PATCH(
 
     if (input.name !== undefined) {
       const parsedName = teamRenameSchema.parse({ name: input.name });
+      if (teams.some((t) => t.id !== teamId && t.name.toLowerCase() === parsedName.name.toLowerCase())) {
+        throw new AppError("That team name is already taken.", 400, "NAME_TAKEN");
+      }
       updates.name = parsedName.name;
+    }
+
+    if (input.shortCode !== undefined) {
+      const parsedShortCode = teamShortCodeSchema.parse({ shortCode: input.shortCode });
+      if (teams.some((t) => t.id !== teamId && t.shortCode.toUpperCase() === parsedShortCode.shortCode)) {
+        throw new AppError("That acronym is already taken. Choose another.", 400, "SHORT_CODE_TAKEN");
+      }
+      updates.short_code = parsedShortCode.shortCode;
     }
 
     if (input.purseRemaining !== undefined) {
@@ -82,9 +100,11 @@ export async function PATCH(
     await invalidateRoomCache(room.id, room.code);
     revalidatePath(`/auction/${room.code}`);
     revalidatePath(`/room/${room.code}`);
+    revalidatePath(`/results/${room.code}`);
 
     return NextResponse.json({
       name: updates.name ?? team.name,
+      shortCode: updates.short_code ?? team.shortCode,
       purseRemaining: updates.purse_remaining ?? team.purseRemaining,
     });
   } catch (error) {

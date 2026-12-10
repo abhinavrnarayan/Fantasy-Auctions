@@ -5,6 +5,7 @@ import { AppError } from "@/lib/domain/errors";
 import { handleRouteError } from "@/lib/server/api";
 import { requireApiUser } from "@/lib/server/auth";
 import { getAuctionStateOnly, invalidateRoomCache, requireRoomMember } from "@/lib/server/room";
+import { flushRedisAuctionToDb } from "@/lib/server/redis-auction";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 
 export async function DELETE(
@@ -90,6 +91,9 @@ export async function DELETE(
     if (playerUpdateError) {
       throw new AppError(playerUpdateError.message, 500, "PLAYER_UPDATE_FAILED");
     }
+
+    // Flush any live Redis bids before bumping auction_state version and clearing Redis keys
+    await flushRedisAuctionToDb(room.id);
 
     // Bump auction_state version so polling & realtime screens immediately sync updated squads/purses
     const auctionState = await getAuctionStateOnly(room.id);

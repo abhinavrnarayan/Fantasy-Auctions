@@ -1,6 +1,8 @@
 import type { AuctionSnapshot } from "@/lib/domain/types";
+import { fetchSnapshotFromWorker, isLiveWorkerEnabled } from "@/lib/server/live-worker";
 import { cacheGet, cacheSet, TTL } from "@/lib/server/redis";
-import { auctionLiveKey, getRoomEntities } from "@/lib/server/room";
+import { getRedisAuctionSnapshot } from "@/lib/server/redis-auction";
+import { auctionLiveKey, getAuctionStateOnly, getRoomEntities } from "@/lib/server/room";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 
 export type AuctionLiveSnapshot = Pick<
@@ -33,6 +35,13 @@ export async function getAuctionLiveSnapshot(
   roomTimerSeconds: number,
   options: { minVersion?: number } = {},
 ): Promise<AuctionLiveSnapshot | null> {
+  if (isLiveWorkerEnabled()) {
+    const workerSnap = await fetchSnapshotFromWorker(roomId);
+    if (workerSnap) {
+      return { ...workerSnap, roomTimerSeconds, serverTime: Date.now() };
+    }
+  }
+
   const cached = await cacheGet<AuctionLiveSnapshot>(auctionLiveKey(roomId));
   const minVersion = options.minVersion ?? 0;
   if (cached && cached.auctionState.version >= minVersion) {
@@ -44,7 +53,9 @@ export async function getAuctionLiveSnapshot(
   const flightKey = `${roomId}:${minVersion}`;
   let pending = inFlight.get(flightKey);
   if (!pending) {
-    pending = loadSnapshot(roomId, roomTimerSeconds).finally(() => inFlight.delete(flightKey));
+    pending = loadSnapshot(roomId, roomTimerSeconds, minVersion).finally(() =>
+      inFlight.delete(flightKey),
+    );
     inFlight.set(flightKey, pending);
   }
   return pending;
@@ -53,10 +64,12 @@ export async function getAuctionLiveSnapshot(
 async function loadSnapshot(
   roomId: string,
   roomTimerSeconds: number,
+  minVersion = 0,
 ): Promise<AuctionLiveSnapshot | null> {
   const admin = getSupabaseAdminClient();
-  const [entities, bidResult, interestResult] = await Promise.all([
-    getRoomEntities(roomId, true),
+  const [entities, redisSnap, bidResult, interestResult] = await Promise.all([
+    getRoomEntities(roomId, false),
+    getRedisAuctionSnapshot(roomId),
     admin
       .from("bids")
       .select("*")
@@ -69,19 +82,37 @@ async function loadSnapshot(
       .eq("room_id", roomId),
   ]);
 
-  if (!entities.auctionState) return null;
+  let auctionState = redisSnap?.auctionState ?? entities.auctionState;
+  if (minVersion > 0 && (!auctionState || auctionState.version < minVersion)) {
+    auctionState = await getAuctionStateOnly(roomId);
+  }
+
+  if (!auctionState) return null;
+
+  const bids =
+    redisSnap && (redisSnap.dirty || redisSnap.bids.length > 0)
+      ? redisSnap.bids.map((bid) => ({
+          id: bid.id,
+          roomId: bid.roomId,
+          playerId: bid.playerId,
+          teamId: bid.teamId,
+          amount: bid.amount,
+          createdAt: bid.createdAt,
+          createdBy: bid.createdBy,
+        }))
+      : (bidResult.data ?? []).map((row) => ({
+          id: String(row.id),
+          roomId: String(row.room_id),
+          playerId: String(row.player_id),
+          teamId: String(row.team_id),
+          amount: Number(row.amount),
+          createdAt: String(row.created_at),
+          createdBy: String(row.created_by),
+        }));
 
   const snapshot: AuctionLiveSnapshot = {
-    auctionState: entities.auctionState,
-    bids: (bidResult.data ?? []).map((row) => ({
-      id: String(row.id),
-      roomId: String(row.room_id),
-      playerId: String(row.player_id),
-      teamId: String(row.team_id),
-      amount: Number(row.amount),
-      createdAt: String(row.created_at),
-      createdBy: String(row.created_by),
-    })),
+    auctionState,
+    bids,
     players: entities.players.map((player) => ({ ...player, stats: slimStats(player.stats) })),
     roundInterests: (interestResult.data ?? []).map((row) => ({
       round: Number((row as Record<string, unknown>).round),

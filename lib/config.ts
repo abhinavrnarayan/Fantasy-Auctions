@@ -1,3 +1,5 @@
+const liveSocketUrlRaw = (process.env.NEXT_PUBLIC_LIVE_SOCKET_URL ?? "").trim().replace(/\/+$/, "");
+
 export const appConfig = {
   appUrl: process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
   supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
@@ -11,8 +13,10 @@ export const appConfig = {
     process.env.SUPABASE_SECRET_KEY ||
     process.env.SUPABASE_SERVICE_ROLE_KEY ||
     "",
-  /** Live auction over a WebSocket. Needs a host that supports it (Vercel). */
-  liveSocket: process.env.NEXT_PUBLIC_AUCTION_LIVE_SOCKET === "1",
+  /** Live auction over a WebSocket (Vercel /live or Cloudflare Worker DO). */
+  liveSocket: process.env.NEXT_PUBLIC_AUCTION_LIVE_SOCKET === "1" || Boolean(liveSocketUrlRaw),
+  /** Optional external Cloudflare Worker base URL for Durable Object /live WebSockets. */
+  liveSocketUrl: liveSocketUrlRaw,
 };
 
 // A secret key in a NEXT_PUBLIC_ variable is shipped to every browser. Throwing

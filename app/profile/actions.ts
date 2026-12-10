@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { requireSessionUser } from "@/lib/server/auth";
+import { cacheDel } from "@/lib/server/redis";
+import { roomMembersKey } from "@/lib/server/room";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { hasSecretKeyEnv } from "@/lib/config";
@@ -68,6 +70,15 @@ export async function updateDisplayNameAction(formData: FormData) {
 
     if (error) {
       redirect("/profile?error=save_failed");
+    }
+
+    // Clear cached member lists in Redis so rooms immediately display the updated avatar/name.
+    const { data: memberships } = await admin
+      .from("room_members")
+      .select("room_id")
+      .eq("user_id", user.id);
+    if (memberships && memberships.length > 0) {
+      await cacheDel(...memberships.map((row) => roomMembersKey(String(row.room_id))));
     }
   }
 

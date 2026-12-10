@@ -18,7 +18,19 @@ import type { BidInput } from "@/lib/domain/schemas";
 import type { Room, RoomMember } from "@/lib/domain/types";
 import { isMissingColumnError, omitOptionalColumns } from "@/lib/server/auction-state";
 import { emitLiveEvent } from "@/lib/server/live-bus";
+import { forwardCommandToWorker, isLiveWorkerEnabled } from "@/lib/server/live-worker";
 import { reorderPlayersSafely } from "@/lib/server/player-order";
+import { isRedisLiveAuctionEnabled } from "@/lib/server/redis";
+import {
+  claimAdvanceInRedis,
+  clearRedisAuctionKeys,
+  flushRedisAuctionToDb,
+  getRedisAuctionState,
+  pauseAuctionInRedis,
+  placeBidInRedis,
+  releaseAdvanceLockInRedis,
+  voteSkipInRedis,
+} from "@/lib/server/redis-auction";
 import {
   findRoomByCode,
   getAuctionStateOnly,
@@ -29,6 +41,7 @@ import {
   mapPlayer,
   mapTeam,
   requireRoomMember,
+  requireRoomMemberCached,
 } from "@/lib/server/room";
 import { isMissingRpc } from "@/lib/server/rpc";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -56,9 +69,14 @@ function commit<T>(
   event: LiveEvent,
   source?: unknown,
   scope: "live" | "all" = "all",
+  keepRedisLive = false,
 ): Committed<T> {
   const sent = emitLiveEvent(room.id, event, source);
-  const cleared = invalidateRoomCache(room.id, room.code, { quiet: true, scope });
+  const cleared = invalidateRoomCache(room.id, room.code, {
+    quiet: true,
+    scope,
+    keepRedisLive,
+  });
   return { body, settled: Promise.all([sent, cleared]) };
 }
 
@@ -111,12 +129,61 @@ export async function placeBid({
   source?: unknown;
   mark?: (step: string) => void;
 }): Promise<Committed<BidResult>> {
-  const admin = getSupabaseAdminClient();
-  // Room id/timer come from the 1h room cache, fetched alongside the RPC so
-  // they add no latency. The RPC re-checks the room itself.
   const roomPromise = knownRoom
     ? Promise.resolve(knownRoom)
     : findRoomByCode(code).catch(() => null);
+
+  if (isLiveWorkerEnabled()) {
+    const { room, member } = await requireRoomMemberCached(code, userId);
+    const body = await forwardCommandToWorker<BidResult>(room.id, {
+      command: "bid",
+      userId,
+      isAdmin: member.isAdmin,
+      body: input,
+    });
+    return done(body);
+  }
+
+  if (isRedisLiveAuctionEnabled()) {
+    const room = await roomPromise;
+    if (room) {
+      const redisBid = await placeBidInRedis({
+        roomId: room.id,
+        timerSeconds: room.timerSeconds,
+        userId,
+        teamId: input.teamId,
+        increment: input.increment,
+        expectedPlayerId: input.expectedPlayerId,
+        expectedAmount: input.expectedAmount,
+      });
+      mark("placeBidRedis");
+
+      if (redisBid) {
+        const body: BidResult = {
+          amount: redisBid.amount,
+          expiresAt: redisBid.expiresAt,
+          timerSeconds: redisBid.timerSeconds,
+          version: redisBid.version,
+        };
+        const event: LiveEvent = {
+          type: "bid",
+          bid: {
+            playerId: redisBid.playerId,
+            teamId: input.teamId,
+            amount: redisBid.amount,
+            expiresAt: redisBid.expiresAt,
+            timerSeconds: redisBid.timerSeconds ?? room.timerSeconds,
+            version: body.version,
+          },
+        };
+        return commit(body, { id: room.id }, event, source, "live");
+      }
+    }
+  }
+
+  const admin = getSupabaseAdminClient();
+  // Room id/timer come from the 1h room cache, fetched alongside the RPC so
+  // they add no latency. The RPC re-checks the room itself.
   const { data, error } = await admin.rpc("place_auction_bid", {
     p_room_code: code,
     p_user_id: userId,
@@ -359,204 +426,259 @@ export async function advanceAuction({
   prepared?: RoomEntities;
   source?: unknown;
 }): Promise<Committed<AdvanceResult>> {
-  const admin = getSupabaseAdminClient();
-  // Read the one-row state first: most callers lose the race and stop here,
-  // without loading players and teams.
-  const auctionState = prepared?.auctionState ?? (await getAuctionStateOnly(room.id));
-
-  if (!auctionState) {
-    throw new AppError("Auction has not started yet.", 400, "NO_AUCTION_STATE");
-  }
-
-  const alreadyAdvanced =
-    (expectedPlayerId && auctionState.currentPlayerId !== expectedPlayerId) ||
-    (expectedVersion !== undefined && auctionState.version !== expectedVersion);
-
-  if (alreadyAdvanced || auctionState.phase !== "LIVE") {
-    // Any non-LIVE phase (PAUSED / ROUND_END / COMPLETED / WAITING) or a stale
-    // player/version means another actor already handled this — return a no-op
-    // so the client just refreshes instead of surfacing a generic error.
-    return done({
-      noop: true,
-      phase: auctionState.phase,
-      round: auctionState.currentRound,
-      playerId: auctionState.currentPlayerId,
-      version: auctionState.version,
+  if (isLiveWorkerEnabled()) {
+    const body = await forwardCommandToWorker<AdvanceResult>(room.id, {
+      command: "advance",
+      userId: "http-caller",
+      isAdmin,
+      body: { expectedPlayerId, expectedVersion, auto },
     });
+    return {
+      body,
+      settled: invalidateRoomCache(room.id, room.code, { quiet: true, scope: "all", keepWorkerSync: true }),
+    };
   }
 
-  const { players, teams } = prepared ?? (await getRoomEntities(room.id, true));
+  const admin = getSupabaseAdminClient();
+  let claimedInRedis = false;
+  let auctionState = null as Awaited<ReturnType<typeof getAuctionStateOnly>>;
 
-  const resolution = resolveExpiredAuction({
-    room,
-    auctionState,
-    players,
-    now: new Date(),
-    // Only an admin's deliberate click may cut the timer short; an admin tab's
-    // automatic call must not, even if that tab's state is stale.
-    forceResolution: isAdmin && !auto,
-  });
+  if (isRedisLiveAuctionEnabled()) {
+    const claim = await claimAdvanceInRedis({
+      roomId: room.id,
+      expectedPlayerId,
+      expectedVersion,
+      forceResolution: isAdmin && !auto,
+    });
+    if (claim.status === "NOOP") {
+      return done({
+        noop: true,
+        phase: claim.phase,
+        round: claim.round,
+        playerId: claim.playerId,
+        version: claim.version,
+      });
+    }
+    if (claim.status === "CLAIMED") {
+      claimedInRedis = true;
+      auctionState = claim.state;
+    }
+  }
 
-  const finish = (version: number) => {
-    const sale: LiveSale = {
-      expiresAt: resolution.expiresAt,
-      phase: resolution.nextPhase,
-      previousPlayerId: resolution.currentPlayer.id,
-      previousPlayerStatus: resolution.sold ? "SOLD" : "UNSOLD",
-      round: resolution.nextRound,
-      playerId: resolution.nextPlayerId,
-      version,
-      winningBid: resolution.sold ? auctionState.currentBid : null,
-      winningTeamId: resolution.sold ? auctionState.currentTeamId : null,
+  try {
+    if (!auctionState) {
+      // Read the one-row state first: most callers lose the race and stop here,
+      // without loading players and teams.
+      auctionState = prepared?.auctionState ?? (await getAuctionStateOnly(room.id));
+    }
+
+    if (!auctionState) {
+      throw new AppError("Auction has not started yet.", 400, "NO_AUCTION_STATE");
+    }
+
+    const alreadyAdvanced =
+      (expectedPlayerId && auctionState.currentPlayerId !== expectedPlayerId) ||
+      (expectedVersion !== undefined && auctionState.version !== expectedVersion);
+
+    if (alreadyAdvanced || auctionState.phase !== "LIVE") {
+      // Any non-LIVE phase (PAUSED / ROUND_END / COMPLETED / WAITING) or a stale
+      // player/version means another actor already handled this — return a no-op
+      // so the client just refreshes instead of surfacing a generic error.
+      if (claimedInRedis) {
+        await releaseAdvanceLockInRedis(room.id);
+      }
+      return done({
+        noop: true,
+        phase: auctionState.phase,
+        round: auctionState.currentRound,
+        playerId: auctionState.currentPlayerId,
+        version: auctionState.version,
+      });
+    }
+
+    const { players, teams } = prepared ?? (await getRoomEntities(room.id, true));
+
+    const resolution = resolveExpiredAuction({
+      room,
+      auctionState,
+      players,
+      now: new Date(),
+      // Only an admin's deliberate click may cut the timer short; an admin tab's
+      // automatic call must not, even if that tab's state is stale.
+      forceResolution: isAdmin && !auto,
+    });
+
+    if (claimedInRedis) {
+      await flushRedisAuctionToDb(room.id);
+    }
+
+    const finish = async (version: number) => {
+      await clearRedisAuctionKeys(room.id);
+      const sale: LiveSale = {
+        expiresAt: resolution.expiresAt,
+        phase: resolution.nextPhase,
+        previousPlayerId: resolution.currentPlayer.id,
+        previousPlayerStatus: resolution.sold ? "SOLD" : "UNSOLD",
+        round: resolution.nextRound,
+        playerId: resolution.nextPlayerId,
+        version,
+        winningBid: resolution.sold ? auctionState!.currentBid : null,
+        winningTeamId: resolution.sold ? auctionState!.currentTeamId : null,
+      };
+      return commit(sale, room, { type: "sale", sale }, source, "all", true);
     };
-    return commit(sale, room, { type: "sale", sale }, source);
-  };
 
-  // One transaction (migration 015): sale, purse, squad and next player.
-  const { data: rpcRows, error: rpcError } = await admin.rpc("resolve_auction_player", {
-    p_room_id: room.id,
-    p_expected_version: auctionState.version,
-    p_next_phase: resolution.nextPhase,
-    p_next_player_id: resolution.nextPlayerId,
-    p_next_round: resolution.nextRound,
-    p_expires_at: resolution.expiresAt,
-    p_last_event: resolution.lastEvent,
-  });
+    // One transaction (migration 015): sale, purse, squad and next player.
+    const { data: rpcRows, error: rpcError } = await admin.rpc("resolve_auction_player", {
+      p_room_id: room.id,
+      p_expected_version: auctionState.version,
+      p_next_phase: resolution.nextPhase,
+      p_next_player_id: resolution.nextPlayerId,
+      p_next_round: resolution.nextRound,
+      p_expires_at: resolution.expiresAt,
+      p_last_event: resolution.lastEvent,
+    });
 
-  if (!rpcError) {
-    const row = (rpcRows as Array<{ version: number }> | null)?.[0];
-    if (!row) {
+    if (!rpcError) {
+      const row = (rpcRows as Array<{ version: number }> | null)?.[0];
+      if (!row) {
+        throw new AppError("Auction state changed. Refresh and retry.", 409, "VERSION_CONFLICT");
+      }
+      return await finish(Number(row.version));
+    }
+
+    if (!isMissingRpc(rpcError)) {
+      throw new AppError(rpcError.message, 500, "AUCTION_FINALIZE_FAILED");
+    }
+
+    // ── Fallback until migration 015 is applied (not atomic) ──
+
+    const { data: claimState, error: claimError } = await admin
+      .from("auction_state")
+      .update({
+        phase: "ROUND_END",
+        expires_at: null,
+        version: auctionState.version + 1,
+        last_event: "RESOLVING_AUCTION",
+      })
+      .eq("room_id", room.id)
+      .eq("version", auctionState.version)
+      .select("*")
+      .maybeSingle();
+
+    if (claimError) {
+      throw new AppError(claimError.message, 500, "AUCTION_CLAIM_FAILED");
+    }
+
+    if (!claimState) {
       throw new AppError("Auction state changed. Refresh and retry.", 409, "VERSION_CONFLICT");
     }
-    return finish(Number(row.version));
-  }
 
-  if (!isMissingRpc(rpcError)) {
-    throw new AppError(rpcError.message, 500, "AUCTION_FINALIZE_FAILED");
-  }
+    if (resolution.sold) {
+      const winningTeam = teams.find((team) => team.id === auctionState!.currentTeamId);
 
-  // ── Fallback until migration 015 is applied (not atomic) ──
+      if (!winningTeam || !auctionState.currentBid) {
+        throw new AppError("Winning bid data is missing.", 500, "INVALID_SALE");
+      }
 
-  const { data: claimState, error: claimError } = await admin
-    .from("auction_state")
-    .update({
-      phase: "ROUND_END",
-      expires_at: null,
-      version: auctionState.version + 1,
-      last_event: "RESOLVING_AUCTION",
-    })
-    .eq("room_id", room.id)
-    .eq("version", auctionState.version)
-    .select("*")
-    .maybeSingle();
+      const { error: playerError } = await admin
+        .from("players")
+        .update({
+          status: "SOLD",
+          current_team_id: winningTeam.id,
+          sold_price: auctionState.currentBid,
+        })
+        .eq("id", resolution.currentPlayer.id);
 
-  if (claimError) {
-    throw new AppError(claimError.message, 500, "AUCTION_CLAIM_FAILED");
-  }
+      if (playerError) {
+        throw new AppError(playerError.message, 500, "PLAYER_SALE_FAILED");
+      }
 
-  if (!claimState) {
-    throw new AppError("Auction state changed. Refresh and retry.", 409, "VERSION_CONFLICT");
-  }
+      const { error: teamError } = await admin
+        .from("teams")
+        .update({
+          purse_remaining: winningTeam.purseRemaining - auctionState.currentBid,
+        })
+        .eq("id", winningTeam.id);
 
-  if (resolution.sold) {
-    const winningTeam = teams.find((team) => team.id === auctionState.currentTeamId);
+      if (teamError) {
+        throw new AppError(teamError.message, 500, "PURSE_UPDATE_FAILED");
+      }
 
-    if (!winningTeam || !auctionState.currentBid) {
-      throw new AppError("Winning bid data is missing.", 500, "INVALID_SALE");
+      const { error: squadError } = await admin.from("squad").insert({
+        room_id: room.id,
+        team_id: winningTeam.id,
+        player_id: resolution.currentPlayer.id,
+        purchase_price: auctionState.currentBid,
+        acquired_in_round: auctionState.currentRound,
+      });
+
+      if (squadError) {
+        throw new AppError(squadError.message, 500, "SQUAD_INSERT_FAILED");
+      }
+    } else {
+      const { error: playerError } = await admin
+        .from("players")
+        .update({
+          status: "UNSOLD",
+          current_team_id: null,
+          sold_price: null,
+        })
+        .eq("id", resolution.currentPlayer.id);
+
+      if (playerError) {
+        throw new AppError(playerError.message, 500, "PLAYER_UNSOLD_FAILED");
+      }
     }
 
-    const { error: playerError } = await admin
-      .from("players")
-      .update({
-        status: "SOLD",
-        current_team_id: winningTeam.id,
-        sold_price: auctionState.currentBid,
-      })
-      .eq("id", resolution.currentPlayer.id);
+    const finalUpdate = {
+      phase: resolution.nextPhase,
+      current_round: resolution.nextRound,
+      current_player_id: resolution.nextPlayerId,
+      current_bid: null,
+      current_team_id: null,
+      expires_at: resolution.expiresAt,
+      paused_remaining_ms: null,
+      skip_vote_team_ids: [],
+      version: Number(claimState.version) + 1,
+      last_event: resolution.lastEvent,
+    };
 
-    if (playerError) {
-      throw new AppError(playerError.message, 500, "PLAYER_SALE_FAILED");
-    }
-
-    const { error: teamError } = await admin
-      .from("teams")
-      .update({
-        purse_remaining: winningTeam.purseRemaining - auctionState.currentBid,
-      })
-      .eq("id", winningTeam.id);
-
-    if (teamError) {
-      throw new AppError(teamError.message, 500, "PURSE_UPDATE_FAILED");
-    }
-
-    const { error: squadError } = await admin.from("squad").insert({
-      room_id: room.id,
-      team_id: winningTeam.id,
-      player_id: resolution.currentPlayer.id,
-      purchase_price: auctionState.currentBid,
-      acquired_in_round: auctionState.currentRound,
-    });
-
-    if (squadError) {
-      throw new AppError(squadError.message, 500, "SQUAD_INSERT_FAILED");
-    }
-  } else {
-    const { error: playerError } = await admin
-      .from("players")
-      .update({
-        status: "UNSOLD",
-        current_team_id: null,
-        sold_price: null,
-      })
-      .eq("id", resolution.currentPlayer.id);
-
-    if (playerError) {
-      throw new AppError(playerError.message, 500, "PLAYER_UNSOLD_FAILED");
-    }
-  }
-
-  const finalUpdate = {
-    phase: resolution.nextPhase,
-    current_round: resolution.nextRound,
-    current_player_id: resolution.nextPlayerId,
-    current_bid: null,
-    current_team_id: null,
-    expires_at: resolution.expiresAt,
-    paused_remaining_ms: null,
-    skip_vote_team_ids: [],
-    version: Number(claimState.version) + 1,
-    last_event: resolution.lastEvent,
-  };
-
-  let { data: finalState, error: finalError } = await admin
-    .from("auction_state")
-    .update(finalUpdate)
-    .eq("room_id", room.id)
-    .eq("version", claimState.version)
-    .select("*")
-    .maybeSingle();
-
-  if (finalError && isMissingColumnError(finalError.message)) {
-    const retry = await admin
+    let { data: finalState, error: finalError } = await admin
       .from("auction_state")
-      .update(omitOptionalColumns(finalUpdate))
+      .update(finalUpdate)
       .eq("room_id", room.id)
       .eq("version", claimState.version)
       .select("*")
       .maybeSingle();
-    finalState = retry.data;
-    finalError = retry.error;
-  }
 
-  if (finalError) {
-    throw new AppError(finalError.message, 500, "AUCTION_FINALIZE_FAILED");
-  }
+    if (finalError && isMissingColumnError(finalError.message)) {
+      const retry = await admin
+        .from("auction_state")
+        .update(omitOptionalColumns(finalUpdate))
+        .eq("room_id", room.id)
+        .eq("version", claimState.version)
+        .select("*")
+        .maybeSingle();
+      finalState = retry.data;
+      finalError = retry.error;
+    }
 
-  if (!finalState) {
-    throw new AppError("Final auction update conflicted. Refresh the room.", 409, "VERSION_CONFLICT");
-  }
+    if (finalError) {
+      throw new AppError(finalError.message, 500, "AUCTION_FINALIZE_FAILED");
+    }
 
-  return finish(Number(finalState.version));
+    if (!finalState) {
+      throw new AppError("Final auction update conflicted. Refresh the room.", 409, "VERSION_CONFLICT");
+    }
+
+    return await finish(Number(finalState.version));
+  } catch (error) {
+    if (claimedInRedis) {
+      await releaseAdvanceLockInRedis(room.id);
+    }
+    throw error;
+  }
 }
 
 // ── shared state reads and writes ───────────────────────────────────────────
@@ -612,6 +734,101 @@ function timerFields(row: Record<string, unknown>) {
 }
 
 export async function pauseAuction({ room, source }: { room: Room; source?: unknown }) {
+  if (isLiveWorkerEnabled()) {
+    const body = await forwardCommandToWorker<{ paused: boolean } & Record<string, unknown>>(room.id, {
+      command: "pause",
+      userId: "admin",
+      isAdmin: true,
+    });
+    return {
+      body,
+      settled: invalidateRoomCache(room.id, room.code, { quiet: true, scope: "all", keepWorkerSync: true }),
+    };
+  }
+
+  const redisPaused = await pauseAuctionInRedis(room.id, room.timerSeconds);
+  if (redisPaused) {
+    const { pausedState, bids } = redisPaused;
+    const admin = getSupabaseAdminClient();
+    const unpersistedBids = bids
+      .filter((bid) => !bid.persisted)
+      .reverse()
+      .map((bid) => ({
+        id: bid.id,
+        room_id: bid.roomId,
+        player_id: bid.playerId,
+        team_id: bid.teamId,
+        amount: bid.amount,
+        created_at: bid.createdAt,
+        created_by: bid.createdBy,
+      }));
+
+    let row: Record<string, unknown> | null = null;
+    try {
+      if (unpersistedBids.length > 0) {
+        await admin
+          .from("bids")
+          .upsert(unpersistedBids, { onConflict: "id", ignoreDuplicates: true });
+      }
+
+      const pauseValues = {
+        phase: "PAUSED",
+        current_bid: pausedState.currentBid,
+        current_team_id: pausedState.currentTeamId,
+        expires_at: null,
+        paused_remaining_ms: pausedState.pausedRemainingMs,
+        skip_vote_team_ids: pausedState.skipVoteTeamIds,
+        version: pausedState.version,
+        last_event: "AUCTION_PAUSED",
+      };
+
+      let { data, error } = await admin
+        .from("auction_state")
+        .update(pauseValues)
+        .eq("room_id", room.id)
+        .lt("version", pausedState.version)
+        .select("*")
+        .maybeSingle();
+
+      if (error && isMissingColumnError(error.message)) {
+        ({ data, error } = await admin
+          .from("auction_state")
+          .update(omitOptionalColumns(pauseValues))
+          .eq("room_id", room.id)
+          .lt("version", pausedState.version)
+          .select("*")
+          .maybeSingle());
+      }
+
+      if (error) {
+        throw new AppError(error.message, 500, "AUCTION_PAUSE_FAILED");
+      }
+      row = data as Record<string, unknown> | null;
+    } catch (error) {
+      await clearRedisAuctionKeys(room.id);
+      throw error;
+    }
+
+    await clearRedisAuctionKeys(room.id);
+    const committedState = row ? mapAuctionState(row as Record<string, unknown>) : pausedState;
+    return commit(
+      {
+        paused: true,
+        expiresAt: committedState.expiresAt,
+        lastEvent: committedState.lastEvent,
+        pausedRemainingMs: committedState.pausedRemainingMs,
+        phase: committedState.phase,
+        version: committedState.version,
+      },
+      room,
+      { type: "state", state: committedState },
+      source,
+      "all",
+      true,
+    );
+  }
+
+  await flushRedisAuctionToDb(room.id);
   const auctionState = await requireAuctionState(room.id);
   const nextState = buildPausedAuctionState(auctionState, new Date());
   const row = await updateAuctionState(
@@ -626,15 +843,31 @@ export async function pauseAuction({ room, source }: { room: Room; source?: unkn
     },
     "AUCTION_PAUSE_FAILED",
   );
+  await clearRedisAuctionKeys(room.id);
   return commit(
     { paused: true, ...timerFields(row) },
     room,
     { type: "state", state: mapAuctionState(row) },
     source,
+    "all",
+    true,
   );
 }
 
 export async function resumeAuction({ room, source }: { room: Room; source?: unknown }) {
+  if (isLiveWorkerEnabled()) {
+    const body = await forwardCommandToWorker<{ resumed: boolean } & Record<string, unknown>>(room.id, {
+      command: "resume",
+      userId: "admin",
+      isAdmin: true,
+    });
+    return {
+      body,
+      settled: invalidateRoomCache(room.id, room.code, { quiet: true, scope: "all", keepWorkerSync: true }),
+    };
+  }
+
+  await flushRedisAuctionToDb(room.id);
   const auctionState = await requireAuctionState(room.id);
   const nextState = buildResumedAuctionState(room, auctionState, new Date());
   const row = await updateAuctionState(
@@ -649,11 +882,14 @@ export async function resumeAuction({ room, source }: { room: Room; source?: unk
     },
     "AUCTION_RESUME_FAILED",
   );
+  await clearRedisAuctionKeys(room.id);
   return commit(
     { resumed: true, ...timerFields(row) },
     room,
     { type: "state", state: mapAuctionState(row) },
     source,
+    "all",
+    true,
   );
 }
 
@@ -672,6 +908,47 @@ export async function voteSkip({
   teamId: string;
   source?: unknown;
 }) {
+  if (isLiveWorkerEnabled()) {
+    const body = await forwardCommandToWorker<Record<string, unknown>>(room.id, {
+      command: "skip",
+      userId,
+      isAdmin: member.isAdmin,
+      body: { teamId },
+    });
+    return done(body);
+  }
+
+  if (isRedisLiveAuctionEnabled()) {
+    const skipped = await voteSkipInRedis({
+      roomId: room.id,
+      timerSeconds: room.timerSeconds,
+      userId,
+      teamId,
+    });
+    if (skipped) {
+      if (skipped.alreadyVoted) {
+        return done({ voted: true, alreadyVoted: true });
+      }
+      const freshState = await getRedisAuctionState(room.id);
+      if (freshState) {
+        return commit(
+          {
+            expiresAt: skipped.expiresAt,
+            voted: true,
+            voteCount: skipped.voteCount,
+            total: skipped.total,
+            allVoted: skipped.allVoted,
+            version: skipped.version,
+          },
+          { id: room.id },
+          { type: "state", state: freshState },
+          source,
+          "live",
+        );
+      }
+    }
+  }
+
   const admin = getSupabaseAdminClient();
 
   const [teams, auctionState] = await Promise.all([
@@ -749,20 +1026,37 @@ export async function voteSkip({
 // ── rounds ──────────────────────────────────────────────────────────────────
 
 export async function endRound({ room, source }: { room: Room; source?: unknown }) {
+  if (isLiveWorkerEnabled()) {
+    const body = await forwardCommandToWorker<Record<string, unknown>>(room.id, {
+      command: "endRound",
+      userId: "admin",
+      isAdmin: true,
+    });
+    return {
+      body,
+      settled: invalidateRoomCache(room.id, room.code, { quiet: true, scope: "all", keepWorkerSync: true }),
+    };
+  }
+
   const admin = getSupabaseAdminClient();
+  await flushRedisAuctionToDb(room.id);
   const auctionState = await requireAuctionState(room.id);
 
   if (auctionState.phase === "ROUND_END" || auctionState.phase === "COMPLETED") {
     return done({ ok: true, phase: auctionState.phase as string });
   }
 
-  const finish = (row: Record<string, unknown>) =>
-    commit(
+  const finish = async (row: Record<string, unknown>) => {
+    await clearRedisAuctionKeys(room.id);
+    return commit(
       { ok: true, phase: String(row.phase), version: Number(row.version) },
       room,
       { type: "state", state: mapAuctionState(row), resync: true },
       source,
+      "all",
+      true,
     );
+  };
 
   // One transaction (migration 015).
   const { data: rpcRows, error: rpcError } = await admin.rpc("end_auction_round", {
@@ -840,6 +1134,19 @@ export async function startNextRound({
   playerIds: string[];
   source?: unknown;
 }) {
+  if (isLiveWorkerEnabled()) {
+    const body = await forwardCommandToWorker<Record<string, unknown>>(room.id, {
+      command: "nextRound",
+      userId: "admin",
+      isAdmin: true,
+      body: { playerIds },
+    });
+    return {
+      body,
+      settled: invalidateRoomCache(room.id, room.code, { quiet: true, scope: "all", keepWorkerSync: true }),
+    };
+  }
+
   const admin = getSupabaseAdminClient();
   const auctionState = await requireAuctionState(room.id);
 
@@ -918,8 +1225,9 @@ export async function startNextRound({
   const selectedPlayerIds = shuffledSelectedPlayers.map((player) => String(player.id));
   const expiresAt = new Date(Date.now() + room.timerSeconds * 1000).toISOString();
 
-  const finish = (row: Record<string, unknown>) =>
-    commit(
+  const finish = async (row: Record<string, unknown>) => {
+    await clearRedisAuctionKeys(room.id);
+    return commit(
       {
         round: nextRound,
         expiresAt,
@@ -930,7 +1238,10 @@ export async function startNextRound({
       room,
       { type: "state", state: mapAuctionState(row), resync: true },
       source,
+      "all",
+      true,
     );
+  };
 
   // One transaction (migration 015): reorder, reactivate, start.
   const { data: rpcRows, error: rpcError } = await admin.rpc("start_next_round", {

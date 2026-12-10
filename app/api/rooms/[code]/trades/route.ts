@@ -1,10 +1,17 @@
+import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 
 import { AppError } from "@/lib/domain/errors";
 import { tradeSchema } from "@/lib/domain/schemas";
 import { readJson, handleRouteError } from "@/lib/server/api";
 import { requireApiUserId } from "@/lib/server/auth";
-import { getRoomEntities, mapTrade, requireRoomMember, requireRoomMemberCached } from "@/lib/server/room";
+import {
+  getRoomEntities,
+  invalidateRoomCache,
+  mapTrade,
+  requireRoomMember,
+  requireRoomMemberCached,
+} from "@/lib/server/room";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { validateTrade } from "@/lib/domain/trade";
 
@@ -90,6 +97,10 @@ export async function POST(
     if (tradeError) {
       throw new AppError(tradeError.message, 500, "TRADE_CREATE_FAILED");
     }
+
+    await invalidateRoomCache(room.id, room.code, { quiet: true });
+    revalidatePath(`/room/${room.code}`);
+    revalidatePath(`/auction/${room.code}`);
 
     return NextResponse.json({ proposed: true });
   } catch (error) {

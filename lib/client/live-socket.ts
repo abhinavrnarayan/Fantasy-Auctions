@@ -15,21 +15,21 @@ export interface LiveReply {
 }
 
 export interface LiveSocketOptions {
-  url: string;
+  url: string | (() => Promise<string> | string);
   /** Runs before every connect: refresh the sign-in cookie here. */
   beforeConnect?: () => Promise<unknown>;
   /** A socket is ready; `snapshot` is the room as the server sees it. */
   onReady: (snapshot: unknown, serverTime: number) => void;
   onEvent: (event: LiveEvent) => void;
   onOpenChange: (open: boolean) => void;
-  /** Vercel closes a socket after 300 s (Hobby); move to a new one before that. */
+  /** Vercel closes a socket after 300 s (Hobby); move to a new one before that. Pass 0 to disable. */
   rotateMs?: number;
 }
 
 const ROTATE_MS = 270_000;
-const REPLY_TIMEOUT_MS = 8_000;
+const REPLY_TIMEOUT_MS = 7_000;
 const READY_TIMEOUT_MS = 10_000;
-const PING_MS = 20_000;
+const PING_MS = 10_000;
 const MAX_RETRY_MS = 15_000;
 
 type Connection = {
@@ -84,16 +84,20 @@ export function connectLiveSocket({
   async function open() {
     if (closed || opening || connecting) return;
     opening = true;
+    let targetUrl: string;
     try {
       await beforeConnect?.();
+      targetUrl = typeof url === "function" ? await url() : url;
     } catch {
-      // Connect anyway; the server refuses an expired sign-in.
+      opening = false;
+      if (!closed) retryLater();
+      return;
     }
     opening = false;
     if (closed) return;
 
     const connection: Connection = {
-      socket: new WebSocket(url),
+      socket: new WebSocket(targetUrl),
       pending: new Map(),
       lastHeard: Date.now(),
       retired: false,
@@ -114,7 +118,9 @@ export function connectLiveSocket({
         if (previous) retire(previous);
         else onOpenChange(true);
         clearTimeout(rotateTimer);
-        rotateTimer = setTimeout(() => void open(), rotateMs);
+        if (rotateMs > 0) {
+          rotateTimer = setTimeout(() => void open(), rotateMs);
+        }
       } else if (message.t === "ack") {
         connection.pending.get(message.seq)?.(message);
         if (connection.retired && connection.pending.size === 0) connection.socket.close(1000);
@@ -140,7 +146,7 @@ export function connectLiveSocket({
   // A silent network drop does not close a socket by itself.
   pingTimer = setInterval(() => {
     if (!active || active.socket.readyState !== WebSocket.OPEN) return;
-    if (Date.now() - active.lastHeard > PING_MS * 2.5) active.socket.close();
+    if (Date.now() - active.lastHeard > PING_MS * 2.2) active.socket.close();
     else active.socket.send(JSON.stringify({ t: "ping" }));
   }, PING_MS);
 
@@ -154,14 +160,20 @@ export function connectLiveSocket({
       seq += 1;
       const id = seq;
       return new Promise((resolve) => {
-        const timer = setTimeout(
-          () =>
-            settle({
-              status: 0,
-              body: { error: "No answer from the server. Check the price before you try again." },
-            }),
-          REPLY_TIMEOUT_MS,
-        );
+        const timer = setTimeout(() => {
+          settle({
+            status: 0,
+            body: { error: "No answer from the server. Check the price before you try again." },
+          });
+          // Recycle a stalled/half-open mobile socket instead of leaving it wedged.
+          if (connection === active) {
+            try {
+              connection.socket.close();
+            } catch {
+              // ignore close errors
+            }
+          }
+        }, REPLY_TIMEOUT_MS);
         const settle = (reply: LiveReply) => {
           clearTimeout(timer);
           connection.pending.delete(id);

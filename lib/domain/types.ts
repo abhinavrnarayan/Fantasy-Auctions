@@ -177,6 +177,7 @@ export interface AuctionSnapshot {
   roundInterests: RoundInterest[];
   user: UserProfile | null;
   currentMember: RoomMember | null;
+  members?: RoomMember[];
 }
 
 export interface ResultsSnapshot {
@@ -186,6 +187,7 @@ export interface ResultsSnapshot {
   trades: Trade[];
   leaderboard: TeamScore[];
   currentMember: RoomMember | null;
+  members?: RoomMember[];
 }
 
 export interface TradeRequest {

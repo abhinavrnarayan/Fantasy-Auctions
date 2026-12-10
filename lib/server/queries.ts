@@ -147,9 +147,10 @@ export async function getAuctionSnapshot(
   const admin = getSupabaseAdminClient();
 
   // Parallelize all per-room queries after we have room.id
-  const [currentMember, liveSnapshot, tradeResult] = await Promise.all([
+  const [currentMember, liveSnapshot, members, tradeResult] = await Promise.all([
     getRoomMember(room.id, user.id),
     getAuctionLiveSnapshot(room.id, room.timerSeconds),
+    listRoomMembers(room.id),
     admin
       .from("trades")
       .select("*")
@@ -174,6 +175,7 @@ export async function getAuctionSnapshot(
     roundInterests: liveSnapshot.roundInterests,
     user,
     currentMember,
+    members,
   };
 }
 
@@ -189,8 +191,9 @@ export async function getResultsSnapshot(
   }
 
   const admin = getSupabaseAdminClient();
-  const [{ teams, players, squads }, { data: tradeRows }] = await Promise.all([
+  const [{ teams, players, squads }, members, { data: tradeRows }] = await Promise.all([
     getRoomEntities(room.id),
+    listRoomMembers(room.id),
     admin
       .from("trades")
       .select("*")
@@ -211,5 +214,6 @@ export async function getResultsSnapshot(
     trades: (tradeRows ?? []).map((row) => mapTrade(row as Record<string, unknown>)),
     leaderboard,
     currentMember,
+    members,
   };
 }

@@ -66,6 +66,7 @@ export async function POST(
 
     const finish = async () => {
       await invalidateRoomCache(room.id, room.code);
+      revalidatePath(`/room/${room.code}`);
       revalidatePath(`/auction/${room.code}`);
       revalidatePath(`/results/${room.code}`);
       return NextResponse.json({ executed: true });

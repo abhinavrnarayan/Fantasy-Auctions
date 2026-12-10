@@ -31,32 +31,87 @@ export async function syncUserProfileFromAuthUser(user: User) {
   }
 
   const admin = getSupabaseAdminClient();
-  const profile = {
-    id: user.id,
-    email: user.email ?? null,
-    display_name:
-      user.user_metadata.full_name ??
-      user.user_metadata.name ??
-      user.user_metadata.user_name ??
-      null,
-    avatar_url: user.user_metadata.avatar_url ?? null,
-  };
+  const authEmail = user.email ?? null;
+  const authDisplayName =
+    user.user_metadata.full_name ??
+    user.user_metadata.name ??
+    user.user_metadata.user_name ??
+    null;
+  const authAvatarUrl = user.user_metadata.avatar_url ?? null;
 
-  const { error } = await admin.from("users").upsert(profile);
+  const { data: existing, error: fetchError } = await admin
+    .from("users")
+    .select("id, email, display_name, avatar_url")
+    .eq("id", user.id)
+    .maybeSingle();
 
-  if (error) {
-    if (isMissingSupabaseTableError(error.message)) {
+  if (fetchError) {
+    if (isMissingSupabaseTableError(fetchError.message)) {
       return mapAuthUser(user);
     }
 
-    throw new AppError(error.message, 500, "USER_SYNC_FAILED");
+    throw new AppError(fetchError.message, 500, "USER_FETCH_FAILED");
+  }
+
+  if (!existing) {
+    const profile = {
+      id: user.id,
+      email: authEmail,
+      display_name: authDisplayName,
+      avatar_url: authAvatarUrl,
+    };
+
+    const { error } = await admin
+      .from("users")
+      .upsert(profile, { onConflict: "id", ignoreDuplicates: true });
+
+    if (error) {
+      if (isMissingSupabaseTableError(error.message)) {
+        return mapAuthUser(user);
+      }
+
+      throw new AppError(error.message, 500, "USER_SYNC_FAILED");
+    }
+
+    return {
+      id: profile.id,
+      email: profile.email,
+      displayName: profile.display_name,
+      avatarUrl: profile.avatar_url,
+    } satisfies UserProfile;
+  }
+
+  // Never overwrite a user's stored avatar_url (e.g. uploaded data:image/... avatars)
+  // or display_name when Auth metadata only has null / OAuth defaults.
+  const updates: {
+    email?: string | null;
+    display_name?: string | null;
+    avatar_url?: string | null;
+  } = {};
+
+  if (authEmail && existing.email !== authEmail) {
+    updates.email = authEmail;
+  }
+  if (!existing.display_name && authDisplayName) {
+    updates.display_name = authDisplayName;
+  }
+  if (!existing.avatar_url && authAvatarUrl) {
+    updates.avatar_url = authAvatarUrl;
+  }
+
+  if (Object.keys(updates).length > 0) {
+    const { error } = await admin.from("users").update(updates).eq("id", user.id);
+    if (error) {
+      throw new AppError(error.message, 500, "USER_SYNC_FAILED");
+    }
   }
 
   return {
-    id: profile.id,
-    email: profile.email,
-    displayName: profile.display_name,
-    avatarUrl: profile.avatar_url,
+    id: existing.id,
+    email: updates.email !== undefined ? updates.email : existing.email,
+    displayName:
+      updates.display_name !== undefined ? updates.display_name : existing.display_name,
+    avatarUrl: updates.avatar_url !== undefined ? updates.avatar_url : existing.avatar_url,
   } satisfies UserProfile;
 }
 

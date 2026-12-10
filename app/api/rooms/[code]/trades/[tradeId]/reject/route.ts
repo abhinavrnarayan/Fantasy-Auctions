@@ -4,7 +4,7 @@ import { NextResponse } from "next/server";
 import { AppError } from "@/lib/domain/errors";
 import { handleRouteError } from "@/lib/server/api";
 import { requireApiUser } from "@/lib/server/auth";
-import { requireRoomMember } from "@/lib/server/room";
+import { requireRoomMember, invalidateRoomCache } from "@/lib/server/room";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 
 export async function POST(
@@ -49,6 +49,8 @@ export async function POST(
       .update({ status: "REJECTED" })
       .eq("id", tradeId);
 
+    await invalidateRoomCache(room.id, room.code, { quiet: true });
+    revalidatePath(`/room/${room.code}`);
     revalidatePath(`/auction/${room.code}`);
 
     return NextResponse.json({ rejected: true });

@@ -13,7 +13,7 @@ import { z } from "zod";
 import { AppError } from "@/lib/domain/errors";
 import { LIVE_COMMANDS, type LiveCommand, type LiveEvent } from "@/lib/domain/realtime";
 import { bidSchema, skipVoteSchema, startNextRoundSchema } from "@/lib/domain/schemas";
-import type { Room } from "@/lib/domain/types";
+import type { Room, RoomMember } from "@/lib/domain/types";
 import { describeError } from "@/lib/server/api";
 import {
   advanceAuction,
@@ -33,8 +33,6 @@ import {
   findRoomByCode,
   getAuctionStateOnly,
   getRoomEntities,
-  requireRoomAdmin,
-  requireRoomMember,
 } from "@/lib/server/room";
 
 /** Sell this long after expiry: room for the app and database clocks to differ. */
@@ -56,7 +54,13 @@ const advanceSchema = z.object({
   auto: z.boolean().optional(),
 });
 
-type Screen = { ws: WebSocket; userId: string; tokens: number; refilledAt: number };
+type Screen = {
+  ws: WebSocket;
+  userId: string;
+  isAdmin: boolean;
+  tokens: number;
+  refilledAt: number;
+};
 
 type Clock = {
   version: number;
@@ -88,7 +92,10 @@ function send(screen: Screen, message: unknown) {
   if (screen.ws.readyState === OPEN) screen.ws.send(JSON.stringify(message));
 }
 
-export function joinLiveRoom(ws: WebSocket, { room, userId }: { room: Room; userId: string }) {
+export function joinLiveRoom(
+  ws: WebSocket,
+  { room, userId, isAdmin = false }: { room: Room; userId: string; isAdmin?: boolean },
+) {
   setLocalDelivery(deliver);
   const live = hub.rooms.get(room.id) ?? {
     room,
@@ -100,7 +107,7 @@ export function joinLiveRoom(ws: WebSocket, { room, userId }: { room: Room; user
   live.room = room;
   hub.rooms.set(room.id, live);
 
-  const screen: Screen = { ws, userId, tokens: BURST, refilledAt: Date.now() };
+  const screen: Screen = { ws, userId, isAdmin, tokens: BURST, refilledAt: Date.now() };
   live.screens.add(screen);
   // Listen before any await: a message that arrives now must not be lost.
   ws.on("message", (data) => void handleMessage(live, screen, String(data)));
@@ -337,27 +344,42 @@ async function handleMessage(live: LiveRoom, screen: Screen, text: string) {
   }
 }
 
-/** The same membership rules as the HTTP route of each command. */
+/** Membership and admin role are verified once when the WebSocket opens. */
 async function runCommand(
   live: LiveRoom,
   screen: Screen,
   command: LiveCommand,
   body: unknown,
 ): Promise<Committed<unknown>> {
-  const { code } = live.room;
-  const { userId } = screen;
+  const { room } = live;
+  const { code } = room;
+  const { userId, isAdmin } = screen;
   const source = screen;
+  const member: RoomMember = {
+    roomId: room.id,
+    userId,
+    email: null,
+    displayName: null,
+    avatarUrl: null,
+    isAdmin,
+    isPlayer: true,
+  };
+
+  const assertAdmin = () => {
+    if (!isAdmin) {
+      throw new AppError("Only room admins can perform this action.", 403, "ADMIN_REQUIRED");
+    }
+  };
 
   switch (command) {
     case "bid":
-      // The database function checks membership and team ownership itself.
-      return placeBid({ code, userId, input: bidSchema.parse(body), room: live.room, source });
+      // Redis/database checks membership and team ownership itself.
+      return placeBid({ code, userId, input: bidSchema.parse(body), room, source });
     case "advance": {
       const { expectedPlayerId, expectedVersion, auto } = advanceSchema.parse(body ?? {});
-      const { room, member } = await requireRoomMember(code, userId);
       return advanceAuction({
         room,
-        isAdmin: member.isAdmin,
+        isAdmin,
         expectedPlayerId: expectedPlayerId ?? undefined,
         expectedVersion,
         auto,
@@ -366,18 +388,17 @@ async function runCommand(
     }
     case "skip": {
       const { teamId } = skipVoteSchema.parse(body);
-      const { room, member } = await requireRoomMember(code, userId);
       return voteSkip({ room, member, userId, teamId, source });
     }
     case "nextRound": {
+      assertAdmin();
       const { playerIds } = startNextRoundSchema.parse(body);
-      const { room } = await requireRoomAdmin(code, userId);
       return startNextRound({ room, playerIds, source });
     }
     case "pause":
     case "resume":
     case "endRound": {
-      const { room } = await requireRoomAdmin(code, userId);
+      assertAdmin();
       const action = { pause: pauseAuction, resume: resumeAuction, endRound }[command];
       return action({ room, source });
     }

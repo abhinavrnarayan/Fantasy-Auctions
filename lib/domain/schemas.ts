@@ -57,6 +57,16 @@ export const teamRenameSchema = z.object({
   name: z.string().trim().min(1).max(60),
 });
 
+export const teamShortCodeSchema = z.object({
+  shortCode: z
+    .string()
+    .trim()
+    .min(2, "Acronym must be 2 to 6 characters.")
+    .max(6, "Acronym must be 2 to 6 characters.")
+    .regex(/^[A-Za-z0-9]+$/, "Use letters or numbers only for the acronym.")
+    .transform((value) => value.toUpperCase()),
+});
+
 export const teamPurseSchema = z.object({
   purseRemaining: z.coerce.number().int().nonnegative().max(5_000_000_000),
 });

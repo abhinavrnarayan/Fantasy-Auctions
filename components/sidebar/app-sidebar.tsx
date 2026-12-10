@@ -42,8 +42,6 @@ const NAV = [
   },
 ];
 
-const LS_KEY = "sfl-sidebar-collapsed";
-
 /* ─── Avatar helpers ─── */
 function getInitials(displayName: string | null, email: string | null): string {
   const src = displayName || email?.split("@")[0] || "?";
@@ -77,7 +75,6 @@ export function AppSidebar({ user }: AppSidebarProps) {
   const pathname = usePathname();
   const { theme, isTransitioning, toggleTheme } = useTheme();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
   const [sportsOpen, setSportsOpen] = useState<Record<string, boolean>>({
     cricket: true,
     football: false,
@@ -90,15 +87,6 @@ export function AppSidebar({ user }: AppSidebarProps) {
     pathname.startsWith("/login") ||
     pathname.startsWith("/signup");
   const isAuction = pathname.startsWith("/auction");
-
-  /* ── Restore collapsed state from localStorage ── */
-  useEffect(() => {
-    try {
-      setCollapsed(localStorage.getItem(LS_KEY) === "true");
-    } catch {
-      /* ignore */
-    }
-  }, []);
 
   /* ── Auto-open the sport group whose league matches current path ── */
   useEffect(() => {
@@ -113,17 +101,13 @@ export function AppSidebar({ user }: AppSidebarProps) {
     }
   }, [pathname]);
 
-  /* ── Sync body data-attribute so CSS can shift main content ── */
+  /* ── Keep body free of permanent sidebar margins (uses floating drawer) ── */
   useEffect(() => {
-    if (hidden) {
+    document.body.dataset.sidebar = "off";
+    return () => {
       document.body.dataset.sidebar = "off";
-    } else if (collapsed) {
-      document.body.dataset.sidebar = "collapsed";
-    } else {
-      document.body.dataset.sidebar = "on";
-    }
-    return () => { document.body.dataset.sidebar = "off"; };
-  }, [hidden, collapsed]);
+    };
+  }, [hidden]);
 
   /* ── Close profile popover on outside click ── */
   useEffect(() => {
@@ -137,30 +121,24 @@ export function AppSidebar({ user }: AppSidebarProps) {
     return () => document.removeEventListener("mousedown", handler);
   }, [profileOpen]);
 
-  /* ── Close mobile drawer on route change ── */
+  /* ── Close drawer on route change or Escape ── */
   useEffect(() => {
     setMobileOpen(false);
   }, [pathname]);
 
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileOpen]);
+
   if (hidden) return null;
 
   /* ── Handlers ── */
-  function toggleCollapse() {
-    setCollapsed((prev) => {
-      const next = !prev;
-      try { localStorage.setItem(LS_KEY, String(next)); } catch { /* ignore */ }
-      return next;
-    });
-  }
-
   function toggleSport(id: string) {
-    if (collapsed) {
-      // Expand sidebar first on click if collapsed
-      setCollapsed(false);
-      try { localStorage.setItem(LS_KEY, "false"); } catch { /* ignore */ }
-      setSportsOpen((prev) => ({ ...prev, [id]: true }));
-      return;
-    }
     setSportsOpen((prev) => ({ ...prev, [id]: !prev[id] }));
   }
 
@@ -197,16 +175,20 @@ export function AppSidebar({ user }: AppSidebarProps) {
       <aside
         className={[
           "app-sidebar",
-          collapsed ? "sidebar-collapsed" : "",
           mobileOpen ? "sidebar-mobile-open" : "",
         ]
           .filter(Boolean)
           .join(" ")}
       >
-        {/* ── Brand + collapse toggle ── */}
+        {/* ── Brand + close button ── */}
         <div className="sidebar-brand">
-          <Link href="/lobby" className="sidebar-logo-link" title="SFL Home">
-            <SiteLogo compact={collapsed} size={22} />
+          <Link
+            href="/lobby"
+            className="sidebar-logo-link"
+            title="SFL Home"
+            onClick={() => setMobileOpen(false)}
+          >
+            <SiteLogo compact={false} size={22} />
           </Link>
 
           <button
@@ -217,25 +199,10 @@ export function AppSidebar({ user }: AppSidebarProps) {
           >
             ×
           </button>
-
-          {/* Desktop collapse toggle */}
-          <button
-            type="button"
-            className="sidebar-collapse-btn"
-            onClick={toggleCollapse}
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-          >
-            <span className={`sidebar-collapse-icon${collapsed ? " flipped" : ""}`}>
-              ‹
-            </span>
-          </button>
         </div>
 
         {/* ── Section label ── */}
-        {!collapsed && (
-          <div className="sidebar-section-label">Sports</div>
-        )}
+        <div className="sidebar-section-label">Sports</div>
 
         {/* ── Navigation ── */}
         <nav className="sidebar-nav" aria-label="Sport navigation">
@@ -250,27 +217,21 @@ export function AppSidebar({ user }: AppSidebarProps) {
                   type="button"
                   className={`sidebar-sport-header${hasActive ? " has-active" : ""}`}
                   onClick={() => toggleSport(id)}
-                  aria-expanded={!collapsed && sportsOpen[id]}
-                  title={collapsed ? sport : undefined}
+                  aria-expanded={sportsOpen[id]}
                 >
                   <span className="sidebar-sport-icon" aria-hidden="true">
                     {icon}
                   </span>
-                  {!collapsed && (
-                    <>
-                      <span className="sidebar-sport-name">{sport}</span>
-                      <span
-                        className={`sidebar-chevron${sportsOpen[id] ? " open" : ""}`}
-                        aria-hidden="true"
-                      >
-                        ›
-                      </span>
-                    </>
-                  )}
+                  <span className="sidebar-sport-name">{sport}</span>
+                  <span
+                    className={`sidebar-chevron${sportsOpen[id] ? " open" : ""}`}
+                    aria-hidden="true"
+                  >
+                    ›
+                  </span>
                 </button>
 
-                {/* League list — only show when expanded and sport open */}
-                {!collapsed && sportsOpen[id] && (
+                {sportsOpen[id] && (
                   <ul className="sidebar-league-list" role="list">
                     {leagues.map((league) => {
                       const isActive =
@@ -357,11 +318,9 @@ export function AppSidebar({ user }: AppSidebarProps) {
                 </svg>
               )}
             </span>
-            {!collapsed && (
-              <span className="sidebar-theme-label">
-                {theme === "light" ? "Light mode" : "Dark mode"}
-              </span>
-            )}
+            <span className="sidebar-theme-label">
+              {theme === "light" ? "Light mode" : "Dark mode"}
+            </span>
           </button>
         </div>
 
@@ -373,7 +332,6 @@ export function AppSidebar({ user }: AppSidebarProps) {
             className={`sidebar-profile-btn${profileOpen ? " active" : ""}`}
             onClick={() => setProfileOpen((v) => !v)}
             aria-expanded={profileOpen}
-            title={collapsed ? displayName : undefined}
           >
             {/* Avatar */}
             <span
@@ -395,40 +353,34 @@ export function AppSidebar({ user }: AppSidebarProps) {
               )}
             </span>
 
-            {!collapsed && (
-              <span className="sidebar-profile-info">
-                <span className="sidebar-profile-name">{displayName}</span>
-                <span className="sidebar-profile-email">{email}</span>
-              </span>
-            )}
+            <span className="sidebar-profile-info">
+              <span className="sidebar-profile-name">{displayName}</span>
+              <span className="sidebar-profile-email">{email}</span>
+            </span>
 
-            {!collapsed && (
-              <span className="sidebar-profile-chevron" aria-hidden="true">
-                <svg
-                  width="12"
-                  height="12"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  style={{
-                    transition: "transform 0.15s ease",
-                    transform: profileOpen ? "rotate(180deg)" : "rotate(0deg)",
-                  }}
-                >
-                  <polyline points="6 9 12 15 18 9" />
-                </svg>
-              </span>
-            )}
+            <span className="sidebar-profile-chevron" aria-hidden="true">
+              <svg
+                width="12"
+                height="12"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                style={{
+                  transition: "transform 0.15s ease",
+                  transform: profileOpen ? "rotate(180deg)" : "rotate(0deg)",
+                }}
+              >
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </span>
           </button>
 
           {/* Profile popover */}
           {profileOpen && (
-            <div
-              className={`sidebar-profile-popover${collapsed ? " popover-right" : ""}`}
-            >
+            <div className="sidebar-profile-popover">
               {/* Popover header */}
               <div className="sidebar-popover-header">
                 <span

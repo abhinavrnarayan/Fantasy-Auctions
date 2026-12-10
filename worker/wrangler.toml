@@ -1,0 +1,12 @@
+name = "ipl-auction-live-worker"
+main = "src/index.ts"
+compatibility_date = "2025-03-01"
+
+[durable_objects]
+bindings = [
+  { name = "AUCTION_ROOM", class_name = "AuctionRoomDO" }
+]
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["AuctionRoomDO"]

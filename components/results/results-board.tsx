@@ -6,6 +6,7 @@ import { scorePlayer } from "@/lib/domain/scoring";
 import type { ResultsSnapshot } from "@/lib/domain/types";
 import { fadeUp, staggerContainer, spring, slideRight } from "@/lib/animations";
 import { AnimatedNumber } from "@/components/ui/animated-number";
+import { UserAvatar } from "@/components/profile/user-avatar";
 import { DrawerSection } from "@/components/room/drawer-section";
 import {
   BrushDivider,
@@ -28,6 +29,7 @@ export function ResultsBoard({ snapshot }: { snapshot: ResultsSnapshot }) {
     ]),
   );
   const teamById = new Map(snapshot.teams.map((team) => [team.id, team]));
+  const memberByUserId = new Map((snapshot.members ?? []).map((member) => [member.userId, member]));
   const topTeam = snapshot.leaderboard[0] ?? null;
   const totalPoints = snapshot.leaderboard.reduce(
     (sum, teamScore) => sum + teamScore.totalPoints,
@@ -46,6 +48,7 @@ export function ResultsBoard({ snapshot }: { snapshot: ResultsSnapshot }) {
     return {
       ...teamScore,
       shortCode: team?.shortCode ?? teamScore.teamName.slice(0, 3).toUpperCase(),
+      owner: team?.ownerUserId ? memberByUserId.get(team.ownerUserId) ?? null : null,
       squadEntries,
       rank: index + 1,
     };
@@ -152,10 +155,22 @@ export function ResultsBoard({ snapshot }: { snapshot: ResultsSnapshot }) {
                 >
                   {teamScore.rank === 1 ? "🏆" : `#${teamScore.rank}`}
                 </motion.div>
-                <div>
-                  <strong>{teamScore.teamName}</strong>
-                  <div className="subtle" style={{ fontSize: "0.8rem", marginTop: "0.18rem" }}>
-                    {teamScore.shortCode} • {teamScore.squadCount} players
+                <div style={{ display: "flex", alignItems: "center", gap: "0.65rem", minWidth: 0 }}>
+                  <UserAvatar
+                    avatarUrl={teamScore.owner?.avatarUrl}
+                    name={teamScore.owner?.displayName ?? teamScore.owner?.email ?? teamScore.teamName}
+                    roleLabel={teamScore.owner ? (teamScore.owner.isAdmin ? "Admin + Owner" : "Owner") : undefined}
+                    size={32}
+                    teamName={teamScore.teamName}
+                    teamShortCode={teamScore.shortCode}
+                    userId={teamScore.owner?.userId ?? teamScore.teamId}
+                  />
+                  <div style={{ minWidth: 0 }}>
+                    <strong>{teamScore.teamName}</strong>
+                    <div className="subtle" style={{ fontSize: "0.8rem", marginTop: "0.18rem" }}>
+                      {teamScore.shortCode} • {teamScore.squadCount} players
+                      {teamScore.owner?.displayName ? ` • ${teamScore.owner.displayName}` : ""}
+                    </div>
                   </div>
                 </div>
                 <div className="results-leader-stat">
@@ -244,10 +259,22 @@ export function ResultsBoard({ snapshot }: { snapshot: ResultsSnapshot }) {
               <SeigaihaCorner position="bottom-right" />
               <div className="results-team-card-head" style={{ position: "relative", zIndex: 1 }}>
                 <div>
-                  <div className="results-team-chip">{teamScore.shortCode}</div>
+                  <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                    <UserAvatar
+                      avatarUrl={teamScore.owner?.avatarUrl}
+                      name={teamScore.owner?.displayName ?? teamScore.owner?.email ?? teamScore.teamName}
+                      roleLabel={teamScore.owner ? (teamScore.owner.isAdmin ? "Admin + Owner" : "Owner") : undefined}
+                      size={28}
+                      teamName={teamScore.teamName}
+                      teamShortCode={teamScore.shortCode}
+                      userId={teamScore.owner?.userId ?? teamScore.teamId}
+                    />
+                    <div className="results-team-chip">{teamScore.shortCode}</div>
+                  </div>
                   <h3 style={{ margin: "0.55rem 0 0.15rem" }}>{teamScore.teamName}</h3>
                   <div className="subtle" style={{ fontSize: "0.82rem" }}>
                     Rank #{teamScore.rank} • {teamScore.squadCount} players
+                    {teamScore.owner?.displayName ? ` • ${teamScore.owner.displayName}` : ""}
                   </div>
                 </div>
                 <div className="results-team-total">

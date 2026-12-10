@@ -3,7 +3,8 @@
 import { memo, useState } from "react";
 import { useRouter } from "next/navigation";
 
-import type { Player, SquadEntry, Team, Trade } from "@/lib/domain/types";
+import type { Player, RoomMember, SquadEntry, Team, Trade } from "@/lib/domain/types";
+import { UserAvatar } from "@/components/profile/user-avatar";
 import { BrushDivider, HankoSeal, KintsugiCorner } from "@/components/wabi-sabi-ornaments";
 import { formatCurrencyShort, toErrorMessage } from "@/lib/utils";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -20,6 +21,7 @@ function toggleId(list: string[], id: string) {
 function TradeOfferCard({
   trade,
   teams,
+  members = [],
   players,
   roomCode,
   canAccept,
@@ -27,6 +29,7 @@ function TradeOfferCard({
 }: {
   trade: Trade;
   teams: Team[];
+  members?: RoomMember[];
   players: Player[];
   roomCode: string;
   canAccept: boolean;
@@ -38,6 +41,8 @@ function TradeOfferCard({
 
   const teamA = teams.find((t) => t.id === trade.teamAId);
   const teamB = teams.find((t) => t.id === trade.teamBId);
+  const ownerA = teamA?.ownerUserId ? members.find((m) => m.userId === teamA.ownerUserId) ?? null : null;
+  const ownerB = teamB?.ownerUserId ? members.find((m) => m.userId === teamB.ownerUserId) ?? null : null;
   const playerById = new Map(players.map((p) => [p.id, p]));
 
   async function act(action: "accept" | "reject") {
@@ -73,9 +78,29 @@ function TradeOfferCard({
       }}
     >
       <div className="header-row" style={{ marginBottom: "0.5rem" }}>
-        <div>
-          <strong>
-            {teamA?.shortCode ?? "?"} → {teamB?.shortCode ?? "?"}
+        <div style={{ display: "flex", alignItems: "center", gap: "0.45rem", flexWrap: "wrap" }}>
+          <UserAvatar
+            avatarUrl={ownerA?.avatarUrl}
+            name={ownerA?.displayName ?? ownerA?.email ?? teamA?.name ?? "Team A"}
+            size={22}
+            teamName={teamA?.name}
+            teamShortCode={teamA?.shortCode}
+            userId={ownerA?.userId ?? teamA?.id}
+          />
+          <strong title={teamA?.name}>
+            {teamA?.shortCode ?? "?"}
+          </strong>
+          <span className="subtle">→</span>
+          <UserAvatar
+            avatarUrl={ownerB?.avatarUrl}
+            name={ownerB?.displayName ?? ownerB?.email ?? teamB?.name ?? "Team B"}
+            size={22}
+            teamName={teamB?.name}
+            teamShortCode={teamB?.shortCode}
+            userId={ownerB?.userId ?? teamB?.id}
+          />
+          <strong title={teamB?.name}>
+            {teamB?.shortCode ?? "?"}
           </strong>
           <span
             className="pill"
@@ -395,6 +420,7 @@ function ProposeForm({
 function TradePanelView({
   roomCode,
   teams,
+  members = [],
   players,
   squads,
   trades,
@@ -403,6 +429,7 @@ function TradePanelView({
 }: {
   roomCode: string;
   teams: Team[];
+  members?: RoomMember[];
   players: Player[];
   squads: SquadEntry[];
   trades: Trade[];
@@ -479,6 +506,7 @@ function TradePanelView({
                     canAccept={isAdmin || isIncoming}
                     canReject={isAdmin || isIncoming || trade.teamAId === myTeamId}
                     key={trade.id}
+                    members={members}
                     players={players}
                     roomCode={roomCode}
                     teams={teams}
@@ -491,6 +519,7 @@ function TradePanelView({
                   canAccept={false}
                   canReject={false}
                   key={trade.id}
+                  members={members}
                   players={players}
                   roomCode={roomCode}
                   teams={teams}

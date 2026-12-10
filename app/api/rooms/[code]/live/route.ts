@@ -33,13 +33,16 @@ export async function GET(
     assertSameOrigin(request);
     const userId = await requireSocketUserId();
     const { code } = await context.params;
-    const { room } = await requireRoomMember(code, userId);
+    const { room, member } = await requireRoomMember(code, userId);
     // The helper decides whether this request can be upgraded: the host may not
     // pass the Upgrade header on to the route. Commands are small; a next-round
     // player list is the largest.
-    return await upgradeWebSocket((ws) => joinLiveRoom(ws, { room, userId }), {
-      maxPayload: 32 * 1024,
-    }).catch((error: unknown) => {
+    return await upgradeWebSocket(
+      (ws) => joinLiveRoom(ws, { room, userId, isAdmin: member.isAdmin }),
+      {
+        maxPayload: 32 * 1024,
+      },
+    ).catch((error: unknown) => {
       console.warn("[live] not upgraded:", error instanceof Error ? error.message : error);
       return new Response("Expected a WebSocket connection.", { status: 426 });
     });

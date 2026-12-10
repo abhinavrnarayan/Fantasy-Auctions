@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import type { RoomMember, Team } from "@/lib/domain/types";
 import { formatAmountInput, formatCurrency, parseAmountInput, toErrorMessage } from "@/lib/utils";
@@ -23,6 +23,12 @@ export function TeamOwnershipPanel({
   const [purseDrafts, setPurseDrafts] = useState<Record<string, string>>(
     Object.fromEntries(teams.map((team) => [team.id, formatAmountInput(team.purseRemaining)])),
   );
+
+  useEffect(() => {
+    setPurseDrafts(
+      Object.fromEntries(teams.map((team) => [team.id, formatAmountInput(team.purseRemaining)])),
+    );
+  }, [teams]);
 
   const assignableMembers = members.filter((member) => member.isPlayer);
   const memberById = new Map(assignableMembers.map((member) => [member.userId, member]));

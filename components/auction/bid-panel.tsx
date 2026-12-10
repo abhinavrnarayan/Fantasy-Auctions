@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { getAllowedIncrements } from "@/lib/domain/auction";
 import { spring } from "@/lib/animations";
 import type { AuctionState, Player, RoomMember, Team } from "@/lib/domain/types";
+import { UserAvatar } from "@/components/profile/user-avatar";
 import { formatCurrencyShort, formatIncrement } from "@/lib/utils";
 
 async function placeBid(
@@ -160,6 +161,7 @@ function AdminBidPanel({
   auctionState,
   currentPlayer,
   teams,
+  members = [],
   onBidAction,
   isBiddingOpen,
   highlightIncrement,
@@ -169,6 +171,7 @@ function AdminBidPanel({
   auctionState: AuctionState;
   currentPlayer: Player | null;
   teams: Team[];
+  members?: RoomMember[];
   onBidAction?: (teamId: string, increment?: number) => Promise<string | null>;
   isBiddingOpen?: boolean;
   highlightIncrement?: number | null;
@@ -177,6 +180,7 @@ function AdminBidPanel({
   const [pendingTeamId, setPendingTeamId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const currentBid = auctionState.currentBid;
+  const memberByUserId = new Map(members.map((m) => [m.userId, m]));
 
   return (
     <div className="panel">
@@ -200,6 +204,7 @@ function AdminBidPanel({
       <div className="team-grid">
         {teams.map((team) => {
           const isLeading = team.id === auctionState.currentTeamId;
+          const owner = team.ownerUserId ? memberByUserId.get(team.ownerUserId) ?? null : null;
 
           return (
             <motion.div
@@ -209,10 +214,22 @@ function AdminBidPanel({
               style={{ outline: isLeading ? "2px solid var(--accent, #4ade80)" : undefined }}
             >
               <div className="header-row" style={{ alignItems: "center" }}>
-                <div>
-                  <strong>{team.name}</strong>
-                  <div className="subtle mono" style={{ fontSize: "0.8rem" }}>
-                    {team.shortCode}
+                <div style={{ display: "flex", alignItems: "center", gap: "0.55rem", minWidth: 0 }}>
+                  <UserAvatar
+                    avatarUrl={owner?.avatarUrl}
+                    name={owner?.displayName ?? owner?.email ?? team.name}
+                    roleLabel={owner ? (owner.isAdmin ? "Admin" : "Owner") : undefined}
+                    size={28}
+                    teamName={team.name}
+                    teamShortCode={team.shortCode}
+                    userId={owner?.userId ?? team.id}
+                  />
+                  <div style={{ minWidth: 0 }}>
+                    <strong>{team.name}</strong>
+                    <div className="subtle mono" style={{ fontSize: "0.8rem" }}>
+                      {team.shortCode}
+                      {owner?.displayName ? ` · ${owner.displayName}` : ""}
+                    </div>
                   </div>
                 </div>
                 {isLeading ? (
@@ -256,6 +273,7 @@ export function BidPanel({
   auctionState,
   currentPlayer,
   teams,
+  members = [],
   currentMember,
   onBidAction,
   isBiddingOpen,
@@ -266,6 +284,7 @@ export function BidPanel({
   auctionState: AuctionState;
   currentPlayer: Player | null;
   teams: Team[];
+  members?: RoomMember[];
   currentMember: RoomMember | null;
   onBidAction?: (teamId: string, increment?: number) => Promise<string | null>;
   onSkipVoteAction?: (teamId: string) => Promise<string | null>;
@@ -293,6 +312,7 @@ export function BidPanel({
         highlightIncrement={highlightIncrement}
         highlightOpenBid={highlightOpenBid}
         isBiddingOpen={isBiddingOpen}
+        members={members}
         onBidAction={onBidAction}
         roomCode={roomCode}
         teams={teams}

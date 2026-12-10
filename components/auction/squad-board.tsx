@@ -4,7 +4,8 @@ import { memo, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 
-import type { AuctionPhase, Player, SquadEntry, Team } from "@/lib/domain/types";
+import type { AuctionPhase, Player, RoomMember, SquadEntry, Team } from "@/lib/domain/types";
+import { UserAvatar } from "@/components/profile/user-avatar";
 import { formatCurrencyShort } from "@/lib/utils";
 
 export interface DroppedPlayerInfo {
@@ -12,21 +13,6 @@ export interface DroppedPlayerInfo {
   playerId: string;
   teamId: string;
   refund: number;
-}
-
-async function renameTeam(
-  roomCode: string,
-  teamId: string,
-  name: string,
-): Promise<string | null> {
-  const res = await fetch(`/api/rooms/${roomCode}/teams/${teamId}`, {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ name }),
-  });
-  const payload = (await res.json().catch(() => ({}))) as { error?: string };
-  if (!res.ok) return payload.error ?? "Rename failed.";
-  return null;
 }
 
 async function releasePlayer(
@@ -102,13 +88,12 @@ function PlayerRow({
         <span className="squad-player-price">{formatCurrencyShort(entry.purchasePrice)}</span>
         {canRelease ? (
           <button
-            className="squad-edit-btn"
+            className="squad-drop-btn"
             disabled={pending}
             onClick={() => {
               setError(null);
               setConfirmOpen(true);
             }}
-            style={{ color: "var(--danger-ink)", opacity: 0.9 }}
             title="Drop player"
             type="button"
           >
@@ -175,32 +160,24 @@ function PlayerRow({
 
 function TeamSection({
   team,
+  owner,
   entries,
   players,
-  canRename,
   canRelease,
   roomCode,
-  phase,
   onPlayerDropped,
 }: {
   team: Team;
+  owner: RoomMember | null;
   entries: SquadEntry[];
   players: Map<string, Player>;
-  canRename: boolean;
   canRelease: boolean;
   roomCode: string;
-  phase: AuctionPhase;
   onPlayerDropped?: (info: DroppedPlayerInfo) => void;
 }) {
-  const router = useRouter();
-  const [editing, setEditing] = useState(false);
   const [expanded, setExpanded] = useState(false);
-  const [nameInput, setNameInput] = useState(team.name);
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [localDroppedIds, setLocalDroppedIds] = useState<string[]>([]);
   const [localRefund, setLocalRefund] = useState(0);
-  const isLive = phase === "LIVE";
 
   useEffect(() => {
     setLocalDroppedIds([]);
@@ -208,23 +185,6 @@ function TeamSection({
   }, [entries, team.purseRemaining]);
 
   const visibleEntries = entries.filter((entry) => !localDroppedIds.includes(entry.id));
-
-  async function handleRename() {
-    if (nameInput.trim() === team.name || !nameInput.trim()) {
-      setEditing(false);
-      return;
-    }
-    setPending(true);
-    const err = await renameTeam(roomCode, team.id, nameInput.trim());
-    setPending(false);
-    if (err) {
-      setError(err);
-    } else {
-      setError(null);
-      setEditing(false);
-      router.refresh();
-    }
-  }
 
   return (
     <div
@@ -238,8 +198,9 @@ function TeamSection({
       }}
     >
       <button
+        aria-label={`${team.name} (${visibleEntries.length} of ${team.squadLimit} players)`}
         className="squad-team-header"
-        onClick={() => !editing && setExpanded(!expanded)}
+        onClick={() => setExpanded(!expanded)}
         style={{
           width: "100%",
           display: "flex",
@@ -254,62 +215,32 @@ function TeamSection({
           flexWrap: "wrap",
           gap: "0.5rem",
         }}
+        title={team.name}
         type="button"
       >
-        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flex: 1, minWidth: 0 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", minWidth: 0 }}>
+          <UserAvatar
+            avatarUrl={owner?.avatarUrl}
+            name={owner?.displayName ?? owner?.email ?? team.name}
+            roleLabel={owner ? (owner.isAdmin ? "Admin" : "Owner") : undefined}
+            size={26}
+            teamName={team.name}
+            teamShortCode={team.shortCode}
+            userId={owner?.userId ?? team.id}
+          />
           <span
             className="squad-shortcode"
             style={{
-              padding: "0.2rem 0.5rem",
+              padding: "0.22rem 0.55rem",
               background: "var(--primary)",
               color: "var(--ink-on-primary)",
               borderRadius: "4px",
-              fontSize: "0.75rem",
+              fontSize: "0.78rem",
               fontWeight: "bold",
             }}
           >
             {team.shortCode}
           </span>
-          {editing ? (
-            <input
-              autoFocus
-              className="input squad-rename-input"
-              disabled={pending}
-              value={nameInput}
-              onClick={(e) => e.stopPropagation()}
-              onBlur={() => void handleRename()}
-              onChange={(e) => setNameInput(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") void handleRename();
-                if (e.key === "Escape") {
-                  setEditing(false);
-                  setNameInput(team.name);
-                }
-              }}
-            />
-          ) : (
-            <span
-              className="squad-team-name"
-              title={team.name}
-              style={{ fontWeight: 600, fontSize: "0.95rem", color: "var(--text)" }}
-            >
-              {team.name}
-            </span>
-          )}
-          {canRename && !isLive && !editing ? (
-            <div
-              className="squad-edit-btn"
-              title="Rename team"
-              onClick={(e) => {
-                e.stopPropagation();
-                setEditing(true);
-                setNameInput(team.name);
-              }}
-              style={{ padding: "0.2rem 0.5rem", cursor: "pointer", fontSize: "0.8rem", opacity: 0.7 }}
-            >
-              Edit
-            </div>
-          ) : null}
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", flexShrink: 0 }}>
           <span className="subtle" style={{ fontSize: "0.8rem", color: "var(--muted)" }}>
@@ -319,24 +250,19 @@ function TeamSection({
             {formatCurrencyShort(team.purseRemaining + localRefund)}
           </span>
           <span
+            aria-hidden="true"
             style={{
-              fontSize: "0.8rem",
-              opacity: 0.5,
-              marginLeft: "0.2rem",
-              transform: expanded ? "rotate(180deg)" : "rotate(0deg)",
-              transition: "transform 0.2s",
+              fontSize: "0.9rem",
+              color: "var(--fg1)",
+              opacity: 0.78,
+              marginLeft: "0.1rem",
+              lineHeight: 1,
             }}
           >
-            ▾
+            {expanded ? "▾" : "▸"}
           </span>
         </div>
       </button>
-
-      {error ? (
-        <div style={{ padding: "0.25rem 1rem", fontSize: "0.78rem", color: "var(--danger-ink)" }}>
-          {error}
-        </div>
-      ) : null}
 
       {expanded ? (
         <div
@@ -345,6 +271,25 @@ function TeamSection({
             borderTop: "1px solid var(--border)",
           }}
         >
+          <div
+            className="subtle"
+            style={{
+              fontSize: "0.78rem",
+              marginBottom: "0.55rem",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "0.5rem",
+              flexWrap: "wrap",
+            }}
+          >
+            <span>
+              <strong style={{ color: "var(--text)" }}>{team.name}</strong> ({team.shortCode})
+            </span>
+            {owner ? (
+              <span>Owner: {owner.displayName ?? owner.email}</span>
+            ) : null}
+          </div>
           {visibleEntries.length === 0 ? (
             <div className="squad-empty" style={{ fontSize: "0.85rem", opacity: 0.6, fontStyle: "italic" }}>
               No players purchased yet.
@@ -380,55 +325,66 @@ function TeamSection({
 
 function SquadBoardView({
   teams,
+  members = [],
   squads,
   players,
   roomCode,
-  phase,
   currentUserId,
   isAdmin = false,
   scrollable = true,
+  embedded = false,
   onPlayerDropped,
 }: {
   teams: Team[];
+  members?: RoomMember[];
   squads: SquadEntry[];
   players: Player[];
   roomCode: string;
-  phase: AuctionPhase;
+  phase?: AuctionPhase;
   currentUserId: string | null;
   isAdmin?: boolean;
   scrollable?: boolean;
+  embedded?: boolean;
   onPlayerDropped?: (info: DroppedPlayerInfo) => void;
 }) {
   const playerById = new Map(players.map((p) => [p.id, p]));
+  const memberByUserId = new Map(members.map((m) => [m.userId, m]));
+
+  const list = (
+    <div
+      className={`squad-board${embedded ? " squad-board-embedded" : ""}`}
+      style={scrollable || embedded ? undefined : { maxHeight: "none", overflowY: "visible" }}
+    >
+      {teams.map((team) => {
+        const entries = squads.filter((s) => s.teamId === team.id);
+        const isOwner = currentUserId !== null && team.ownerUserId === currentUserId;
+        const canRelease = isAdmin || isOwner;
+        const owner = team.ownerUserId ? memberByUserId.get(team.ownerUserId) ?? null : null;
+
+        return (
+          <TeamSection
+            canRelease={canRelease}
+            entries={entries}
+            key={team.id}
+            owner={owner}
+            players={playerById}
+            roomCode={roomCode}
+            team={team}
+            onPlayerDropped={onPlayerDropped}
+          />
+        );
+      })}
+    </div>
+  );
+
+  if (embedded) {
+    return list;
+  }
 
   return (
     <div className="panel squad-board-panel">
       <h2>Squads</h2>
-      <div
-        className="squad-board"
-        style={scrollable ? undefined : { maxHeight: "none", overflowY: "visible" }}
-      >
-        {teams.map((team) => {
-          const entries = squads.filter((s) => s.teamId === team.id);
-          const isOwner = currentUserId !== null && team.ownerUserId === currentUserId;
-          const canRename = isOwner;
-          const canRelease = isAdmin || isOwner;
-
-          return (
-            <TeamSection
-              canRelease={canRelease}
-              canRename={canRename}
-              entries={entries}
-              key={team.id}
-              phase={phase}
-              players={playerById}
-              roomCode={roomCode}
-              team={team}
-              onPlayerDropped={onPlayerDropped}
-            />
-          );
-        })}
-      </div>
+      {list}
     </div>
   );
 }

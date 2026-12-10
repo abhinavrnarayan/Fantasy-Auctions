@@ -4,14 +4,19 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
 import { spring } from "@/lib/animations";
+import { UserAvatar } from "@/components/profile/user-avatar";
 
 const quickChatEmojis = ["🔥", "👏", "😮", "😂", "💸", "🏏"];
 
 export type AuctionChatMessage = {
   id: string;
   kind: "text" | "emoji";
+  userId?: string | null;
   userName: string;
+  userAvatarUrl?: string | null;
   userTag?: string | null;
+  teamName?: string | null;
+  teamShortCode?: string | null;
   text: string;
   sentAt: string;
   isOwn?: boolean;
@@ -90,6 +95,14 @@ export function AuctionChatPanel({
                 transition={{ ...spring.snappy, duration: 0.18 }}
               >
                 <div className="auction-chat-meta">
+                  <UserAvatar
+                    avatarUrl={message.userAvatarUrl}
+                    name={message.userName}
+                    size={22}
+                    teamName={message.teamName}
+                    teamShortCode={message.teamShortCode ?? message.userTag}
+                    userId={message.userId}
+                  />
                   <strong>{message.userName}</strong>
                   {message.userTag ? (
                     <span className="pill" style={{ fontSize: "0.68rem", padding: "0.16rem 0.42rem" }}>
