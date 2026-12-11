@@ -72,7 +72,7 @@ export function HomeHero() {
           </div>
           <div className="hero-badge-group">
             <span className="wabi-parchment-chip">
-              Season 2026 · Real-time auction house
+              Season 2027 · Real-time auction house
             </span>
             <StoneAccentDots />
           </div>
@@ -85,7 +85,7 @@ export function HomeHero() {
               Build your fantasy IPL team through live player auctions.
             </motion.h1>
             <motion.p className="subtle hero-lead" variants={reduced ? undefined : fadeUp}>
-              St. Thomas Fantasy League — private rooms, real-time bidding, and live IPL match scoring.
+              SFL Fantasy League — private rooms, real-time bidding, and live IPL match scoring.
             </motion.p>
 
             <KintsugiSeam />

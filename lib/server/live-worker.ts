@@ -134,13 +134,17 @@ export async function fetchSnapshotFromWorker(
   }
 }
 
-export async function notifyWorkerRoomSync(roomId: string): Promise<void> {
+export async function notifyWorkerRoomSync(
+  roomId: string,
+  options?: { force?: boolean },
+): Promise<void> {
   const base = getWorkerHttpBase();
   const secret = getWorkerSecret();
   if (!base || !secret) return;
 
   try {
-    await fetch(`${base}/internal/rooms/${roomId}/sync`, {
+    const query = options?.force ? "?force=1" : "";
+    await fetch(`${base}/internal/rooms/${roomId}/sync${query}`, {
       method: "POST",
       headers: { Authorization: `Bearer ${secret}` },
       signal: AbortSignal.timeout(1_500),

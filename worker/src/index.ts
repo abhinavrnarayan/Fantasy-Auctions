@@ -287,11 +287,12 @@ export class AuctionRoomDO extends DurableObject<Env> {
     }
 
     if (url.pathname === "/internal/sync" && request.method === "POST") {
+      const forceReset = url.searchParams.get("force") === "1";
       await this.withLock(async () => {
         const id = roomIdHeader || this.kvGet("roomId");
         if (!id) return;
         const current = this.bundle ?? (this.kvGet("bundle") ? (JSON.parse(this.kvGet("bundle")!) as RoomBundle) : null);
-        if (current?.dirty) {
+        if (current?.dirty && !forceReset) {
           await flushDirtyStateToSupabase(this.env, current).catch(() => {});
         }
         const fresh = await loadRoomBundleFromSupabase(this.env, id);
@@ -746,8 +747,8 @@ export class AuctionRoomDO extends DurableObject<Env> {
         if (!actor.isAdmin) {
           throw new WorkerError("Only room admins can perform this action.", 403, "ADMIN_REQUIRED");
         }
-        if (auctionState.phase === "ROUND_END" || auctionState.phase === "COMPLETED") {
-          return { ok: true, phase: auctionState.phase };
+        if (auctionState.phase === "COMPLETED") {
+          return { ok: true, phase: auctionState.phase, version: auctionState.version };
         }
         await commitEndRoundToSupabase(this.env, bundle, MAX_AUCTION_ROUNDS);
         const fresh = await loadRoomBundleFromSupabase(this.env, room.id);

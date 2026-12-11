@@ -1,1484 +1,2123 @@
 [
   {
     "sourceIndex": 1,
-    "name": "David Miller",
-    "role": "Batsman",
-    "iplTeam": "DC"
+    "name": "Ruturaj Gaikwad",
+    "role": "Batter",
+    "iplTeam": "CSK",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 2,
-    "name": "Sherfane Rutherford",
-    "role": "All-Rounder",
-    "iplTeam": "MI"
+    "name": "Sanju Samson",
+    "role": "Wicketkeeper-Batter",
+    "iplTeam": "CSK",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 3,
-    "name": "Josh Inglis",
-    "role": "Wicketkeeper",
-    "iplTeam": "LSG"
+    "name": "Shivam Dube",
+    "role": "All-rounder",
+    "iplTeam": "CSK",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 4,
-    "name": "Rohit Sharma",
-    "role": "Batsman",
-    "iplTeam": "MI"
+    "name": "Noor Ahmad",
+    "role": "Bowler",
+    "iplTeam": "CSK",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 5,
-    "name": "Jamie Overton",
-    "role": "All-Rounder",
-    "iplTeam": "CSK"
+    "name": "Liam Livingstone",
+    "role": "All-rounder",
+    "iplTeam": "CSK",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 6,
-    "name": "Suyash Sharma",
+    "name": "Rahul Chahar",
     "role": "Bowler",
-    "iplTeam": "RCB"
+    "iplTeam": "CSK",
+    "basePrice": 15000000
   },
   {
     "sourceIndex": 7,
-    "name": "Glenn Phillips",
-    "role": "All-Rounder",
-    "iplTeam": "GT"
+    "name": "Anshul Kamboj",
+    "role": "All-rounder",
+    "iplTeam": "CSK",
+    "basePrice": 10000000
   },
   {
     "sourceIndex": 8,
-    "name": "Nuwan Thushara",
-    "role": "Bowler",
-    "iplTeam": "RCB"
+    "name": "Jack Edwards",
+    "role": "All-rounder",
+    "iplTeam": "CSK",
+    "basePrice": 10000000
   },
   {
     "sourceIndex": 9,
-    "name": "Anrich Nortje",
-    "role": "Bowler",
-    "iplTeam": "LSG"
+    "name": "Dewald Brevis",
+    "role": "Batter",
+    "iplTeam": "CSK",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 10,
-    "name": "Swapnil Singh",
-    "role": "All-Rounder",
-    "iplTeam": "RCB"
+    "name": "Gurjapneet Singh",
+    "role": "Bowler",
+    "iplTeam": "CSK",
+    "basePrice": 7500000
   },
   {
     "sourceIndex": 11,
-    "name": "Mayank Markande",
-    "role": "Bowler",
-    "iplTeam": "MI"
+    "name": "Akeal Hosein",
+    "role": "All-rounder",
+    "iplTeam": "CSK",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 12,
-    "name": "Kwena Maphaka",
-    "role": "Bowler",
-    "iplTeam": "RR"
+    "name": "Jamie Overton",
+    "role": "All-rounder",
+    "iplTeam": "CSK",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 13,
-    "name": "Shreyas Gopal",
-    "role": "Bowler",
-    "iplTeam": "CSK"
+    "name": "Sarfaraz Khan",
+    "role": "Batter",
+    "iplTeam": "CSK",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 14,
-    "name": "Mohammed Salahuddin Izhar",
-    "role": "Batsman",
-    "iplTeam": "MI"
+    "name": "Ayush Mhatre",
+    "role": "Batter",
+    "iplTeam": "CSK",
+    "basePrice": 7500000
   },
   {
     "sourceIndex": 15,
-    "name": "Musheer Khan",
-    "role": "All-Rounder",
-    "iplTeam": "PBKS"
+    "name": "Kartik Sharma",
+    "role": "Wicketkeeper-Batter",
+    "iplTeam": "CSK",
+    "basePrice": 5000000
   },
   {
     "sourceIndex": 16,
-    "name": "Ben Duckett",
-    "role": "Batsman",
-    "iplTeam": "DC"
+    "name": "Urvil Patel",
+    "role": "Wicketkeeper-Batter",
+    "iplTeam": "CSK",
+    "basePrice": 7500000
   },
   {
     "sourceIndex": 17,
-    "name": "Umran Malik",
+    "name": "Mukesh Choudhary",
     "role": "Bowler",
-    "iplTeam": "KKR"
+    "iplTeam": "CSK",
+    "basePrice": 7500000
   },
   {
     "sourceIndex": 18,
-    "name": "Mohammed Siraj",
-    "role": "Bowler",
-    "iplTeam": "GT"
+    "name": "Ramakrishna Ghosh",
+    "role": "All-rounder",
+    "iplTeam": "CSK",
+    "basePrice": 5000000
   },
   {
     "sourceIndex": 19,
-    "name": "Nathan Ellis",
+    "name": "Shreyas Gopal",
     "role": "Bowler",
-    "iplTeam": "CSK"
+    "iplTeam": "CSK",
+    "basePrice": 7500000
   },
   {
     "sourceIndex": 20,
-    "name": "Adam Milne",
-    "role": "Bowler",
-    "iplTeam": "RR"
+    "name": "Axar Patel",
+    "role": "All-rounder",
+    "iplTeam": "DC",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 21,
-    "name": "Trent Boult",
-    "role": "Bowler",
-    "iplTeam": "MI"
+    "name": "Rishabh Pant",
+    "role": "Wicketkeeper-Batter",
+    "iplTeam": "DC",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 22,
-    "name": "Nicholas Pooran",
-    "role": "Wicketkeeper",
-    "iplTeam": "LSG"
+    "name": "KL Rahul",
+    "role": "Wicketkeeper-Batter",
+    "iplTeam": "DC",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 23,
-    "name": "MS Dhoni",
-    "role": "Wicketkeeper",
-    "iplTeam": "CSK"
+    "name": "Tristan Stubbs",
+    "role": "Batter",
+    "iplTeam": "DC",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 24,
-    "name": "Tim David",
-    "role": "Batsman",
-    "iplTeam": "RCB"
+    "name": "Ashutosh Sharma",
+    "role": "Batter",
+    "iplTeam": "DC",
+    "basePrice": 10000000
   },
   {
     "sourceIndex": 25,
-    "name": "Tilak Varma",
-    "role": "Batsman",
-    "iplTeam": "MI"
+    "name": "David Miller",
+    "role": "Batter",
+    "iplTeam": "DC",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 26,
-    "name": "Mitchell Starc",
+    "name": "Kyle Jamieson",
     "role": "Bowler",
-    "iplTeam": "DC"
+    "iplTeam": "DC",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 27,
-    "name": "Shimron Hetmyer",
-    "role": "Batsman",
-    "iplTeam": "RR"
+    "name": "Lungi Ngidi",
+    "role": "Bowler",
+    "iplTeam": "DC",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 28,
-    "name": "Ravindra Jadeja",
-    "role": "All-Rounder",
-    "iplTeam": "RR"
+    "name": "Mukesh Kumar",
+    "role": "Bowler",
+    "iplTeam": "DC",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 29,
-    "name": "Rinku Singh",
-    "role": "Batsman",
-    "iplTeam": "KKR"
+    "name": "Prithvi Shaw",
+    "role": "Batter",
+    "iplTeam": "DC",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 30,
-    "name": "Prasidh Krishna",
-    "role": "Bowler",
-    "iplTeam": "GT"
+    "name": "Sameer Rizvi",
+    "role": "Batter",
+    "iplTeam": "DC",
+    "basePrice": 10000000
   },
   {
     "sourceIndex": 31,
-    "name": "Nehal Wadhera",
-    "role": "Batsman",
-    "iplTeam": "PBKS"
+    "name": "Vipraj Nigam",
+    "role": "All-rounder",
+    "iplTeam": "DC",
+    "basePrice": 7500000
   },
   {
     "sourceIndex": 32,
-    "name": "Khaleel Ahmed",
+    "name": "Auqib Nabi",
     "role": "Bowler",
-    "iplTeam": "CSK"
+    "iplTeam": "DC",
+    "basePrice": 5000000
   },
   {
     "sourceIndex": 33,
-    "name": "Matthew Breetzke",
-    "role": "Wicketkeeper",
-    "iplTeam": "LSG"
+    "name": "Tripurana Vijay",
+    "role": "All-rounder",
+    "iplTeam": "DC",
+    "basePrice": 3000000
   },
   {
     "sourceIndex": 34,
-    "name": "Sam Curran",
-    "role": "All-Rounder",
-    "iplTeam": "RR"
+    "name": "Madhav Tiwari",
+    "role": "All-rounder",
+    "iplTeam": "DC",
+    "basePrice": 3000000
   },
   {
     "sourceIndex": 35,
-    "name": "Nitish Rana",
-    "role": "Batsman",
-    "iplTeam": "DC"
+    "name": "Zeeshan Ansari",
+    "role": "Bowler",
+    "iplTeam": "DC",
+    "basePrice": 5000000
   },
   {
     "sourceIndex": 36,
-    "name": "Xavier Bartlett",
-    "role": "Bowler",
-    "iplTeam": "PBKS"
+    "name": "Rashid Khan",
+    "role": "All-rounder",
+    "iplTeam": "GT",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 37,
-    "name": "Onkar Tukaram Tarmale",
-    "role": "Bowler",
-    "iplTeam": "SRH"
+    "name": "Shubman Gill",
+    "role": "Batter",
+    "iplTeam": "GT",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 38,
-    "name": "Harsh Dubey",
-    "role": "All-Rounder",
-    "iplTeam": "SRH"
+    "name": "Jos Buttler",
+    "role": "Wicketkeeper-Batter",
+    "iplTeam": "GT",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 39,
-    "name": "Danish Malewar",
-    "role": "All-Rounder",
-    "iplTeam": "MI"
+    "name": "Mohammed Siraj",
+    "role": "Bowler",
+    "iplTeam": "GT",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 40,
-    "name": "Prashant Solanki",
+    "name": "Kagiso Rabada",
     "role": "Bowler",
-    "iplTeam": "KKR"
+    "iplTeam": "GT",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 41,
-    "name": "Jacob Bethell",
-    "role": "All-Rounder",
-    "iplTeam": "RCB"
+    "name": "Prasidh Krishna",
+    "role": "Bowler",
+    "iplTeam": "GT",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 42,
-    "name": "Philip Salt",
-    "role": "Wicketkeeper",
-    "iplTeam": "RCB"
+    "name": "Sai Sudharsan",
+    "role": "Batter",
+    "iplTeam": "GT",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 43,
-    "name": "T Natarajan",
-    "role": "Bowler",
-    "iplTeam": "DC"
+    "name": "Jason Holder",
+    "role": "All-rounder",
+    "iplTeam": "GT",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 44,
-    "name": "Arshdeep Singh",
-    "role": "Bowler",
-    "iplTeam": "PBKS"
+    "name": "Harshal Patel",
+    "role": "All-rounder",
+    "iplTeam": "GT",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 45,
-    "name": "Sai Sudharsan",
-    "role": "Batsman",
-    "iplTeam": "GT"
+    "name": "Rahul Tewatia",
+    "role": "All-rounder",
+    "iplTeam": "GT",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 46,
-    "name": "Sandeep Sharma",
-    "role": "Bowler",
-    "iplTeam": "RR"
+    "name": "Tom Banton",
+    "role": "Wicketkeeper-Batter",
+    "iplTeam": "GT",
+    "basePrice": 15000000
   },
   {
     "sourceIndex": 47,
-    "name": "Jos Buttler",
-    "role": "Wicketkeeper",
-    "iplTeam": "GT"
+    "name": "Glenn Phillips",
+    "role": "All-rounder",
+    "iplTeam": "GT",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 48,
-    "name": "Harshal Patel",
-    "role": "Bowler",
-    "iplTeam": "SRH"
+    "name": "Washington Sundar",
+    "role": "All-rounder",
+    "iplTeam": "GT",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 49,
-    "name": "Rahul Chahar",
+    "name": "R. Sai Kishore",
     "role": "Bowler",
-    "iplTeam": "CSK"
+    "iplTeam": "GT",
+    "basePrice": 10000000
   },
   {
     "sourceIndex": 50,
-    "name": "Rajat Patidar",
-    "role": "Batsman",
-    "iplTeam": "RCB"
+    "name": "Kumar Kushagra",
+    "role": "Wicketkeeper-Batter",
+    "iplTeam": "GT",
+    "basePrice": 7500000
   },
   {
     "sourceIndex": 51,
-    "name": "Rahul Tewatia",
-    "role": "All-Rounder",
-    "iplTeam": "GT"
+    "name": "Anuj Rawat",
+    "role": "Wicketkeeper-Batter",
+    "iplTeam": "GT",
+    "basePrice": 7500000
   },
   {
     "sourceIndex": 52,
-    "name": "Digvesh Singh Rathi",
-    "role": "Bowler",
-    "iplTeam": "LSG"
+    "name": "Arshad Khan",
+    "role": "All-rounder",
+    "iplTeam": "GT",
+    "basePrice": 7500000
   },
   {
     "sourceIndex": 53,
-    "name": "Yash Dayal",
+    "name": "Gurnoor Brar",
     "role": "Bowler",
-    "iplTeam": "RCB"
+    "iplTeam": "GT",
+    "basePrice": 5000000
   },
   {
     "sourceIndex": 54,
-    "name": "Eshan Malinga",
-    "role": "Bowler",
-    "iplTeam": "SRH"
+    "name": "Jayant Yadav",
+    "role": "All-rounder",
+    "iplTeam": "GT",
+    "basePrice": 7500000
   },
   {
     "sourceIndex": 55,
-    "name": "Arjun Tendulkar",
-    "role": "All-Rounder",
-    "iplTeam": "LSG"
+    "name": "Manav Suthar",
+    "role": "Bowler",
+    "iplTeam": "GT",
+    "basePrice": 7500000
   },
   {
     "sourceIndex": 56,
-    "name": "Matheesha Pathirana",
-    "role": "Bowler",
-    "iplTeam": "KKR"
+    "name": "Nishant Sindhu",
+    "role": "All-rounder",
+    "iplTeam": "GT",
+    "basePrice": 7500000
   },
   {
     "sourceIndex": 57,
-    "name": "Vijaykumar Vyshak",
+    "name": "Ashok Sharma",
     "role": "Bowler",
-    "iplTeam": "PBKS"
+    "iplTeam": "GT",
+    "basePrice": 3000000
   },
   {
     "sourceIndex": 58,
-    "name": "Yudhvir Singh Charak",
-    "role": "Bowler",
-    "iplTeam": "RR"
+    "name": "Cameron Green",
+    "role": "All-rounder",
+    "iplTeam": "KKR",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 59,
-    "name": "KL Rahul",
-    "role": "Wicketkeeper",
-    "iplTeam": "DC"
+    "name": "Rinku Singh",
+    "role": "Batter",
+    "iplTeam": "KKR",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 60,
-    "name": "Liam Livingstone",
-    "role": "All-Rounder",
-    "iplTeam": "SRH"
+    "name": "Sunil Narine",
+    "role": "All-rounder",
+    "iplTeam": "KKR",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 61,
-    "name": "Hardik Pandya",
-    "role": "All-Rounder",
-    "iplTeam": "MI"
+    "name": "Varun Chakaravarthy",
+    "role": "Bowler",
+    "iplTeam": "KKR",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 62,
-    "name": "Will Jacks",
-    "role": "All-Rounder",
-    "iplTeam": "MI"
+    "name": "Ramandeep Singh",
+    "role": "All-rounder",
+    "iplTeam": "KKR",
+    "basePrice": 15000000
   },
   {
     "sourceIndex": 63,
-    "name": "Vaibhav Sooryavanshi",
-    "role": "Batsman",
-    "iplTeam": "RR"
+    "name": "Harshit Rana",
+    "role": "Bowler",
+    "iplTeam": "KKR",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 64,
-    "name": "Jitesh Sharma",
-    "role": "Wicketkeeper",
-    "iplTeam": "RCB"
+    "name": "Angkrish Raghuvanshi",
+    "role": "Batter",
+    "iplTeam": "KKR",
+    "basePrice": 10000000
   },
   {
     "sourceIndex": 65,
-    "name": "Shubman Gill",
-    "role": "Batsman",
-    "iplTeam": "GT"
+    "name": "Finn Allen",
+    "role": "Batter",
+    "iplTeam": "KKR",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 66,
-    "name": "Kuldeep Yadav",
+    "name": "Vaibhav Arora",
     "role": "Bowler",
-    "iplTeam": "DC"
+    "iplTeam": "KKR",
+    "basePrice": 15000000
   },
   {
     "sourceIndex": 67,
-    "name": "Devdutt Padikkal",
-    "role": "Batsman",
-    "iplTeam": "RCB"
+    "name": "Rovman Powell",
+    "role": "Batter",
+    "iplTeam": "KKR",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 68,
-    "name": "Marco Jansen",
-    "role": "All-Rounder",
-    "iplTeam": "PBKS"
+    "name": "Tim Seifert",
+    "role": "Wicketkeeper-Batter",
+    "iplTeam": "KKR",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 69,
-    "name": "Naman Dhir",
-    "role": "Batsman",
-    "iplTeam": "MI"
+    "name": "Manish Pandey",
+    "role": "Batter",
+    "iplTeam": "KKR",
+    "basePrice": 10000000
   },
   {
     "sourceIndex": 70,
-    "name": "Rachin Ravindra",
-    "role": "All-Rounder",
-    "iplTeam": "KKR"
+    "name": "Anukul Roy",
+    "role": "All-rounder",
+    "iplTeam": "KKR",
+    "basePrice": 10000000
   },
   {
     "sourceIndex": 71,
-    "name": "Shahrukh Khan",
-    "role": "All-Rounder",
-    "iplTeam": "GT"
+    "name": "Sarthak Ranjan",
+    "role": "Batter",
+    "iplTeam": "KKR",
+    "basePrice": 3000000
   },
   {
     "sourceIndex": 72,
-    "name": "Shardul Thakur",
-    "role": "All-Rounder",
-    "iplTeam": "MI"
+    "name": "Kartik Tyagi",
+    "role": "Bowler",
+    "iplTeam": "KKR",
+    "basePrice": 10000000
   },
   {
     "sourceIndex": 73,
-    "name": "Ashwani Kumar",
+    "name": "Saurabh Dubey",
     "role": "Bowler",
-    "iplTeam": "MI"
+    "iplTeam": "KKR",
+    "basePrice": 5000000
   },
   {
     "sourceIndex": 74,
-    "name": "Krunal Pandya",
-    "role": "All-Rounder",
-    "iplTeam": "RCB"
+    "name": "Prashant Solanki",
+    "role": "Bowler",
+    "iplTeam": "KKR",
+    "basePrice": 7500000
   },
   {
     "sourceIndex": 75,
-    "name": "Corbin Bosch",
-    "role": "All-Rounder",
-    "iplTeam": "MI"
+    "name": "Nicholas Pooran",
+    "role": "Wicketkeeper-Batter",
+    "iplTeam": "LSG",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 76,
-    "name": "Ryan Rickelton",
-    "role": "Wicketkeeper",
-    "iplTeam": "MI"
+    "name": "Kuldeep Yadav",
+    "role": "Bowler",
+    "iplTeam": "LSG",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 77,
-    "name": "Quinton de Kock",
-    "role": "Wicketkeeper",
-    "iplTeam": "MI"
+    "name": "Mayank Yadav",
+    "role": "Bowler",
+    "iplTeam": "LSG",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 78,
-    "name": "Vignesh Puthur",
-    "role": "Bowler",
-    "iplTeam": "RR"
+    "name": "Josh Inglis",
+    "role": "Wicketkeeper-Batter",
+    "iplTeam": "LSG",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 79,
-    "name": "Kagiso Rabada",
-    "role": "Bowler",
-    "iplTeam": "GT"
+    "name": "Abdul Samad",
+    "role": "Batter",
+    "iplTeam": "LSG",
+    "basePrice": 10000000
   },
   {
     "sourceIndex": 80,
-    "name": "Shubham Dubey",
-    "role": "Batsman",
-    "iplTeam": "RR"
+    "name": "Mohsin Khan",
+    "role": "Bowler",
+    "iplTeam": "LSG",
+    "basePrice": 10000000
   },
   {
     "sourceIndex": 81,
-    "name": "Mitchell Santner",
-    "role": "All-Rounder",
-    "iplTeam": "MI"
+    "name": "Mitchell Marsh",
+    "role": "All-rounder",
+    "iplTeam": "LSG",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 82,
-    "name": "Shreyas Iyer",
-    "role": "Batsman",
-    "iplTeam": "PBKS"
+    "name": "Mukul Choudhary",
+    "role": "Wicketkeeper-Batter",
+    "iplTeam": "LSG",
+    "basePrice": 5000000
   },
   {
     "sourceIndex": 83,
-    "name": "Azmatullah Omarzai",
-    "role": "All-Rounder",
-    "iplTeam": "PBKS"
+    "name": "Sam Curran",
+    "role": "All-rounder",
+    "iplTeam": "LSG",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 84,
-    "name": "Noor Ahmad",
-    "role": "Bowler",
-    "iplTeam": "CSK"
+    "name": "Shahbaz Ahmed",
+    "role": "All-rounder",
+    "iplTeam": "LSG",
+    "basePrice": 15000000
   },
   {
     "sourceIndex": 85,
-    "name": "Ruturaj Gaikwad",
-    "role": "Batsman",
-    "iplTeam": "CSK"
+    "name": "Akshat Raghuwanshi",
+    "role": "Batter",
+    "iplTeam": "LSG",
+    "basePrice": 3000000
   },
   {
     "sourceIndex": 86,
-    "name": "Prabhsimran Singh",
-    "role": "Wicketkeeper",
-    "iplTeam": "PBKS"
+    "name": "Aiden Markram",
+    "role": "Batter",
+    "iplTeam": "LSG",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 87,
-    "name": "Riyan Parag",
-    "role": "All-Rounder",
-    "iplTeam": "RR"
+    "name": "Ayush Badoni",
+    "role": "All-rounder",
+    "iplTeam": "LSG",
+    "basePrice": 10000000
   },
   {
     "sourceIndex": 88,
-    "name": "Mukesh Kumar",
+    "name": "Digvesh Rathi",
     "role": "Bowler",
-    "iplTeam": "DC"
+    "iplTeam": "LSG",
+    "basePrice": 7500000
   },
   {
     "sourceIndex": 89,
-    "name": "Kyle Jamieson",
-    "role": "Bowler",
-    "iplTeam": "DC"
+    "name": "Arjun Tendulkar",
+    "role": "All-rounder",
+    "iplTeam": "LSG",
+    "basePrice": 7500000
   },
   {
     "sourceIndex": 90,
-    "name": "Shivam Dube",
-    "role": "All-Rounder",
-    "iplTeam": "CSK"
+    "name": "Arshin Kulkarni",
+    "role": "All-rounder",
+    "iplTeam": "LSG",
+    "basePrice": 7500000
   },
   {
     "sourceIndex": 91,
-    "name": "Kartik Tyagi",
+    "name": "Prince Yadav",
     "role": "Bowler",
-    "iplTeam": "KKR"
+    "iplTeam": "LSG",
+    "basePrice": 3000000
   },
   {
     "sourceIndex": 92,
-    "name": "Josh Hazlewood",
+    "name": "Akash Singh",
     "role": "Bowler",
-    "iplTeam": "RCB"
+    "iplTeam": "LSG",
+    "basePrice": 5000000
   },
   {
     "sourceIndex": 93,
-    "name": "Anuj Rawat",
-    "role": "Wicketkeeper",
-    "iplTeam": "GT"
+    "name": "Jasprit Bumrah",
+    "role": "Bowler",
+    "iplTeam": "MI",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 94,
-    "name": "Sakib Hussain",
+    "name": "Arshdeep Singh",
     "role": "Bowler",
-    "iplTeam": "SRH"
+    "iplTeam": "MI",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 95,
-    "name": "Tom Banton",
-    "role": "Wicketkeeper",
-    "iplTeam": "GT"
+    "name": "Rohit Sharma",
+    "role": "Batter",
+    "iplTeam": "MI",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 96,
-    "name": "Vipraj Nigam",
-    "role": "Bowler",
-    "iplTeam": "DC"
+    "name": "Suryakumar Yadav",
+    "role": "Batter",
+    "iplTeam": "MI",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 97,
-    "name": "Jordan Cox",
-    "role": "Wicketkeeper",
-    "iplTeam": "RCB"
+    "name": "Tilak Varma",
+    "role": "Batter",
+    "iplTeam": "MI",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 98,
-    "name": "Rovman Powell",
-    "role": "Batsman",
-    "iplTeam": "KKR"
+    "name": "Will Jacks",
+    "role": "All-rounder",
+    "iplTeam": "MI",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 99,
-    "name": "Arshad Khan",
-    "role": "All-Rounder",
-    "iplTeam": "GT"
+    "name": "Sherfane Rutherford",
+    "role": "Batter",
+    "iplTeam": "MI",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 100,
-    "name": "Yash Thakur",
-    "role": "Bowler",
-    "iplTeam": "PBKS"
+    "name": "Mitchell Santner",
+    "role": "All-rounder",
+    "iplTeam": "MI",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 101,
-    "name": "Ishan Kishan",
-    "role": "Wicketkeeper",
-    "iplTeam": "SRH"
+    "name": "Shardul Thakur",
+    "role": "All-rounder",
+    "iplTeam": "MI",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 102,
-    "name": "Yashasvi Jaiswal",
-    "role": "Batsman",
-    "iplTeam": "RR"
+    "name": "Quinton de Kock",
+    "role": "Wicketkeeper-Batter",
+    "iplTeam": "MI",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 103,
-    "name": "Jasprit Bumrah",
-    "role": "Bowler",
-    "iplTeam": "MI"
+    "name": "Ryan Rickelton",
+    "role": "Wicketkeeper-Batter",
+    "iplTeam": "MI",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 104,
-    "name": "Cameron Green",
-    "role": "All-Rounder",
-    "iplTeam": "KKR"
+    "name": "Corbin Bosch",
+    "role": "All-rounder",
+    "iplTeam": "MI",
+    "basePrice": 15000000
   },
   {
     "sourceIndex": 105,
-    "name": "Rashid Khan",
-    "role": "All-Rounder",
-    "iplTeam": "GT"
+    "name": "Naman Dhir",
+    "role": "All-rounder",
+    "iplTeam": "MI",
+    "basePrice": 10000000
   },
   {
     "sourceIndex": 106,
-    "name": "Ayush Mhatre",
-    "role": "Batsman",
-    "iplTeam": "CSK"
+    "name": "Ashwani Kumar",
+    "role": "Bowler",
+    "iplTeam": "MI",
+    "basePrice": 7500000
   },
   {
     "sourceIndex": 107,
-    "name": "Kartik Sharma",
-    "role": "Wicketkeeper",
-    "iplTeam": "CSK"
+    "name": "Raj Angad Bawa",
+    "role": "All-rounder",
+    "iplTeam": "MI",
+    "basePrice": 7500000
   },
   {
     "sourceIndex": 108,
-    "name": "Rishabh Pant",
-    "role": "Wicketkeeper",
-    "iplTeam": "LSG"
+    "name": "Raghu Sharma",
+    "role": "Bowler",
+    "iplTeam": "MI",
+    "basePrice": 3000000
   },
   {
     "sourceIndex": 109,
-    "name": "Prashant Veer",
-    "role": "Bowler",
-    "iplTeam": "CSK"
+    "name": "Shreyas Iyer",
+    "role": "Batter",
+    "iplTeam": "PBKS",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 110,
-    "name": "Jacob Duffy",
-    "role": "Bowler",
-    "iplTeam": "RCB"
+    "name": "Hardik Pandya",
+    "role": "All-rounder",
+    "iplTeam": "PBKS",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 111,
-    "name": "Harpreet Brar",
+    "name": "Yuzvendra Chahal",
     "role": "Bowler",
-    "iplTeam": "PBKS"
+    "iplTeam": "PBKS",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 112,
-    "name": "Kumar Kushagra",
-    "role": "Wicketkeeper",
-    "iplTeam": "GT"
+    "name": "Marcus Stoinis",
+    "role": "All-rounder",
+    "iplTeam": "PBKS",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 113,
-    "name": "Auqib Nabi Dar",
-    "role": "All-Rounder",
-    "iplTeam": "DC"
+    "name": "Marco Jansen",
+    "role": "All-rounder",
+    "iplTeam": "PBKS",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 114,
-    "name": "Jofra Archer",
-    "role": "Bowler",
-    "iplTeam": "RR"
+    "name": "Shashank Singh",
+    "role": "Batter",
+    "iplTeam": "PBKS",
+    "basePrice": 10000000
   },
   {
     "sourceIndex": 115,
-    "name": "Anukul Roy",
-    "role": "All-Rounder",
-    "iplTeam": "KKR"
+    "name": "Ben Dwarshuis",
+    "role": "Bowler",
+    "iplTeam": "PBKS",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 116,
-    "name": "Akash Maharaj Singh",
-    "role": "Bowler",
-    "iplTeam": "LSG"
+    "name": "Prabhsimran Singh",
+    "role": "Wicketkeeper-Batter",
+    "iplTeam": "PBKS",
+    "basePrice": 10000000
   },
   {
     "sourceIndex": 117,
-    "name": "Sushant Mishra",
-    "role": "Bowler",
-    "iplTeam": "RR"
+    "name": "Priyansh Arya",
+    "role": "Batter",
+    "iplTeam": "PBKS",
+    "basePrice": 10000000
   },
   {
     "sourceIndex": 118,
     "name": "Cooper Connolly",
-    "role": "All-Rounder",
-    "iplTeam": "PBKS"
+    "role": "All-rounder",
+    "iplTeam": "PBKS",
+    "basePrice": 10000000
   },
   {
     "sourceIndex": 119,
-    "name": "Mayank Yadav",
-    "role": "Bowler",
-    "iplTeam": "LSG"
+    "name": "Azmatullah Omarzai",
+    "role": "All-rounder",
+    "iplTeam": "PBKS",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 120,
-    "name": "Vihaan Malhotra",
-    "role": "Batsman",
-    "iplTeam": "RCB"
+    "name": "Vijaykumar Vyshak",
+    "role": "Bowler",
+    "iplTeam": "PBKS",
+    "basePrice": 10000000
   },
   {
     "sourceIndex": 121,
-    "name": "Sanju Samson",
-    "role": "Wicketkeeper",
-    "iplTeam": "CSK"
+    "name": "Vishnu Vinod",
+    "role": "Wicketkeeper-Batter",
+    "iplTeam": "PBKS",
+    "basePrice": 7500000
   },
   {
     "sourceIndex": 122,
-    "name": "Virat Kohli",
-    "role": "Batsman",
-    "iplTeam": "RCB"
+    "name": "Xavier Bartlett",
+    "role": "Bowler",
+    "iplTeam": "PBKS",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 123,
-    "name": "Suryakumar Yadav",
-    "role": "Batsman",
-    "iplTeam": "MI"
+    "name": "Harpreet Brar",
+    "role": "All-rounder",
+    "iplTeam": "PBKS",
+    "basePrice": 10000000
   },
   {
     "sourceIndex": 124,
-    "name": "Yuzvendra Chahal",
+    "name": "Yash Thakur",
     "role": "Bowler",
-    "iplTeam": "PBKS"
+    "iplTeam": "PBKS",
+    "basePrice": 7500000
   },
   {
     "sourceIndex": 125,
-    "name": "Mitchell Marsh",
-    "role": "All-Rounder",
-    "iplTeam": "LSG"
+    "name": "Musheer Khan",
+    "role": "All-rounder",
+    "iplTeam": "PBKS",
+    "basePrice": 7500000
   },
   {
     "sourceIndex": 126,
-    "name": "Marcus Stoinis",
-    "role": "All-Rounder",
-    "iplTeam": "PBKS"
+    "name": "Harnoor Singh",
+    "role": "Batter",
+    "iplTeam": "PBKS",
+    "basePrice": 3000000
   },
   {
     "sourceIndex": 127,
-    "name": "Washington Sundar",
-    "role": "All-Rounder",
-    "iplTeam": "GT"
+    "name": "Suryansh Shedge",
+    "role": "All-rounder",
+    "iplTeam": "PBKS",
+    "basePrice": 7500000
   },
   {
     "sourceIndex": 128,
-    "name": "Venkatesh Iyer",
-    "role": "All-Rounder",
-    "iplTeam": "RCB"
+    "name": "Yashasvi Jaiswal",
+    "role": "Batter",
+    "iplTeam": "RR",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 129,
-    "name": "Wanindu Hasaranga",
-    "role": "All-Rounder",
-    "iplTeam": "LSG"
+    "name": "Ravindra Jadeja",
+    "role": "All-rounder",
+    "iplTeam": "RR",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 130,
-    "name": "Ajinkya Rahane",
-    "role": "Batsman",
-    "iplTeam": "KKR"
+    "name": "Riyan Parag",
+    "role": "All-rounder",
+    "iplTeam": "RR",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 131,
-    "name": "Akash Deep",
-    "role": "Bowler",
-    "iplTeam": "KKR"
+    "name": "Dhruv Jurel",
+    "role": "Wicketkeeper-Batter",
+    "iplTeam": "RR",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 132,
-    "name": "Jason Holder",
-    "role": "All-Rounder",
-    "iplTeam": "GT"
+    "name": "Jofra Archer",
+    "role": "Bowler",
+    "iplTeam": "RR",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 133,
-    "name": "Abdul Samad",
-    "role": "All-Rounder",
-    "iplTeam": "LSG"
+    "name": "Mohammed Shami",
+    "role": "Bowler",
+    "iplTeam": "RR",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 134,
-    "name": "Mohsin Khan",
+    "name": "Ravi Bishnoi",
     "role": "Bowler",
-    "iplTeam": "LSG"
+    "iplTeam": "RR",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 135,
-    "name": "Ishant Sharma",
-    "role": "Bowler",
-    "iplTeam": "GT"
+    "name": "Vaibhav Sooryavanshi",
+    "role": "Batter",
+    "iplTeam": "RR",
+    "basePrice": 10000000
   },
   {
     "sourceIndex": 136,
-    "name": "Aniket Verma",
-    "role": "Batsman",
-    "iplTeam": "SRH"
+    "name": "Sandeep Sharma",
+    "role": "Bowler",
+    "iplTeam": "RR",
+    "basePrice": 15000000
   },
   {
     "sourceIndex": 137,
-    "name": "Vaibhav Arora",
+    "name": "Nandre Burger",
     "role": "Bowler",
-    "iplTeam": "KKR"
+    "iplTeam": "RR",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 138,
-    "name": "Ajay Jadav Mandal",
-    "role": "All-Rounder",
-    "iplTeam": "DC"
+    "name": "Dasun Shanaka",
+    "role": "All-rounder",
+    "iplTeam": "RR",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 139,
-    "name": "Salil Arora",
-    "role": "Wicketkeeper",
-    "iplTeam": "SRH"
+    "name": "Donovan Ferreira",
+    "role": "Wicketkeeper-Batter",
+    "iplTeam": "RR",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 140,
-    "name": "Mitchell Owen",
-    "role": "All-Rounder",
-    "iplTeam": "PBKS"
+    "name": "Sushant Mishra",
+    "role": "Bowler",
+    "iplTeam": "RR",
+    "basePrice": 5000000
   },
   {
     "sourceIndex": 141,
-    "name": "Travis Head",
-    "role": "Batsman",
-    "iplTeam": "SRH"
+    "name": "Shubham Dubey",
+    "role": "Batter",
+    "iplTeam": "RR",
+    "basePrice": 7500000
   },
   {
     "sourceIndex": 142,
-    "name": "Shashank Singh",
-    "role": "All-Rounder",
-    "iplTeam": "PBKS"
+    "name": "Manimaran Siddharth",
+    "role": "Bowler",
+    "iplTeam": "RR",
+    "basePrice": 7500000
   },
   {
     "sourceIndex": 143,
-    "name": "Sunil Narine",
-    "role": "All-Rounder",
-    "iplTeam": "KKR"
+    "name": "Aman Rao Perala",
+    "role": "Batter",
+    "iplTeam": "RR",
+    "basePrice": 3000000
   },
   {
     "sourceIndex": 144,
-    "name": "Finn Allen",
-    "role": "Batsman",
-    "iplTeam": "KKR"
+    "name": "Brijesh Sharma",
+    "role": "Bowler",
+    "iplTeam": "RR",
+    "basePrice": 3000000
   },
   {
     "sourceIndex": 145,
-    "name": "Heinrich Klaasen",
-    "role": "Wicketkeeper",
-    "iplTeam": "SRH"
+    "name": "Lhuan-dre Pretorius",
+    "role": "Wicketkeeper-Batter",
+    "iplTeam": "RR",
+    "basePrice": 7500000
   },
   {
     "sourceIndex": 146,
-    "name": "Dewald Brevis",
-    "role": "Batsman",
-    "iplTeam": "CSK"
+    "name": "Yash Raj Punja",
+    "role": "Batter",
+    "iplTeam": "RR",
+    "basePrice": 3000000
   },
   {
     "sourceIndex": 147,
-    "name": "Bhuvneshwar Kumar",
-    "role": "Bowler",
-    "iplTeam": "RCB"
+    "name": "Virat Kohli",
+    "role": "Batter",
+    "iplTeam": "RCB",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 148,
-    "name": "Mohammed Shami",
+    "name": "Josh Hazlewood",
     "role": "Bowler",
-    "iplTeam": "LSG"
+    "iplTeam": "RCB",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 149,
-    "name": "Matt Henry",
-    "role": "Bowler",
-    "iplTeam": "CSK"
+    "name": "Phil Salt",
+    "role": "Wicketkeeper-Batter",
+    "iplTeam": "RCB",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 150,
-    "name": "Deepak Chahar",
-    "role": "Bowler",
-    "iplTeam": "MI"
+    "name": "Rajat Patidar",
+    "role": "Batter",
+    "iplTeam": "RCB",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 151,
-    "name": "Tim Seifert",
-    "role": "Wicketkeeper",
-    "iplTeam": "KKR"
+    "name": "Jitesh Sharma",
+    "role": "Wicketkeeper-Batter",
+    "iplTeam": "RCB",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 152,
-    "name": "Varun Chakaravarthy",
+    "name": "Bhuvneshwar Kumar",
     "role": "Bowler",
-    "iplTeam": "KKR"
+    "iplTeam": "RCB",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 153,
-    "name": "Ashutosh Sharma",
-    "role": "All-Rounder",
-    "iplTeam": "DC"
+    "name": "Krunal Pandya",
+    "role": "All-rounder",
+    "iplTeam": "RCB",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 154,
-    "name": "Pathum Nissanka",
-    "role": "Batsman",
-    "iplTeam": "DC"
+    "name": "Venkatesh Iyer",
+    "role": "All-rounder",
+    "iplTeam": "RCB",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 155,
-    "name": "Harshit Rana",
+    "name": "Yash Dayal",
     "role": "Bowler",
-    "iplTeam": "KKR"
+    "iplTeam": "RCB",
+    "basePrice": 10000000
   },
   {
     "sourceIndex": 156,
-    "name": "Pat Cummins",
-    "role": "Bowler",
-    "iplTeam": "SRH"
+    "name": "Tim David",
+    "role": "Batter",
+    "iplTeam": "RCB",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 157,
-    "name": "Abhinandan Singh",
+    "name": "Suyash Sharma",
     "role": "Bowler",
-    "iplTeam": "RCB"
+    "iplTeam": "RCB",
+    "basePrice": 10000000
   },
   {
     "sourceIndex": 158,
-    "name": "Tristan Stubbs",
-    "role": "Wicketkeeper",
-    "iplTeam": "DC"
+    "name": "Devdutt Padikkal",
+    "role": "Batter",
+    "iplTeam": "RCB",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 159,
-    "name": "Axar Patel",
-    "role": "All-Rounder",
-    "iplTeam": "DC"
+    "name": "Jacob Duffy",
+    "role": "Bowler",
+    "iplTeam": "RCB",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 160,
-    "name": "AM Ghazanfar",
-    "role": "Bowler",
-    "iplTeam": "MI"
+    "name": "Romario Shepherd",
+    "role": "All-rounder",
+    "iplTeam": "RCB",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 161,
-    "name": "Abhishek Sharma",
-    "role": "All-Rounder",
-    "iplTeam": "SRH"
+    "name": "Nuwan Thushara",
+    "role": "Bowler",
+    "iplTeam": "RCB",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 162,
-    "name": "Urvil Patel",
-    "role": "Wicketkeeper",
-    "iplTeam": "CSK"
+    "name": "Jordan Cox",
+    "role": "Wicketkeeper-Batter",
+    "iplTeam": "RCB",
+    "basePrice": 7500000
   },
   {
     "sourceIndex": 163,
-    "name": "Aiden Markram",
-    "role": "Batsman",
-    "iplTeam": "LSG"
+    "name": "Rasikh Dar",
+    "role": "Bowler",
+    "iplTeam": "RCB",
+    "basePrice": 10000000
   },
   {
     "sourceIndex": 164,
-    "name": "Priyansh Arya",
-    "role": "Batsman",
-    "iplTeam": "PBKS"
+    "name": "Kanishk Chouhan",
+    "role": "All-rounder",
+    "iplTeam": "RCB",
+    "basePrice": 3000000
   },
   {
     "sourceIndex": 165,
-    "name": "Nitish Kumar Reddy",
-    "role": "All-Rounder",
-    "iplTeam": "SRH"
+    "name": "Vicky Ostwal",
+    "role": "All-rounder",
+    "iplTeam": "RCB",
+    "basePrice": 3000000
   },
   {
     "sourceIndex": 166,
-    "name": "Lungi Ngidi",
+    "name": "Abhinandan Singh",
     "role": "Bowler",
-    "iplTeam": "DC"
+    "iplTeam": "RCB",
+    "basePrice": 5000000
   },
   {
     "sourceIndex": 167,
-    "name": "Avesh Khan",
-    "role": "Bowler",
-    "iplTeam": "LSG"
+    "name": "Heinrich Klaasen",
+    "role": "Wicketkeeper-Batter",
+    "iplTeam": "SRH",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 168,
-    "name": "Ravi Bishnoi",
+    "name": "Pat Cummins",
     "role": "Bowler",
-    "iplTeam": "RR"
+    "iplTeam": "SRH",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 169,
-    "name": "Ayush Badoni",
-    "role": "All-Rounder",
-    "iplTeam": "LSG"
+    "name": "Abhishek Sharma",
+    "role": "All-rounder",
+    "iplTeam": "SRH",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 170,
-    "name": "Lockie Ferguson",
-    "role": "Bowler",
-    "iplTeam": "PBKS"
+    "name": "Ishan Kishan",
+    "role": "Wicketkeeper-Batter",
+    "iplTeam": "SRH",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 171,
-    "name": "Anshul Kamboj",
-    "role": "All-Rounder",
-    "iplTeam": "CSK"
+    "name": "Nitish Kumar Reddy",
+    "role": "All-rounder",
+    "iplTeam": "SRH",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 172,
-    "name": "Tushar Deshpande",
+    "name": "T. Natarajan",
     "role": "Bowler",
-    "iplTeam": "RR"
+    "iplTeam": "SRH",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 173,
-    "name": "Dhruv Jurel",
-    "role": "Wicketkeeper",
-    "iplTeam": "RR"
+    "name": "Khaleel Ahmed",
+    "role": "Bowler",
+    "iplTeam": "SRH",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 174,
-    "name": "Kuldeep Sen",
+    "name": "Nathan Ellis",
     "role": "Bowler",
-    "iplTeam": "RR"
+    "iplTeam": "SRH",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 175,
-    "name": "Ramandeep Singh",
-    "role": "All-Rounder",
-    "iplTeam": "KKR"
+    "name": "Salil Arora",
+    "role": "Wicketkeeper-Batter",
+    "iplTeam": "SRH",
+    "basePrice": 5000000
   },
   {
     "sourceIndex": 176,
-    "name": "Manish Pandey",
-    "role": "Batsman",
-    "iplTeam": "KKR"
+    "name": "Eshan Malinga",
+    "role": "Bowler",
+    "iplTeam": "SRH",
+    "basePrice": 15000000
   },
   {
     "sourceIndex": 177,
-    "name": "Sameer Rizvi",
-    "role": "Batsman",
-    "iplTeam": "DC"
+    "name": "Brydon Carse",
+    "role": "All-rounder",
+    "iplTeam": "SRH",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 178,
-    "name": "Ravisrinivasan Sai Kishore",
-    "role": "All-Rounder",
-    "iplTeam": "GT"
+    "name": "Aniket Verma",
+    "role": "Batter",
+    "iplTeam": "SRH",
+    "basePrice": 7500000
   },
   {
     "sourceIndex": 179,
-    "name": "Dushmantha Chameera",
-    "role": "Bowler",
-    "iplTeam": "DC"
+    "name": "Harsh Dubey",
+    "role": "All-rounder",
+    "iplTeam": "SRH",
+    "basePrice": 7500000
   },
   {
     "sourceIndex": 180,
-    "name": "Angkrish Raghuvanshi",
-    "role": "Batsman",
-    "iplTeam": "KKR"
+    "name": "Krains Fuletra",
+    "role": "Bowler",
+    "iplTeam": "SRH",
+    "basePrice": 3000000
   },
   {
     "sourceIndex": 181,
-    "name": "Kamindu Mendis",
-    "role": "All-Rounder",
-    "iplTeam": "SRH"
+    "name": "Praful Hinge",
+    "role": "Bowler",
+    "iplTeam": "SRH",
+    "basePrice": 3000000
   },
   {
     "sourceIndex": 182,
-    "name": "Ramakrishna Ghosh",
-    "role": "All-Rounder",
-    "iplTeam": "CSK"
+    "name": "Sakib Hussain",
+    "role": "Bowler",
+    "iplTeam": "SRH",
+    "basePrice": 3000000
   },
   {
     "sourceIndex": 183,
-    "name": "Arshin Kulkarni",
-    "role": "All-Rounder",
-    "iplTeam": "LSG"
+    "name": "Shivang Kumar",
+    "role": "Batter",
+    "iplTeam": "SRH",
+    "basePrice": 3000000
   },
   {
     "sourceIndex": 184,
-    "name": "Yash Raj Punja",
-    "role": "Batsman",
-    "iplTeam": "RR"
+    "name": "Smaran Ravichandran",
+    "role": "Batter",
+    "iplTeam": "SRH",
+    "basePrice": 7500000
   },
   {
     "sourceIndex": 185,
-    "name": "Shahbaz Ahmed",
-    "role": "All-Rounder",
-    "iplTeam": "LSG"
+    "name": "Bevon Jacobs",
+    "role": "Batter",
+    "iplTeam": "New Zealand",
+    "basePrice": 10000000
   },
   {
     "sourceIndex": 186,
-    "name": "Rasikh Salam Dar",
-    "role": "Bowler",
-    "iplTeam": "RCB"
+    "name": "Daryl Mitchell",
+    "role": "Batter",
+    "iplTeam": "New Zealand",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 187,
-    "name": "Suryansh Shedge",
-    "role": "All-Rounder",
-    "iplTeam": "PBKS"
+    "name": "Jake Fraser-McGurk",
+    "role": "Batter",
+    "iplTeam": "Australia",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 188,
-    "name": "Manimaran Siddharth",
-    "role": "Bowler",
-    "iplTeam": "LSG"
+    "name": "Karun Nair",
+    "role": "Batter",
+    "iplTeam": "India",
+    "basePrice": 15000000
   },
   {
     "sourceIndex": 189,
-    "name": "Ben Dwarshuis",
-    "role": "Bowler",
-    "iplTeam": "PBKS"
+    "name": "Pathum Nissanka",
+    "role": "Batter",
+    "iplTeam": "Sri Lanka",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 190,
-    "name": "Ashok Sharma",
-    "role": "Bowler",
-    "iplTeam": "GT"
+    "name": "Shimron Hetmyer",
+    "role": "Batter",
+    "iplTeam": "West Indies",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 191,
-    "name": "Mukul Choudhary",
-    "role": "Wicketkeeper",
-    "iplTeam": "LSG"
+    "name": "Sineth Jayawardena",
+    "role": "Batter",
+    "iplTeam": "Sri Lanka",
+    "basePrice": 7500000
   },
   {
     "sourceIndex": 192,
-    "name": "Sarfaraz Khan",
-    "role": "Batsman",
-    "iplTeam": "CSK"
+    "name": "Ben Stokes",
+    "role": "All-rounder",
+    "iplTeam": "England",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 193,
-    "name": "Romario Shepherd",
-    "role": "All-Rounder",
-    "iplTeam": "RCB"
+    "name": "Deepak Hooda",
+    "role": "All-rounder",
+    "iplTeam": "India",
+    "basePrice": 15000000
   },
   {
     "sourceIndex": 194,
-    "name": "Kanishk Chouhan",
-    "role": "Batsman",
-    "iplTeam": "RCB"
+    "name": "Dian Forrester",
+    "role": "All-rounder",
+    "iplTeam": "South Africa",
+    "basePrice": 7500000
   },
   {
     "sourceIndex": 195,
-    "name": "Gurnoor Brar",
-    "role": "Bowler",
-    "iplTeam": "GT"
+    "name": "Duan Jansen",
+    "role": "All-rounder",
+    "iplTeam": "South Africa",
+    "basePrice": 15000000
   },
   {
     "sourceIndex": 196,
-    "name": "Luke Wood",
-    "role": "Bowler",
-    "iplTeam": "GT"
+    "name": "Nathan Smith",
+    "role": "All-rounder",
+    "iplTeam": "New Zealand",
+    "basePrice": 15000000
   },
   {
     "sourceIndex": 197,
-    "name": "Mukesh Choudhary",
-    "role": "Bowler",
-    "iplTeam": "CSK"
+    "name": "Rachin Ravindra",
+    "role": "All-rounder",
+    "iplTeam": "New Zealand",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 198,
-    "name": "Abishek Porel",
-    "role": "Wicketkeeper",
-    "iplTeam": "DC"
+    "name": "Shamar Springer",
+    "role": "All-rounder",
+    "iplTeam": "West Indies",
+    "basePrice": 7500000
   },
   {
     "sourceIndex": 199,
-    "name": "Ravi Singh",
-    "role": "Wicketkeeper",
-    "iplTeam": "RR"
+    "name": "Wanindu Hasaranga",
+    "role": "All-rounder",
+    "iplTeam": "Sri Lanka",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 200,
-    "name": "Praveen Dubey",
-    "role": "All-Rounder",
-    "iplTeam": "PBKS"
+    "name": "Connor Esterhuizen",
+    "role": "Wicketkeeper-Batter",
+    "iplTeam": "South Africa",
+    "basePrice": 7500000
   },
   {
     "sourceIndex": 201,
-    "name": "Pyla Avinash",
-    "role": "Batsman",
-    "iplTeam": "PBKS"
+    "name": "Kusal Mendis",
+    "role": "Wicketkeeper-Batter",
+    "iplTeam": "Sri Lanka",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 202,
-    "name": "Gurjapneet Singh",
-    "role": "Bowler",
-    "iplTeam": "CSK"
+    "name": "Rahul Tripathi",
+    "role": "Wicketkeeper-Batter",
+    "iplTeam": "India",
+    "basePrice": 15000000
   },
   {
     "sourceIndex": 203,
-    "name": "Raghu Sharma",
-    "role": "Bowler",
-    "iplTeam": "MI"
+    "name": "Shai Hope",
+    "role": "Wicketkeeper-Batter",
+    "iplTeam": "West Indies",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 204,
-    "name": "Praful Hinge",
+    "name": "Akash Deep",
     "role": "Bowler",
-    "iplTeam": "SRH"
+    "iplTeam": "India",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 205,
-    "name": "Akeal Hosein",
+    "name": "Anrich Nortje",
     "role": "Bowler",
-    "iplTeam": "CSK"
+    "iplTeam": "South Africa",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 206,
-    "name": "Shivam Mavi",
+    "name": "Avesh Khan",
     "role": "Bowler",
-    "iplTeam": "SRH"
+    "iplTeam": "India",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 207,
-    "name": "Madhav Tiwari",
-    "role": "All-Rounder",
-    "iplTeam": "DC"
+    "name": "Deepak Chahar",
+    "role": "Bowler",
+    "iplTeam": "India",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 208,
-    "name": "Tripurana Vijay",
-    "role": "All-Rounder",
-    "iplTeam": "DC"
+    "name": "Jaydev Unadkat",
+    "role": "Bowler",
+    "iplTeam": "India",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 209,
-    "name": "Robin Minz",
-    "role": "Wicketkeeper",
-    "iplTeam": "MI"
+    "name": "Matheesha Pathirana",
+    "role": "Bowler",
+    "iplTeam": "Sri Lanka",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 210,
-    "name": "Manav Suthar",
+    "name": "Trent Boult",
     "role": "Bowler",
-    "iplTeam": "GT"
+    "iplTeam": "New Zealand",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 211,
-    "name": "Smaran Ravichandran",
-    "role": "Batsman",
-    "iplTeam": "SRH"
+    "name": "Tushar Deshpande",
+    "role": "Bowler",
+    "iplTeam": "India",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 212,
-    "name": "Krains Fuletra",
+    "name": "Allah Mohammad Ghazanfar",
     "role": "Bowler",
-    "iplTeam": "SRH"
+    "iplTeam": "Afghanistan",
+    "basePrice": 15000000
   },
   {
     "sourceIndex": 213,
-    "name": "Sarthak Ranjan",
-    "role": "Batsman",
-    "iplTeam": "KKR"
+    "name": "Arab Gul",
+    "role": "Bowler",
+    "iplTeam": "Afghanistan",
+    "basePrice": 7500000
   },
   {
     "sourceIndex": 214,
-    "name": "Zakary Foulkes",
-    "role": "All-Rounder",
-    "iplTeam": "CSK"
+    "name": "Maheesh Theekshana",
+    "role": "Bowler",
+    "iplTeam": "Sri Lanka",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 215,
-    "name": "Prithvi Raj Yarra",
+    "name": "Mujeeb Ur Rahman",
     "role": "Bowler",
-    "iplTeam": "GT"
+    "iplTeam": "Afghanistan",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 216,
-    "name": "Harnoor Singh",
-    "role": "Batsman",
-    "iplTeam": "PBKS"
+    "name": "Himmat Singh",
+    "role": "Batter",
+    "iplTeam": "India",
+    "basePrice": 7500000
   },
   {
     "sourceIndex": 217,
-    "name": "Donovan Ferreira",
-    "role": "Wicketkeeper",
-    "iplTeam": "RR"
+    "name": "Mahipal Lomror",
+    "role": "Batter",
+    "iplTeam": "India",
+    "basePrice": 10000000
   },
   {
     "sourceIndex": 218,
-    "name": "Raj Bawa",
-    "role": "All-Rounder",
-    "iplTeam": "MI"
+    "name": "Nitish Rana",
+    "role": "Batter",
+    "iplTeam": "India",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 219,
-    "name": "Daksh Kamra",
-    "role": "Batsman",
-    "iplTeam": "KKR"
+    "name": "Pukhraj Mann",
+    "role": "Batter",
+    "iplTeam": "India",
+    "basePrice": 3000000
   },
   {
     "sourceIndex": 220,
-    "name": "Amit Kumar",
-    "role": "Batsman",
-    "iplTeam": "SRH"
+    "name": "Sahil Parakh",
+    "role": "Batter",
+    "iplTeam": "India",
+    "basePrice": 3000000
   },
   {
     "sourceIndex": 221,
-    "name": "Atharva Ankolekar",
-    "role": "All-Rounder",
-    "iplTeam": "MI"
+    "name": "Shahrukh Khan",
+    "role": "Batter",
+    "iplTeam": "India",
+    "basePrice": 20000000
   },
   {
     "sourceIndex": 222,
-    "name": "Nandre Burger",
-    "role": "Bowler",
-    "iplTeam": "RR"
+    "name": "Uday Saharan",
+    "role": "Batter",
+    "iplTeam": "India",
+    "basePrice": 7500000
   },
   {
     "sourceIndex": 223,
-    "name": "Rahul Tripathi",
-    "role": "Batsman",
-    "iplTeam": "KKR"
+    "name": "Yash Dhull",
+    "role": "Batter",
+    "iplTeam": "India",
+    "basePrice": 7500000
   },
   {
     "sourceIndex": 224,
-    "name": "Vishal Nishad",
-    "role": "All-Rounder",
-    "iplTeam": "PBKS"
+    "name": "Khilan Patel",
+    "role": "All-rounder",
+    "iplTeam": "India",
+    "basePrice": 3000000
   },
   {
     "sourceIndex": 225,
-    "name": "Jaydev Unadkat",
-    "role": "Bowler",
-    "iplTeam": "SRH"
+    "name": "Krish Bhagat",
+    "role": "All-rounder",
+    "iplTeam": "India",
+    "basePrice": 3000000
   },
   {
     "sourceIndex": 226,
-    "name": "Himmat Singh",
-    "role": "Batsman",
-    "iplTeam": "LSG"
+    "name": "M Hemanth Reddy",
+    "role": "All-rounder",
+    "iplTeam": "India",
+    "basePrice": 3000000
   },
   {
     "sourceIndex": 227,
-    "name": "Nishant Sindhu",
-    "role": "All-Rounder",
-    "iplTeam": "GT"
+    "name": "Manvanth Kumar",
+    "role": "All-rounder",
+    "iplTeam": "India",
+    "basePrice": 3000000
   },
   {
     "sourceIndex": 228,
-    "name": "Vicky Ostwal",
-    "role": "Bowler",
-    "iplTeam": "RCB"
+    "name": "Nehal Wadhera",
+    "role": "All-rounder",
+    "iplTeam": "India",
+    "basePrice": 10000000
   },
   {
     "sourceIndex": 229,
-    "name": "Prince Yadav",
-    "role": "Bowler",
-    "iplTeam": "LSG"
+    "name": "Prashant Veer",
+    "role": "All-rounder",
+    "iplTeam": "India",
+    "basePrice": 3000000
   },
   {
     "sourceIndex": 230,
-    "name": "Shivang Kumar",
-    "role": "All-Rounder",
-    "iplTeam": "SRH"
+    "name": "Sukhdeep Singh Bajwa",
+    "role": "All-rounder",
+    "iplTeam": "India",
+    "basePrice": 3000000
   },
   {
     "sourceIndex": 231,
-    "name": "Akshat Raghuwanshi",
-    "role": "Batsman",
-    "iplTeam": "LSG"
+    "name": "Vikalp Tiwari",
+    "role": "All-rounder",
+    "iplTeam": "India",
+    "basePrice": 3000000
   },
   {
     "sourceIndex": 232,
-    "name": "Brijesh Sharma",
-    "role": "Batsman",
-    "iplTeam": "RR"
+    "name": "Abishek Porel",
+    "role": "Wicketkeeper-Batter",
+    "iplTeam": "India",
+    "basePrice": 10000000
   },
   {
     "sourceIndex": 233,
-    "name": "Matthew Short",
-    "role": "Batsman",
-    "iplTeam": "CSK"
+    "name": "Bipin Saurabh",
+    "role": "Wicketkeeper-Batter",
+    "iplTeam": "India",
+    "basePrice": 3000000
   },
   {
     "sourceIndex": 234,
-    "name": "Brydon Carse",
-    "role": "Bowler",
-    "iplTeam": "SRH"
+    "name": "Mohammed Azharuddeen",
+    "role": "Wicketkeeper-Batter",
+    "iplTeam": "India",
+    "basePrice": 7500000
   },
   {
     "sourceIndex": 235,
-    "name": "Karun Nair",
-    "role": "Batsman",
-    "iplTeam": "DC"
+    "name": "Ravi Singh",
+    "role": "Wicketkeeper-Batter",
+    "iplTeam": "India",
+    "basePrice": 3000000
   },
   {
     "sourceIndex": 236,
-    "name": "Jack Edwards",
-    "role": "Batsman",
-    "iplTeam": "SRH"
+    "name": "SDNV Prasad",
+    "role": "Wicketkeeper-Batter",
+    "iplTeam": "India",
+    "basePrice": 3000000
   },
   {
     "sourceIndex": 237,
-    "name": "Mangesh Yadav",
-    "role": "All-Rounder",
-    "iplTeam": "RCB"
+    "name": "Siddharth Joon",
+    "role": "Wicketkeeper-Batter",
+    "iplTeam": "India",
+    "basePrice": 3000000
   },
   {
     "sourceIndex": 238,
-    "name": "Satvik Deswal",
-    "role": "All-Rounder",
-    "iplTeam": "RCB"
+    "name": "Tejasvi Dahiya",
+    "role": "Wicketkeeper-Batter",
+    "iplTeam": "India",
+    "basePrice": 3000000
   },
   {
     "sourceIndex": 239,
-    "name": "Zeeshan Ansari",
-    "role": "Bowler",
-    "iplTeam": "SRH"
+    "name": "Yash Dalal",
+    "role": "Wicketkeeper-Batter",
+    "iplTeam": "India",
+    "basePrice": 3000000
   },
   {
     "sourceIndex": 240,
-    "name": "Lhuan-dre Pretorius",
-    "role": "Wicketkeeper",
-    "iplTeam": "RR"
+    "name": "Abhilash Shetty",
+    "role": "Bowler",
+    "iplTeam": "India",
+    "basePrice": 3000000
   },
   {
     "sourceIndex": 241,
-    "name": "Naman Tiwari",
+    "name": "Mohammed Izhar",
     "role": "Bowler",
-    "iplTeam": "LSG"
+    "iplTeam": "India",
+    "basePrice": 3000000
   },
   {
     "sourceIndex": 242,
-    "name": "Jayant Yadav",
-    "role": "All-Rounder",
-    "iplTeam": "GT"
+    "name": "Money Grewal",
+    "role": "Bowler",
+    "iplTeam": "India",
+    "basePrice": 3000000
   },
   {
     "sourceIndex": 243,
-    "name": "Aman Rao Perala",
-    "role": "Batsman",
-    "iplTeam": "RR"
+    "name": "Naman Tiwari",
+    "role": "Bowler",
+    "iplTeam": "India",
+    "basePrice": 3000000
   },
   {
     "sourceIndex": 244,
-    "name": "Tejasvi Dahiya",
-    "role": "Wicketkeeper",
-    "iplTeam": "KKR"
+    "name": "Onkar Tarmale",
+    "role": "Bowler",
+    "iplTeam": "India",
+    "basePrice": 3000000
   },
   {
     "sourceIndex": 245,
-    "name": "Mayank Rawat",
-    "role": "All-Rounder",
-    "iplTeam": "MI"
+    "name": "Pratyush Kumar",
+    "role": "Bowler",
+    "iplTeam": "India",
+    "basePrice": 3000000
   },
   {
     "sourceIndex": 246,
-    "name": "Sahil Parakh",
-    "role": "Batsman",
-    "iplTeam": "DC"
+    "name": "Raj Limbani",
+    "role": "Bowler",
+    "iplTeam": "India",
+    "basePrice": 3000000
   },
   {
     "sourceIndex": 247,
-    "name": "Vishnu Vinod",
-    "role": "Wicketkeeper",
-    "iplTeam": "PBKS"
+    "name": "Satyanarayana Raju",
+    "role": "Bowler",
+    "iplTeam": "India",
+    "basePrice": 3000000
+  },
+  {
+    "sourceIndex": 248,
+    "name": "Badal Rawat",
+    "role": "Bowler",
+    "iplTeam": "India",
+    "basePrice": 3000000
+  },
+  {
+    "sourceIndex": 249,
+    "name": "Bailapudi Yeswanth",
+    "role": "Bowler",
+    "iplTeam": "India",
+    "basePrice": 3000000
+  },
+  {
+    "sourceIndex": 250,
+    "name": "Gurdeep Singh Sodhi",
+    "role": "Bowler",
+    "iplTeam": "India",
+    "basePrice": 3000000
+  },
+  {
+    "sourceIndex": 251,
+    "name": "Kartik Chadha",
+    "role": "Bowler",
+    "iplTeam": "India",
+    "basePrice": 3000000
+  },
+  {
+    "sourceIndex": 252,
+    "name": "Kumar Kartikeya",
+    "role": "Bowler",
+    "iplTeam": "India",
+    "basePrice": 7500000
+  },
+  {
+    "sourceIndex": 253,
+    "name": "Mayank Markande",
+    "role": "Bowler",
+    "iplTeam": "India",
+    "basePrice": 10000000
+  },
+  {
+    "sourceIndex": 254,
+    "name": "Satvik Deswal",
+    "role": "Bowler",
+    "iplTeam": "India",
+    "basePrice": 3000000
+  },
+  {
+    "sourceIndex": 255,
+    "name": "Shivam Shukla",
+    "role": "Bowler",
+    "iplTeam": "India",
+    "basePrice": 3000000
+  },
+  {
+    "sourceIndex": 256,
+    "name": "Dan Lawrence",
+    "role": "Batter",
+    "iplTeam": "England",
+    "basePrice": 15000000
+  },
+  {
+    "sourceIndex": 257,
+    "name": "Michael Bracewell",
+    "role": "All-rounder",
+    "iplTeam": "New Zealand",
+    "basePrice": 20000000
+  },
+  {
+    "sourceIndex": 258,
+    "name": "Tom Curran",
+    "role": "All-rounder",
+    "iplTeam": "England",
+    "basePrice": 20000000
+  },
+  {
+    "sourceIndex": 259,
+    "name": "Wiaan Mulder",
+    "role": "All-rounder",
+    "iplTeam": "South Africa",
+    "basePrice": 20000000
+  },
+  {
+    "sourceIndex": 260,
+    "name": "Mahli Beardman",
+    "role": "Bowler",
+    "iplTeam": "Australia",
+    "basePrice": 15000000
+  },
+  {
+    "sourceIndex": 261,
+    "name": "Sonny Baker",
+    "role": "Bowler",
+    "iplTeam": "England",
+    "basePrice": 15000000
+  },
+  {
+    "sourceIndex": 262,
+    "name": "Spencer Johnson",
+    "role": "Bowler",
+    "iplTeam": "Australia",
+    "basePrice": 20000000
+  },
+  {
+    "sourceIndex": 263,
+    "name": "Adam Milne",
+    "role": "Bowler",
+    "iplTeam": "New Zealand",
+    "basePrice": 20000000
+  },
+  {
+    "sourceIndex": 264,
+    "name": "Fazalhaq Farooqi",
+    "role": "Bowler",
+    "iplTeam": "Afghanistan",
+    "basePrice": 20000000
+  },
+  {
+    "sourceIndex": 265,
+    "name": "Gerald Coetzee",
+    "role": "Bowler",
+    "iplTeam": "South Africa",
+    "basePrice": 20000000
+  },
+  {
+    "sourceIndex": 266,
+    "name": "Will O'Rourke",
+    "role": "Bowler",
+    "iplTeam": "New Zealand",
+    "basePrice": 20000000
+  },
+  {
+    "sourceIndex": 267,
+    "name": "Matthew Forde",
+    "role": "All-rounder",
+    "iplTeam": "West Indies",
+    "basePrice": 15000000
+  },
+  {
+    "sourceIndex": 268,
+    "name": "Billy Stanlake",
+    "role": "Bowler",
+    "iplTeam": "Australia",
+    "basePrice": 20000000
+  },
+  {
+    "sourceIndex": 269,
+    "name": "Umesh Yadav",
+    "role": "Bowler",
+    "iplTeam": "India",
+    "basePrice": 20000000
+  },
+  {
+    "sourceIndex": 270,
+    "name": "Ishant Sharma",
+    "role": "Bowler",
+    "iplTeam": "India",
+    "basePrice": 20000000
+  },
+  {
+    "sourceIndex": 271,
+    "name": "Jakeem Pollard",
+    "role": "All-rounder",
+    "iplTeam": "West Indies",
+    "basePrice": 7500000
+  },
+  {
+    "sourceIndex": 272,
+    "name": "Amshi de Silva",
+    "role": "Bowler",
+    "iplTeam": "Sri Lanka",
+    "basePrice": 7500000
+  },
+  {
+    "sourceIndex": 273,
+    "name": "Andries Gous",
+    "role": "Wicketkeeper-Batter",
+    "iplTeam": "USA",
+    "basePrice": 15000000
+  },
+  {
+    "sourceIndex": 274,
+    "name": "Aaryavir Sehwag",
+    "role": "Batter",
+    "iplTeam": "India",
+    "basePrice": 7500000
+  },
+  {
+    "sourceIndex": 275,
+    "name": "Aman Khan",
+    "role": "All-rounder",
+    "iplTeam": "India",
+    "basePrice": 7500000
+  },
+  {
+    "sourceIndex": 276,
+    "name": "Kuldip Yadav",
+    "role": "Bowler",
+    "iplTeam": "India",
+    "basePrice": 3000000
+  },
+  {
+    "sourceIndex": 277,
+    "name": "Zak Foulkes",
+    "role": "All-rounder",
+    "iplTeam": "New Zealand",
+    "basePrice": 15000000
+  },
+  {
+    "sourceIndex": 278,
+    "name": "Ajay Mandal",
+    "role": "All-rounder",
+    "iplTeam": "India",
+    "basePrice": 7500000
+  },
+  {
+    "sourceIndex": 279,
+    "name": "Dushmantha Chameera",
+    "role": "Bowler",
+    "iplTeam": "Sri Lanka",
+    "basePrice": 20000000
+  },
+  {
+    "sourceIndex": 280,
+    "name": "Blessing Muzarabani",
+    "role": "Bowler",
+    "iplTeam": "Zimbabwe",
+    "basePrice": 20000000
+  },
+  {
+    "sourceIndex": 281,
+    "name": "Daksh Kamra",
+    "role": "All-rounder",
+    "iplTeam": "India",
+    "basePrice": 3000000
+  },
+  {
+    "sourceIndex": 282,
+    "name": "Tejasvi Singh",
+    "role": "Wicketkeeper-Batter",
+    "iplTeam": "India",
+    "basePrice": 3000000
+  },
+  {
+    "sourceIndex": 283,
+    "name": "Umran Malik",
+    "role": "Bowler",
+    "iplTeam": "India",
+    "basePrice": 20000000
+  },
+  {
+    "sourceIndex": 284,
+    "name": "Atharva Ankolekar",
+    "role": "All-rounder",
+    "iplTeam": "India",
+    "basePrice": 3000000
+  },
+  {
+    "sourceIndex": 285,
+    "name": "Danish Malewar",
+    "role": "Batter",
+    "iplTeam": "India",
+    "basePrice": 3000000
+  },
+  {
+    "sourceIndex": 286,
+    "name": "Mayank Rawat",
+    "role": "All-rounder",
+    "iplTeam": "India",
+    "basePrice": 3000000
+  },
+  {
+    "sourceIndex": 287,
+    "name": "Robin Minz",
+    "role": "Wicketkeeper-Batter",
+    "iplTeam": "India",
+    "basePrice": 7500000
+  },
+  {
+    "sourceIndex": 288,
+    "name": "Ruchit Ahir",
+    "role": "Batter",
+    "iplTeam": "India",
+    "basePrice": 3000000
+  },
+  {
+    "sourceIndex": 289,
+    "name": "Pravin Dubey",
+    "role": "Bowler",
+    "iplTeam": "India",
+    "basePrice": 7500000
+  },
+  {
+    "sourceIndex": 290,
+    "name": "Vishal Nishad",
+    "role": "Bowler",
+    "iplTeam": "India",
+    "basePrice": 3000000
+  },
+  {
+    "sourceIndex": 291,
+    "name": "Emanjot Chahal",
+    "role": "Bowler",
+    "iplTeam": "India",
+    "basePrice": 3000000
+  },
+  {
+    "sourceIndex": 292,
+    "name": "Kuldeep Sen",
+    "role": "Bowler",
+    "iplTeam": "India",
+    "basePrice": 10000000
+  },
+  {
+    "sourceIndex": 293,
+    "name": "Kwena Maphaka",
+    "role": "Bowler",
+    "iplTeam": "South Africa",
+    "basePrice": 15000000
+  },
+  {
+    "sourceIndex": 294,
+    "name": "Vignesh Puthur",
+    "role": "Bowler",
+    "iplTeam": "India",
+    "basePrice": 7500000
+  },
+  {
+    "sourceIndex": 295,
+    "name": "Yudhvir Charak",
+    "role": "All-rounder",
+    "iplTeam": "India",
+    "basePrice": 7500000
+  },
+  {
+    "sourceIndex": 296,
+    "name": "Mangesh Yadav",
+    "role": "All-rounder",
+    "iplTeam": "India",
+    "basePrice": 3000000
+  },
+  {
+    "sourceIndex": 297,
+    "name": "Richard Gleeson",
+    "role": "Bowler",
+    "iplTeam": "England",
+    "basePrice": 20000000
+  },
+  {
+    "sourceIndex": 298,
+    "name": "Swapnil Singh",
+    "role": "All-rounder",
+    "iplTeam": "India",
+    "basePrice": 10000000
+  },
+  {
+    "sourceIndex": 299,
+    "name": "Vihaan Malhotra",
+    "role": "Batter",
+    "iplTeam": "India",
+    "basePrice": 7500000
+  },
+  {
+    "sourceIndex": 300,
+    "name": "Amit Kumar",
+    "role": "Bowler",
+    "iplTeam": "India",
+    "basePrice": 3000000
+  },
+  {
+    "sourceIndex": 301,
+    "name": "Dilshan Madushanka",
+    "role": "Bowler",
+    "iplTeam": "Sri Lanka",
+    "basePrice": 20000000
+  },
+  {
+    "sourceIndex": 302,
+    "name": "R.S. Ambrish",
+    "role": "All-rounder",
+    "iplTeam": "India",
+    "basePrice": 5000000
+  },
+  {
+    "sourceIndex": 303,
+    "name": "Shivam Mavi",
+    "role": "Bowler",
+    "iplTeam": "India",
+    "basePrice": 20000000
   }
 ]

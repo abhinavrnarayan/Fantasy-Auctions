@@ -32,6 +32,7 @@ import {
 import { connectLiveSocket, type LiveSocket } from "@/lib/client/live-socket";
 import { appConfig, hasBrowserSupabaseEnv } from "@/lib/config";
 import { getAllowedIncrements, getNextBidAmount, MAX_AUCTION_ROUNDS } from "@/lib/domain/auction";
+import { buildPlayerStatChips, getStaticPlayerProfile } from "@/lib/domain/player-profiles";
 import { autoAdvanceDelayMs, mergeAuctionState } from "@/lib/domain/auction-sync";
 import {
   ROOM_EVENTS,
@@ -175,6 +176,7 @@ export function AuctionRoomClient({
   const [bidPending, setBidPending] = useState(false);
   const [bidError, setBidError] = useState<string | null>(null);
   const [skipVotePending, setSkipVotePending] = useState(false);
+  const [failedPhotoUrl, setFailedPhotoUrl] = useState<string | null>(null);
   const [aiHighlightedIncrement, setAiHighlightedIncrement] = useState<number | null>(null);
   const [aiHighlightOpenBid, setAiHighlightOpenBid] = useState(false);
 
@@ -277,6 +279,17 @@ export function AuctionRoomClient({
   const roleClass = currentPlayer
     ? `role-${currentPlayer.role.toUpperCase().replace(/[\s/]+/g, "-")}`
     : "";
+  const currentProfile = useMemo(
+    () => getStaticPlayerProfile(currentPlayer?.name),
+    [currentPlayer?.name],
+  );
+  const currentCareerChips = useMemo(
+    () => buildPlayerStatChips(currentPlayer?.role ?? "", currentProfile),
+    [currentPlayer?.role, currentProfile],
+  );
+  const showPlayerPhoto = Boolean(
+    currentProfile?.imageUrl && failedPhotoUrl !== currentProfile.imageUrl,
+  );
 
   useEffect(() => {
     document.body.dataset.auction = "on";
@@ -748,9 +761,9 @@ export function AuctionRoomClient({
         return { ok: reply.status === 200, status: reply.status, payload: reply.body as unknown };
       }
       // No reply: the action may or may not have happened. Read the truth,
-      // and fall back to HTTP automatically for control/skip commands.
+      // and fall back to HTTP automatically for control/skip/round commands.
       requestFullSync();
-      if (command !== "pause" && command !== "resume" && command !== "advance" && command !== "skip") {
+      if (command === "bid") {
         return { ok: false, status: 0, payload: reply.body as unknown };
       }
     }
@@ -1203,9 +1216,10 @@ export function AuctionRoomClient({
 
   async function handleEndRound() {
     setEndRoundPending(true);
+    setActionError(null);
     try {
       const res = await sendCommand("endRound");
-      const payload = res.payload as { error?: string; phase?: string };
+      const payload = res.payload as { error?: string; phase?: string; version?: number };
       if (!res.ok) throw new Error(payload.error ?? "Failed to end round.");
       setEndRoundConfirmOpen(false);
       if (payload.phase === "COMPLETED") {
@@ -1213,8 +1227,26 @@ export function AuctionRoomClient({
         router.refresh();
         return;
       }
+      if (payload.phase) {
+        setLocalAuctionState((curr) => {
+          const next = mergeAuctionState(curr, {
+            phase: payload.phase as typeof curr.phase,
+            currentPlayerId: null,
+            currentBid: null,
+            currentTeamId: null,
+            expiresAt: null,
+            pausedRemainingMs: null,
+            skipVoteTeamIds: [],
+            lastEvent: "ROUND_END",
+            version: typeof payload.version === "number" ? payload.version : curr.version,
+          });
+          localAuctionStateRef.current = next;
+          return next;
+        });
+      }
       channelRef.current?.send({ type: "broadcast", event: "REFRESH_ROOM" });
       requestFullSync();
+      router.refresh();
     } catch (err) {
       setActionError(toErrorMessage(err));
     } finally {
@@ -1722,6 +1754,11 @@ export function AuctionRoomClient({
                 ? "All remaining available players will be marked unsold and the round will end. You can start another round later."
                 : "This will complete the auction now. You can still start the auction again later if you want another round."}
             </p>
+            {actionError && (
+              <div className="notice warning" style={{ margin: 0 }}>
+                {actionError}
+              </div>
+            )}
             <div className="app-modal-actions">
               <button
                 className="button ghost"
@@ -1989,7 +2026,10 @@ export function AuctionRoomClient({
                     className="button danger"
                     style={{ minHeight: "34px", padding: "0.35rem 0.8rem", fontSize: "0.82rem" }}
                     disabled={endRoundPending}
-                    onClick={() => setEndRoundConfirmOpen(true)}
+                    onClick={() => {
+                      setActionError(null);
+                      setEndRoundConfirmOpen(true);
+                    }}
                     type="button"
                   >
                     {hasAvailablePlayers ? "End round" : "Complete auction"}
@@ -2040,8 +2080,22 @@ export function AuctionRoomClient({
                   zIndex: 1,
                 }}
               >
-                <div className="player-avatar">
-                  {currentPlayer ? getInitials(currentPlayer.name) : "?"}
+                <div className={`player-avatar${showPlayerPhoto ? " player-avatar--photo" : ""}`}>
+                  {showPlayerPhoto && currentProfile?.imageUrl && currentPlayer ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      alt={currentPlayer.name}
+                      className="player-avatar-img"
+                      loading="eager"
+                      onError={() => setFailedPhotoUrl(currentProfile.imageUrl ?? null)}
+                      referrerPolicy="no-referrer"
+                      src={currentProfile.imageUrl}
+                    />
+                  ) : currentPlayer ? (
+                    getInitials(currentPlayer.name)
+                  ) : (
+                    "?"
+                  )}
                 </div>
 
                 <div style={{ flex: 1, minWidth: "160px" }}>
@@ -2073,11 +2127,20 @@ export function AuctionRoomClient({
                   >
                     {currentPlayer?.name ?? "No active player"}
                   </h2>
-                  {franchise && (
-                    <div className="subtle" style={{ fontSize: "0.85rem" }}>
-                      {franchise}
-                    </div>
-                  )}
+                  {(() => {
+                    const homeTeam = currentProfile?.team ?? null;
+                    const parts = [franchise, homeTeam].filter(Boolean) as string[];
+                    const deduped = parts.filter(
+                      (item, idx) =>
+                        parts.findIndex((p) => p.toLowerCase() === item.toLowerCase()) === idx,
+                    );
+                    if (deduped.length === 0) return null;
+                    return (
+                      <div className="subtle" style={{ fontSize: "0.85rem" }}>
+                        {deduped.join(" · ")}
+                      </div>
+                    );
+                  })()}
                   {currentPlayer?.nationality && (
                     <div className="pill-row" style={{ marginTop: "0.4rem" }}>
                       <span className="pill">{currentPlayer.nationality}</span>
@@ -2086,6 +2149,19 @@ export function AuctionRoomClient({
                       </span>
                     </div>
                   )}
+                  {currentCareerChips.length > 0 ? (
+                    <div className="player-career-stats" aria-label="Career stats">
+                      <span className="player-stat-scope">
+                        {currentProfile?.statScope ?? "IPL"}
+                      </span>
+                      {currentCareerChips.map((chip) => (
+                        <span className="player-stat-chip" key={chip.label}>
+                          <span className="player-stat-chip-label">{chip.label}</span>
+                          <span className="player-stat-chip-val">{chip.value}</span>
+                        </span>
+                      ))}
+                    </div>
+                  ) : null}
                 </div>
 
                 {/* Bid status */}
@@ -2394,7 +2470,10 @@ export function AuctionRoomClient({
                     <button
                       className="button danger"
                       disabled={nextRoundPending || endRoundPending}
-                      onClick={() => setEndRoundConfirmOpen(true)}
+                      onClick={() => {
+                        setActionError(null);
+                        setEndRoundConfirmOpen(true);
+                      }}
                       type="button"
                     >
                       Complete auction

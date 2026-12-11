@@ -1042,8 +1042,8 @@ export async function endRound({ room, source }: { room: Room; source?: unknown 
   await flushRedisAuctionToDb(room.id);
   const auctionState = await requireAuctionState(room.id);
 
-  if (auctionState.phase === "ROUND_END" || auctionState.phase === "COMPLETED") {
-    return done({ ok: true, phase: auctionState.phase as string });
+  if (auctionState.phase === "COMPLETED") {
+    return done({ ok: true, phase: auctionState.phase as string, version: auctionState.version });
   }
 
   const finish = async (row: Record<string, unknown>) => {
@@ -1057,6 +1057,32 @@ export async function endRound({ room, source }: { room: Room; source?: unknown 
       true,
     );
   };
+
+  if (auctionState.phase === "ROUND_END") {
+    await admin
+      .from("players")
+      .update({ status: "UNSOLD", current_team_id: null, sold_price: null })
+      .eq("room_id", room.id)
+      .eq("status", "AVAILABLE");
+
+    const row = await updateAuctionState(
+      room.id,
+      auctionState.version,
+      {
+        phase: "COMPLETED",
+        current_player_id: null,
+        current_bid: null,
+        current_team_id: null,
+        expires_at: null,
+        paused_remaining_ms: null,
+        skip_vote_team_ids: [],
+        version: auctionState.version + 1,
+        last_event: "AUCTION_COMPLETED",
+      },
+      "AUCTION_COMPLETE_FAILED",
+    );
+    return finish(row);
+  }
 
   // One transaction (migration 015).
   const { data: rpcRows, error: rpcError } = await admin.rpc("end_auction_round", {

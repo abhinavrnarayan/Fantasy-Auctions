@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "SFL — St. Thomas Fantasy League",
+    name: "SFL Fantasy League",
     short_name: "SFL",
     description:
       "Live fantasy IPL auction game. Build your IPL squad through real-time player auctions, manage your purse, and track results.",

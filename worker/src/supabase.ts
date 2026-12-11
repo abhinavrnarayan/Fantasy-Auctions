@@ -370,16 +370,74 @@ export async function commitEndRoundToSupabase(
   await flushDirtyStateToSupabase(env, bundle);
   const { room, auctionState } = bundle;
 
+  // Completing the auction from ROUND_END must directly mark COMPLETED (the
+  // SQL end_auction_round RPC loops back to ROUND_END whenever unsold players exist).
+  if (auctionState.phase === "ROUND_END") {
+    await sbFetch(env, `players?room_id=eq.${room.id}&status=eq.AVAILABLE`, {
+      method: "PATCH",
+      body: JSON.stringify({ status: "UNSOLD", current_team_id: null, sold_price: null }),
+    }).catch(() => {});
+
+    const curRes = await sbFetch<Array<{ version: number }>>(
+      env,
+      `auction_state?room_id=eq.${room.id}&select=version`,
+    );
+    const dbVersion = Number(curRes.data?.[0]?.version ?? auctionState.version);
+    const nextVersion = Math.max(auctionState.version, dbVersion) + 1;
+    const nextRows = await sbFetch<Array<Record<string, unknown>>>(
+      env,
+      `auction_state?room_id=eq.${room.id}`,
+      {
+        method: "PATCH",
+        headers: { Prefer: "return=representation" },
+        body: JSON.stringify({
+          phase: "COMPLETED",
+          current_player_id: null,
+          current_bid: null,
+          current_team_id: null,
+          expires_at: null,
+          paused_remaining_ms: null,
+          skip_vote_team_ids: [],
+          version: nextVersion,
+          last_event: "AUCTION_COMPLETED",
+        }),
+      },
+    );
+    return nextRows.data?.[0] ?? { phase: "COMPLETED", version: nextVersion };
+  }
+
   try {
-    const res = await sbFetch<Array<Record<string, unknown>>>(env, "rpc/end_auction_round", {
+    let expectedVersion = auctionState.version;
+    let res = await sbFetch<Array<Record<string, unknown>>>(env, "rpc/end_auction_round", {
       method: "POST",
       body: JSON.stringify({
         p_room_id: room.id,
-        p_expected_version: auctionState.version,
+        p_expected_version: expectedVersion,
         p_max_rounds: maxRounds,
       }),
     });
-    const row = res.data?.[0];
+    let row = res.data?.[0];
+    if (!row) {
+      // The Durable Object is the room's single serialized writer; if Postgres version drifted,
+      // sync the DB version once and retry end_auction_round cleanly.
+      const curRes = await sbFetch<Array<{ version: number }>>(
+        env,
+        `auction_state?room_id=eq.${room.id}&select=version`,
+      );
+      const dbVersion = Number(curRes.data?.[0]?.version ?? 0);
+      if (dbVersion > 0 && dbVersion !== expectedVersion) {
+        expectedVersion = dbVersion;
+        res = await sbFetch<Array<Record<string, unknown>>>(env, "rpc/end_auction_round", {
+          method: "POST",
+          body: JSON.stringify({
+            p_room_id: room.id,
+            p_expected_version: expectedVersion,
+            p_max_rounds: maxRounds,
+          }),
+        });
+        row = res.data?.[0];
+      }
+    }
     if (!row) {
       throw new WorkerError("Auction state changed. Refresh and retry.", 409, "VERSION_CONFLICT");
     }

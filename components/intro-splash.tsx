@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
@@ -69,7 +69,7 @@ export default function IntroSplash() {
             <span>F</span>
             <span>L</span>
           </div>
-          <div className="sfl-intro-tagline">St. Thomas Fantasy League</div>
+          <div className="sfl-intro-tagline">SFL Fantasy League</div>
           <div className="sfl-intro-edition">AUCTION PLATFORM - 2026</div>
         </div>
       </div>

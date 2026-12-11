@@ -3011,13 +3011,15 @@ html {
   letter-spacing: 0.06em;
 }
 
-.role-BATSMAN       { background: var(--primary-soft); color: var(--primary-strong); border: 1px solid rgba(207, 94, 50, 0.32); }
-.role-BOWLER        { background: var(--danger-soft); color: var(--danger-ink); border: 1px solid rgba(201, 107, 99, 0.32); }
-.role-ALL-ROUNDER   { background: var(--accent-soft); color: var(--accent-strong); border: 1px solid rgba(199, 166, 99, 0.32); }
-.role-ALLROUNDER    { background: var(--accent-soft); color: var(--accent-strong); border: 1px solid rgba(199, 166, 99, 0.32); }
-.role-WICKET-KEEPER { background: var(--success-soft); color: var(--success-ink); border: 1px solid rgba(132, 165, 125, 0.32); }
-.role-WICKETKEEPER  { background: var(--success-soft); color: var(--success-ink); border: 1px solid rgba(132, 165, 125, 0.32); }
-.role-WK-BATSMAN    { background: var(--success-soft); color: var(--success-ink); border: 1px solid rgba(132, 165, 125, 0.32); }
+.role-BATSMAN,
+.role-BATTER            { background: var(--primary-soft); color: var(--primary-strong); border: 1px solid rgba(207, 94, 50, 0.32); }
+.role-BOWLER            { background: var(--danger-soft); color: var(--danger-ink); border: 1px solid rgba(201, 107, 99, 0.32); }
+.role-ALL-ROUNDER       { background: var(--accent-soft); color: var(--accent-strong); border: 1px solid rgba(199, 166, 99, 0.32); }
+.role-ALLROUNDER        { background: var(--accent-soft); color: var(--accent-strong); border: 1px solid rgba(199, 166, 99, 0.32); }
+.role-WICKET-KEEPER,
+.role-WICKETKEEPER,
+.role-WICKETKEEPER-BATTER,
+.role-WK-BATSMAN        { background: var(--success-soft); color: var(--success-ink); border: 1px solid rgba(132, 165, 125, 0.32); }
 
 /* ─────────────────────────────────────────────
    PLAYER AVATAR
@@ -3026,19 +3028,80 @@ html {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 80px;
-  height: 80px;
-  border-radius: 20px;
+  width: 108px;
+  height: 108px;
+  border-radius: 22px;
   background: linear-gradient(145deg, var(--primary-strong), var(--primary));
   color: #16120f;
   font-family: var(--font-display), sans-serif;
-  font-size: 1.75rem;
+  font-size: 2.15rem;
   font-weight: 700;
   letter-spacing: -0.02em;
   flex-shrink: 0;
+  overflow: hidden;
   border: 1px solid rgba(235, 226, 212, 0.2);
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
   transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.player-avatar--photo {
+  background: var(--surface-inset);
+}
+
+.player-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+}
+
+.player-career-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.45rem;
+}
+
+.player-stat-scope {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.48rem;
+  border-radius: 8px;
+  background: var(--primary-soft);
+  border: 1px solid rgba(207, 94, 50, 0.35);
+  color: var(--primary-strong);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.25;
+}
+
+.player-stat-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.28rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 8px;
+  background: var(--surface-inset);
+  border: 1px solid var(--border);
+  font-size: 0.72rem;
+  line-height: 1.25;
+}
+
+.player-stat-chip-label {
+  color: var(--fg3);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 0.64rem;
+}
+
+.player-stat-chip-val {
+  color: var(--fg1);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .player-avatar:hover {
@@ -3147,7 +3210,7 @@ html {
   .auction-body    { padding: 0.6rem 1.35rem 4rem; }
   .auction-content { gap: 0.65rem; }
   .auction-content .panel { padding: 0.8rem; }
-  .auction-content .player-avatar { width: 54px; height: 54px; font-size: 1.2rem; border-radius: 14px; }
+  .auction-content .player-avatar { width: 74px; height: 74px; font-size: 1.5rem; border-radius: 16px; }
   .auction-content .bid-display { padding: 0.65rem 0.9rem; width: 100%; }
   .auction-bottom-bar { padding: 0.45rem 58px calc(0.5rem + env(safe-area-inset-bottom)) 64px; gap: 0.35rem; flex-wrap: wrap; }
   .auction-bid-btn-row { grid-template-columns: repeat(auto-fit, minmax(48px, 1fr)); gap: 0.35rem; flex: 1 1 100%; }

@@ -31,7 +31,7 @@ const base =
   process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "") ??
   "https://sfl.vercel.app";
 
-const SITE_NAME = "SFL — St. Thomas Fantasy League";
+const SITE_NAME = "SFL Fantasy League";
 const SITE_DESCRIPTION =
   "SFL is a live fantasy IPL auction game where you build your IPL squad by bidding on real players. Create private auction rooms, manage your purse, draft your team, and track results — all in real time.";
 const OG_IMAGE = `${base}/images/sfl-512.png`;
@@ -40,7 +40,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(base),
 
   title: {
-    default: "SFL | Fantasy IPL Auction — St. Thomas Fantasy League",
+    default: "SFL | Fantasy IPL Auction",
     template: "%s | SFL Fantasy IPL",
   },
   description: SITE_DESCRIPTION,
@@ -54,7 +54,7 @@ export const metadata: Metadata = {
     "IPL player bidding game",
     "fantasy cricket team builder",
     "IPL 2026 fantasy",
-    "St. Thomas Fantasy League",
+    "SFL Fantasy League",
     "SFL auction",
     "online cricket auction",
   ],
@@ -75,7 +75,7 @@ export const metadata: Metadata = {
         url: OG_IMAGE,
         width: 512,
         height: 512,
-        alt: "SFL — St. Thomas Fantasy League logo",
+        alt: "SFL Fantasy League logo",
       },
     ],
   },
@@ -137,7 +137,7 @@ const jsonLd = {
     {
       "@type": "Organization",
       "@id": `${base}/#org`,
-      name: "St. Thomas Fantasy League",
+      name: "SFL Fantasy League",
       alternateName: "SFL",
       url: base,
       logo: {
@@ -151,10 +151,10 @@ const jsonLd = {
       mainEntity: [
         {
           "@type": "Question",
-          name: "What is SFL — St. Thomas Fantasy League?",
+          name: "What is SFL Fantasy League?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "SFL (St. Thomas Fantasy League) is a live fantasy IPL auction game where participants create private rooms, bid on IPL players, build squads within a purse limit, and compete based on real match performance.",
+            text: "SFL (SFL Fantasy League) is a live fantasy IPL auction game where participants create private rooms, bid on IPL players, build squads within a purse limit, and compete based on real match performance.",
           },
         },
         {
