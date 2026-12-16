@@ -63,7 +63,7 @@ export function CollapsibleSection({
         {badge && (
           <span
             className="pill"
-            style={{ fontSize: "0.72rem", background: "rgba(212,115,72,0.14)" }}
+            style={{ fontSize: "0.72rem", background: "rgba(56, 189, 248, 0.14)", borderColor: "rgba(56, 189, 248, 0.34)" }}
           >
             {badge}
           </span>

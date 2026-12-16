@@ -164,7 +164,7 @@ export function MyTeamPanel({
           isAdmin
             ? {
                 marginTop: "0.5rem",
-                borderColor: "rgba(212,115,72,0.34)",
+                borderColor: "rgba(56, 189, 248, 0.34)",
                 display: "grid",
                 gap: "0.75rem",
               }

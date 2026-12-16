@@ -1,6 +1,5 @@
 import { ActionLink } from "@/components/ui/action-link";
 import { SiteLogo } from "@/components/site-logo";
-import { KintsugiSeam } from "@/components/wabi-sabi-ornaments";
 
 import { ResultsBoard } from "@/components/results/results-board";
 import { ResultsExportBar } from "@/components/results/results-export-bar";
@@ -72,9 +71,6 @@ export default async function ResultsPage({
             Auction
           </ActionLink>
         </div>
-      </div>
-      <div style={{ margin: "0.25rem 0 0.65rem" }}>
-        <KintsugiSeam />
       </div>
       <div style={{ display: "flex", justifyContent: "flex-end", padding: "0 0 0.5rem" }}>
         <ResultsExportBar snapshot={snapshot} />

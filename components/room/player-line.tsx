@@ -7,12 +7,12 @@ import type { PlayerCard } from "@/lib/domain/types";
 
 /** Background and shirt of the avatar. The player ID picks one, so a player keeps his colours. */
 const AVATAR_COLORS = [
-  ["#7a391e", "#d47348"],
-  ["#445249", "#84a57d"],
-  ["#5f4d28", "#c7a96b"],
-  ["#4a2f25", "#9e6a52"],
-  ["#2f3a44", "#6d8494"],
-  ["#4b3450", "#93709c"],
+  ["#2a1f0a", "#f5b841"],
+  ["#0a2236", "#38bdf8"],
+  ["#092a22", "#34d399"],
+  ["#2c1c0c", "#f59e0b"],
+  ["#10203a", "#60a5fa"],
+  ["#162a26", "#2dd4bf"],
 ];
 
 /** Drawn for a player without a photo: a cricketer with a cap, and the initials on the shirt. */

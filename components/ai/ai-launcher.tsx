@@ -27,12 +27,15 @@ export default function AiLauncher() {
           height: "60px",
           borderRadius: "20px",
           background: "var(--surface-float)",
-          border: "1px solid rgba(212, 115, 72, 0.38)",
+          backdropFilter: "blur(16px) saturate(140%)",
+          WebkitBackdropFilter: "blur(16px) saturate(140%)",
+          border: "1px solid rgba(255, 255, 255, 0.22)",
+          borderTopColor: "rgba(255, 255, 255, 0.36)",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
           cursor: "pointer",
-          boxShadow: "0 14px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(237, 230, 219, 0.08)",
+          boxShadow: "0 14px 32px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.2)",
           overflow: "hidden",
         }}
         type="button"

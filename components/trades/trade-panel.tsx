@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import type { Player, PlayerCards, RoomMember, SquadEntry, Team, Trade } from "@/lib/domain/types";
 import { UserAvatar } from "@/components/profile/user-avatar";
 import { PlayerLine } from "@/components/room/player-line";
-import { BrushDivider, HankoSeal, KintsugiCorner } from "@/components/wabi-sabi-ornaments";
 import { formatCurrencyShort, toErrorMessage } from "@/lib/utils";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { getRoomChannelName } from "@/lib/domain/realtime";
@@ -308,7 +307,7 @@ function ProposeForm({
       </div>
 
       <div className="grid two" style={{ gap: "1rem", marginTop: "1rem", marginBottom: "1rem" }}>
-        <div className="panel" style={{ background: "var(--surface-inset)", borderColor: "rgba(212, 115, 72, 0.28)" }}>
+        <div className="panel" style={{ background: "var(--surface-inset)", borderColor: "rgba(56, 189, 248, 0.32)" }}>
           <strong style={{ fontSize: "1rem", display: "block", marginBottom: "0.2rem", color: "var(--accent-text)" }}>
             {myTeam?.shortCode ?? "Select Team"} offers
           </strong>
@@ -457,24 +456,19 @@ function TradePanelView({
   const incomingCount = incomingToMe.length;
 
   return (
-    <div className="panel wabi-surface-warm">
-      <KintsugiCorner position="top-right" />
-      <div style={{ position: "relative", zIndex: 1 }}>
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            marginBottom: "0.55rem",
-            flexWrap: "wrap",
-            gap: "0.5rem",
-          }}
-        >
-          <div style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem" }}>
-            <HankoSeal variant="crest" size={20} />
-            <h2 style={{ margin: 0 }}>Trade desk</h2>
-          </div>
-          <div className="button-row">
+    <div className="panel">
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          marginBottom: "0.85rem",
+          flexWrap: "wrap",
+          gap: "0.5rem",
+        }}
+      >
+        <h2 style={{ margin: 0 }}>Trade desk</h2>
+        <div className="button-row">
           <button
             className={`button ${tab === "incoming" ? "secondary" : "ghost"}`}
             onClick={() => setTab("incoming")}
@@ -494,10 +488,6 @@ function TradePanelView({
             </button>
           )}
         </div>
-      </div>
-
-      <div style={{ marginBottom: "0.75rem" }}>
-        <BrushDivider />
       </div>
 
       {tab === "incoming" && (
@@ -558,7 +548,6 @@ function TradePanelView({
           )}
         </>
       )}
-      </div>
     </div>
   );
 }

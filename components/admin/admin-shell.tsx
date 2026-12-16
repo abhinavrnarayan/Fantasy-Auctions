@@ -7,7 +7,6 @@ import { call, json } from "@/lib/client/admin-api";
 import { MatchUpdatesPanel } from "@/components/admin/match-updates-panel";
 import { PlayerPoolPanel } from "@/components/admin/player-pool-panel";
 import { DrawerSection } from "@/components/room/drawer-section";
-import { HankoSeal, KintsugiCorner, KintsugiSeam, SumiLandscapeWatermark } from "@/components/wabi-sabi-ornaments";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -629,7 +628,7 @@ function SuperadminTab() {
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem", marginTop: "0.5rem" }}>
             {superadmins.map((sa) => (
-              <div key={sa.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0.6rem 0.85rem", borderRadius: "12px", background: "rgba(212,115,72,0.08)", border: "1px solid rgba(212,115,72,0.24)" }}>
+              <div key={sa.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0.6rem 0.85rem", borderRadius: "12px", background: "rgba(56, 189, 248, 0.1)", border: "1px solid rgba(56, 189, 248, 0.3)" }}>
                 <div>
                   <div style={{ fontWeight: 600, fontSize: "0.9rem" }}>{sa.display_name ?? "—"}</div>
                   <div className="subtle" style={{ fontSize: "0.8rem" }}>{sa.email ?? "—"}</div>
@@ -696,30 +695,20 @@ export function AdminShell({ adminName }: { adminName: string }) {
   return (
     <main className="shell" style={{ paddingTop: "2rem" }}>
       {/* Header */}
-      <div className="panel wabi-surface-warm" style={{ marginBottom: "1.5rem" }}>
-        <KintsugiCorner position="top-right" />
-        <SumiLandscapeWatermark variant="mountains" />
-        <div style={{ position: "relative", zIndex: 1 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "1rem" }}>
-            <div>
-              <div style={{ display: "inline-flex", alignItems: "center", gap: "0.45rem" }}>
-                <HankoSeal variant="crest" size={20} />
-                <span className="eyebrow">Internal</span>
-              </div>
-              <h1 className="page-title" style={{ fontSize: "clamp(1.4rem, 4vw, 2rem)", marginTop: "0.3rem", marginBottom: 0 }}>
-                IPL Auction — Admin Panel
-              </h1>
-            </div>
-            <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-              <Link className="button ghost" href="/lobby" style={{ fontSize: "0.85rem" }}>
-                ← Back to lobby
-              </Link>
-              <span className="pill highlight" style={{ fontSize: "0.78rem" }}>Superadmin</span>
-              <span className="subtle" style={{ fontSize: "0.85rem" }}>{adminName}</span>
-            </div>
+      <div className="panel" style={{ marginBottom: "1.5rem" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "1rem" }}>
+          <div>
+            <span className="eyebrow">Internal</span>
+            <h1 className="page-title" style={{ fontSize: "clamp(1.4rem, 4vw, 2rem)", marginTop: "0.3rem", marginBottom: 0 }}>
+              IPL Auction — Admin Panel
+            </h1>
           </div>
-          <div style={{ marginTop: "0.75rem" }}>
-            <KintsugiSeam />
+          <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+            <Link className="button ghost" href="/lobby" style={{ fontSize: "0.85rem" }}>
+              ← Back to lobby
+            </Link>
+            <span className="pill highlight" style={{ fontSize: "0.78rem" }}>Superadmin</span>
+            <span className="subtle" style={{ fontSize: "0.85rem" }}>{adminName}</span>
           </div>
         </div>
       </div>

@@ -3,7 +3,6 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SiteLogo } from "@/components/site-logo";
 import { AuthSubmitButton } from "@/components/auth/auth-submit-button";
-import { HankoSeal, KintsugiCorner, KintsugiSeam } from "@/components/wabi-sabi-ornaments";
 
 import {
   getLoginAuthErrorMessage,
@@ -40,21 +39,14 @@ export default async function ResetPasswordPage({
   return (
     <div className="auth-shell">
       <div className="auth-card">
-        <KintsugiCorner position="top-right" />
         <div style={{ marginBottom: "1.35rem", textAlign: "center" }}>
-          <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: "0.55rem" }}>
-            <HankoSeal variant="crest" size={24} />
-            <div className="brand" style={{ justifyContent: "center", display: "flex" }}>
-              <SiteLogo suffix="Fantasy IPL" />
-            </div>
+          <div className="brand" style={{ justifyContent: "center", display: "flex" }}>
+            <SiteLogo suffix="Fantasy IPL" />
           </div>
           <h1 className="sr-only">Reset Password</h1>
           <p className="subtle" style={{ marginTop: "0.55rem", fontSize: "0.92rem" }}>
             Enter your email to receive a reset link
           </p>
-          <div style={{ marginTop: "0.75rem" }}>
-            <KintsugiSeam />
-          </div>
         </div>
 
         {!hasBrowserSupabaseEnv && (

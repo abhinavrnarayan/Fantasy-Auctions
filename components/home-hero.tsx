@@ -5,14 +5,8 @@ import { motion, useReducedMotion } from "framer-motion";
 import { ActionLink } from "@/components/ui/action-link";
 import { SiteLogo } from "@/components/site-logo";
 import { HomeLiquidSphere } from "@/components/home-liquid-sphere";
-import {
-  HankoSeal,
-  KintsugiCorner,
-  KintsugiSeam,
-  SeigaihaCorner,
-  StoneAccentDots,
-  SumiLandscapeWatermark,
-} from "@/components/wabi-sabi-ornaments";
+import ShinyText from "@/components/react-bits/ShinyText";
+import Magnet from "@/components/react-bits/Magnet/Magnet";
 import { fadeUp, staggerContainer, spring } from "@/lib/animations";
 
 const HIGHLIGHTS = [
@@ -36,21 +30,27 @@ export function HomeHero() {
           <SiteLogo suffix="Fantasy IPL" />
         </div>
         <div className="button-row home-nav-actions">
-          <motion.div whileHover={reduced ? undefined : { scale: 1.02 }} whileTap={reduced ? undefined : { scale: 0.98 }} transition={spring.snappy}>
-            <ActionLink className="button ghost" href="/login" pendingLabel="Opening…">
-              Sign in
-            </ActionLink>
-          </motion.div>
-          <motion.div whileHover={reduced ? undefined : { scale: 1.02 }} whileTap={reduced ? undefined : { scale: 0.98 }} transition={spring.snappy}>
-            <ActionLink className="button ghost" href="/signup" pendingLabel="Opening…">
-              Create account
-            </ActionLink>
-          </motion.div>
-          <motion.div whileHover={reduced ? undefined : { scale: 1.02, y: -1 }} whileTap={reduced ? undefined : { scale: 0.98 }} transition={spring.snappy}>
-            <ActionLink className="button" href="/lobby" pendingLabel="Opening…">
-              Open lobby
-            </ActionLink>
-          </motion.div>
+          <Magnet magnetStrength={4} padding={26} scale={1.03}>
+            <motion.div whileHover={reduced ? undefined : { scale: 1.02 }} whileTap={reduced ? undefined : { scale: 0.96 }} transition={spring.snappy}>
+              <ActionLink className="button ghost" href="/login" pendingLabel="Opening…">
+                Sign in
+              </ActionLink>
+            </motion.div>
+          </Magnet>
+          <Magnet magnetStrength={4} padding={26} scale={1.03}>
+            <motion.div whileHover={reduced ? undefined : { scale: 1.02 }} whileTap={reduced ? undefined : { scale: 0.96 }} transition={spring.snappy}>
+              <ActionLink className="button ghost" href="/signup" pendingLabel="Opening…">
+                Create account
+              </ActionLink>
+            </motion.div>
+          </Magnet>
+          <Magnet magnetStrength={3.5} padding={32} scale={1.04}>
+            <motion.div whileHover={reduced ? undefined : { scale: 1.02, y: -1 }} whileTap={reduced ? undefined : { scale: 0.96 }} transition={spring.snappy}>
+              <ActionLink className="button" href="/lobby" pendingLabel="Opening…">
+                Open lobby
+              </ActionLink>
+            </motion.div>
+          </Magnet>
         </div>
       </motion.div>
 
@@ -60,21 +60,20 @@ export function HomeHero() {
         initial={reduced ? undefined : "hidden"}
         animate={reduced ? undefined : "visible"}
       >
-        <KintsugiCorner position="top-right" />
-        <SeigaihaCorner position="bottom-left" />
-        <SumiLandscapeWatermark variant="pine" />
-
         {/* Meta header row */}
         <motion.div className="hero-meta-row" variants={reduced ? undefined : fadeUp}>
           <div className="hero-eyebrow-group">
-            <HankoSeal variant="crest" size={26} />
             <span className="eyebrow">Fantasy IPL Auction Game</span>
           </div>
           <div className="hero-badge-group">
-            <span className="wabi-parchment-chip">
-              Season 2027 · Real-time auction house
+            <span className="season-badge-pill">
+              <ShinyText
+                text="Season 2027 · Real-time auction house"
+                speed={3.2}
+                color="rgba(255, 255, 255, 0.88)"
+                shineColor="#fde68a"
+              />
             </span>
-            <StoneAccentDots />
           </div>
         </motion.div>
 
@@ -87,8 +86,6 @@ export function HomeHero() {
             <motion.p className="subtle hero-lead" variants={reduced ? undefined : fadeUp}>
               SFL Fantasy League — private rooms, real-time bidding, and live IPL match scoring.
             </motion.p>
-
-            <KintsugiSeam />
 
             <motion.div className="hero-highlights" variants={reduced ? undefined : fadeUp}>
               {HIGHLIGHTS.map(({ index, label }) => (
