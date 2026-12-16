@@ -94,6 +94,8 @@ export async function POST(
       current_bid: nextState.currentBid,
       current_team_id: nextState.currentTeamId,
       expires_at: nextState.expiresAt,
+      paused_remaining_ms: null,
+      skip_vote_team_ids: [],
       version,
       last_event: nextState.lastEvent,
     });

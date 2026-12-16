@@ -730,16 +730,23 @@ export class AuctionRoomDO extends DurableObject<Env> {
         if (!actor.isAdmin) {
           throw new WorkerError("Only room admins can perform this action.", 403, "ADMIN_REQUIRED");
         }
+        const prevState = bundle.auctionState;
+        const prevDirty = bundle.dirty;
         const nextPaused = buildPausedAuctionState(auctionState, new Date());
         bundle.auctionState = {
           ...nextPaused,
           version: auctionState.version + 1,
         };
         bundle.dirty = true;
+        try {
+          await flushDirtyStateToSupabase(this.env, bundle);
+        } catch (error) {
+          bundle.auctionState = prevState;
+          bundle.dirty = prevDirty;
+          throw error;
+        }
         this.saveBundleToSql(bundle);
         await this.scheduleClockAlarm(bundle);
-        await flushDirtyStateToSupabase(this.env, bundle);
-        this.saveBundleToSql(bundle);
 
         this.broadcast({ type: "state", state: bundle.auctionState }, sourceWs);
         this.notifyAppSync(room.code);
@@ -758,16 +765,23 @@ export class AuctionRoomDO extends DurableObject<Env> {
         if (!actor.isAdmin) {
           throw new WorkerError("Only room admins can perform this action.", 403, "ADMIN_REQUIRED");
         }
+        const prevState = bundle.auctionState;
+        const prevDirty = bundle.dirty;
         const nextResumed = buildResumedAuctionState(room, auctionState, new Date());
         bundle.auctionState = {
           ...nextResumed,
           version: auctionState.version + 1,
         };
         bundle.dirty = true;
+        try {
+          await flushDirtyStateToSupabase(this.env, bundle);
+        } catch (error) {
+          bundle.auctionState = prevState;
+          bundle.dirty = prevDirty;
+          throw error;
+        }
         this.saveBundleToSql(bundle);
         await this.scheduleClockAlarm(bundle);
-        await flushDirtyStateToSupabase(this.env, bundle);
-        this.saveBundleToSql(bundle);
 
         this.broadcast({ type: "state", state: bundle.auctionState }, sourceWs);
         this.notifyAppSync(room.code);

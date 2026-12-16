@@ -166,10 +166,10 @@
   --duration-slow: 380ms;
 
   /* ── Blur & Surface tokens ── */
-  --glass-bg: rgba(16, 16, 26, 0.48);
+  --glass-bg: rgba(16, 16, 26, 0.56);
   --glass-border: rgba(255, 255, 255, 0.14);
-  --glass-blur: blur(16px) saturate(140%);
-  --glass-blur-modal: blur(20px) saturate(140%);
+  --glass-blur: blur(10px) saturate(120%);
+  --glass-blur-modal: blur(12px) saturate(125%);
   --shadow-glow: 0 0 24px rgba(245, 184, 65, 0.22);
   --shadow-glow-emerald: 0 0 24px rgba(52, 211, 153, 0.22);
 
@@ -326,7 +326,7 @@ body {
 .aurora-bid-blob {
   position: absolute;
   border-radius: 9999px;
-  filter: blur(110px);
+  filter: blur(72px);
   will-change: transform;
   transform: translate3d(0, 0, 0);
 }

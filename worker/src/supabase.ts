@@ -277,14 +277,15 @@ export async function commitResolutionToSupabase(
   await flushDirtyStateToSupabase(env, bundle);
 
   try {
-    const rpcRes = await sbFetch<Array<{ version: number }>>(
+    let expectedVersion = auctionState.version;
+    let rpcRes = await sbFetch<Array<{ version: number }>>(
       env,
       "rpc/resolve_auction_player",
       {
         method: "POST",
         body: JSON.stringify({
           p_room_id: room.id,
-          p_expected_version: auctionState.version,
+          p_expected_version: expectedVersion,
           p_next_phase: resolution.nextPhase,
           p_next_player_id: resolution.nextPlayerId,
           p_next_round: resolution.nextRound,
@@ -293,7 +294,39 @@ export async function commitResolutionToSupabase(
         }),
       },
     );
-    const row = rpcRes.data?.[0];
+    let row = rpcRes.data?.[0];
+    if (!row) {
+      // The Durable Object is the room's single serialized writer; if Postgres version or
+      // state drifted (or a non-dirty bundle skipped flushing), align DB state once and retry.
+      const curRes = await sbFetch<Array<{ version: number }>>(
+        env,
+        `auction_state?room_id=eq.${room.id}&select=version`,
+      );
+      const dbVersion = Number(curRes.data?.[0]?.version ?? 0);
+      if (dbVersion > 0) {
+        expectedVersion = Math.max(auctionState.version, dbVersion);
+        bundle.dirty = true;
+        bundle.auctionState = { ...auctionState, version: expectedVersion };
+        await flushDirtyStateToSupabase(env, bundle);
+        rpcRes = await sbFetch<Array<{ version: number }>>(
+          env,
+          "rpc/resolve_auction_player",
+          {
+            method: "POST",
+            body: JSON.stringify({
+              p_room_id: room.id,
+              p_expected_version: expectedVersion,
+              p_next_phase: resolution.nextPhase,
+              p_next_player_id: resolution.nextPlayerId,
+              p_next_round: resolution.nextRound,
+              p_expires_at: resolution.expiresAt,
+              p_last_event: resolution.lastEvent,
+            }),
+          },
+        );
+        row = rpcRes.data?.[0];
+      }
+    }
     if (!row) {
       throw new WorkerError("Auction state changed. Refresh and retry.", 409, "VERSION_CONFLICT");
     }

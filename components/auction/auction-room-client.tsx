@@ -1049,38 +1049,55 @@ export function AuctionRoomClient({
     setAdvancePending(true);
     setActionError(null);
     try {
+      const currentTargetPlayerId = localAuctionStateRef.current.currentPlayerId;
       const requestBody: {
         expectedPlayerId: string | null;
         expectedVersion?: number;
         auto?: boolean;
       } = {
-        expectedPlayerId: localAuctionState.currentPlayerId,
+        expectedPlayerId: currentTargetPlayerId,
       };
       if (auto) {
-        requestBody.expectedVersion = localAuctionState.version;
+        requestBody.expectedVersion = localAuctionStateRef.current.version;
         requestBody.auto = true;
       }
 
-      const response = await sendCommand("advance", requestBody);
-      const payload = response.payload as {
-        error?: string;
-        expiresAt?: string | null;
-        phase?: string;
-        previousPlayerId?: string | null;
-        previousPlayerStatus?: "SOLD" | "UNSOLD" | null;
-        round?: number;
-        playerId?: string | null;
-        noop?: boolean;
-        version?: number;
-        winningBid?: number | null;
-        winningTeamId?: string | null;
+      const attempt = async () => {
+        const res = await sendCommand("advance", requestBody);
+        const body = res.payload as {
+          error?: string;
+          expiresAt?: string | null;
+          phase?: string;
+          previousPlayerId?: string | null;
+          previousPlayerStatus?: "SOLD" | "UNSOLD" | null;
+          round?: number;
+          playerId?: string | null;
+          noop?: boolean;
+          version?: number;
+          winningBid?: number | null;
+          winningTeamId?: string | null;
+        };
+        return { response: res, payload: body };
       };
-      if (response.status === 409 || (response.ok && payload.noop)) {
+
+      let { response, payload } = await attempt();
+      if (!auto && response.status === 409) {
+        await new Promise((resolve) => setTimeout(resolve, 250));
+        ({ response, payload } = await attempt());
+      }
+      if (response.ok && payload.noop) {
         // Another tab resolved it first, or our state is stale. Fetch the
         // truth; no broadcast, the winning tab already sent one.
         requestFullSync();
         if (auto) retryAutoAdvance();
         return;
+      }
+      if (response.status === 409) {
+        requestFullSync();
+        if (auto) {
+          retryAutoAdvance();
+          return;
+        }
       }
       if (!response.ok) throw new Error(payload.error ?? "Auction action failed.");
       const prevVersion = localAuctionStateRef.current.version;
@@ -1191,7 +1208,7 @@ export function AuctionRoomClient({
       });
       const nextVersion = payload.version ?? localAuctionStateRef.current.version;
       const nextPhase = payload.phase ?? localAuctionStateRef.current.phase;
-      if (!liveOpenRef.current || nextPhase !== "LIVE" || nextVersion > prevVersion + 2) {
+      if (!isNews || !liveOpenRef.current || nextPhase !== "LIVE" || nextVersion > prevVersion + 2) {
         requestFullSync();
       } else {
         syncedVersionRef.current = nextVersion;

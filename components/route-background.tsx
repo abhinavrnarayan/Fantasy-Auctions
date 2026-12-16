@@ -25,13 +25,21 @@ export function RouteBackground() {
   return (
     <Galaxy
       className="galaxy-backdrop-layer"
-      density={1}
-      glowIntensity={0.3}
-      flareIntensity={1}
-      starSpeed={0.5}
-      mouseRepulsion
-      clickWarp
-      transparent
+      dpr={1}
+      layers={2}
+      density={0.75}
+      glowIntensity={0.28}
+      flareIntensity={0.85}
+      twinkleIntensity={0.2}
+      starSpeed={0.35}
+      speed={0.5}
+      rotationSpeed={0.04}
+      mouseInteraction={false}
+      mouseRepulsion={false}
+      clickWarp={false}
+      intro={false}
+      transparent={false}
+      backgroundColor={isLight ? "#eef2fb" : "#05070e"}
       lightMode={isLight}
       starColors={
         isLight
