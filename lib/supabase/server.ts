@@ -2,6 +2,7 @@ import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
 import { appConfig, assertBrowserSupabaseEnv } from "@/lib/config";
+import { fetchWithReadLimit } from "@/lib/supabase/read-limit";
 
 /**
  * For the WebSocket upgrade, whose response cannot set cookies. This client must
@@ -20,7 +21,7 @@ export async function createSupabaseReadOnlyAuthClient() {
       fetch: (input: RequestInfo | URL, init?: RequestInit) =>
         String(input instanceof Request ? input.url : input).includes("/auth/v1/token")
           ? Promise.resolve(Response.json({ error: "refresh_disabled" }, { status: 400 }))
-          : fetch(input, init),
+          : fetchWithReadLimit(input, init),
     },
   });
 }
@@ -46,5 +47,6 @@ export async function createSupabaseServerClient() {
         }
       },
     },
+    global: { fetch: fetchWithReadLimit },
   });
 }

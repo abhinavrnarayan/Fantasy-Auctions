@@ -124,6 +124,11 @@ export function parseAmountInput(value: string) {
 }
 
 export function toErrorMessage(error: unknown) {
+  // fetch() rejects with a browser text ("Failed to fetch", "Load failed", "NetworkError...")
+  // when the request did not reach the server.
+  if (error instanceof TypeError && /fetch|network|load failed/i.test(error.message)) {
+    return "No connection to the server. Check your internet connection and try again.";
+  }
   if (error instanceof Error) {
     return error.message;
   }

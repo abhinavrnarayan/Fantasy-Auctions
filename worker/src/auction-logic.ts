@@ -94,12 +94,34 @@ export interface RoomBundle {
 export class WorkerError extends Error {
   status: number;
   code: string;
+  /** The message is Supabase's own text: never show it to a user. */
+  fromDatabase = false;
 
   constructor(message: string, status = 400, code = "WORKER_ERROR") {
     super(message);
     this.status = status;
     this.code = code;
   }
+}
+
+/**
+ * What a browser may see of an error. The worker's own messages for a refused action
+ * (4xx) are written for users. Database text and server errors can hold internal
+ * details: they become a plain message with a reference, and the Workers log keeps
+ * the text under the same reference.
+ */
+export function clientError(error: unknown): { status: number; body: { error: string; code: string; ref?: string } } {
+  if (error instanceof WorkerError && !error.fromDatabase && error.status < 500) {
+    return { status: error.status, body: { error: error.message, code: error.code } };
+  }
+  const ref = crypto.randomUUID().slice(0, 8);
+  const status = error instanceof WorkerError ? error.status : 500;
+  const code = error instanceof WorkerError && !error.fromDatabase ? error.code : "WORKER_ERROR";
+  console.error(`[error ${ref}] ${error instanceof WorkerError ? error.code : "UNEXPECTED"} (${status}): ${error instanceof Error ? error.message : String(error)}`);
+  return {
+    status,
+    body: { error: `The live auction server could not do this. Try again. (Reference: ${ref})`, code, ref },
+  };
 }
 
 export const BID_INCREMENTS = [1_000_000, 2_500_000, 5_000_000, 10_000_000] as const;

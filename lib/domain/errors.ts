@@ -19,13 +19,15 @@ export function asAppError(error: unknown) {
 
   // Zod validation errors — don't expose schema field paths to the client
   if (error instanceof ZodError) {
-    const fieldNames = error.errors
+    // "photoLink" -> "photo link": the field as a person reads it, not the code's name.
+    const fieldNames = [...new Set(error.errors
       .map((e) => e.path[e.path.length - 1])
-      .filter(Boolean)
+      .filter((part) => typeof part === "string" && part)
+      .map((part) => String(part).replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/_/g, " ").toLowerCase()))]
       .join(", ");
     const message = fieldNames
-      ? `Invalid input: ${fieldNames}`
-      : "Invalid input.";
+      ? `Please check ${fieldNames}: the value is missing or not valid.`
+      : "Some of the details are not valid. Please check them and try again.";
     return new AppError(message, 400, "VALIDATION_ERROR");
   }
 

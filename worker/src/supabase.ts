@@ -63,6 +63,7 @@ async function sbFetch<T>(
     const errObj = parsed as { message?: string; code?: string; hint?: string } | null;
     const message = errObj?.message || (typeof parsed === "string" ? parsed : response.statusText);
     const err = new WorkerError(message, response.status, errObj?.code || "SUPABASE_ERROR");
+    err.fromDatabase = true;
     throw err;
   }
 

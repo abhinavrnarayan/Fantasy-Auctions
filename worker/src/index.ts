@@ -9,6 +9,7 @@ import {
   type RoomBundle,
   validateBidPlacement,
   WorkerError,
+  clientError,
 } from "./auction-logic";
 import { verifyBearerSecret, verifyWorkerToken } from "./auth";
 import {
@@ -287,9 +288,8 @@ export class AuctionRoomDO extends DurableObject<Env> {
         const bundle = await this.withLock(() => this.ensureBundle(roomIdHeader));
         return jsonResponse({ snapshot: this.toClientSnapshot(bundle) });
       } catch (error) {
-        const status = error instanceof WorkerError ? error.status : 500;
-        const message = error instanceof Error ? error.message : "Snapshot error";
-        return jsonResponse({ error: message }, status);
+        const { status, body } = clientError(error);
+        return jsonResponse(body, status);
       }
     }
 
@@ -341,10 +341,8 @@ export class AuctionRoomDO extends DurableObject<Env> {
         );
         return jsonResponse(result);
       } catch (error) {
-        const status = error instanceof WorkerError ? error.status : 500;
-        const code = error instanceof WorkerError ? error.code : "WORKER_ERROR";
-        const message = error instanceof Error ? error.message : "Command failed.";
-        return jsonResponse({ error: message, code }, status);
+        const { status, body } = clientError(error);
+        return jsonResponse(body, status);
       }
     }
 
@@ -397,10 +395,8 @@ export class AuctionRoomDO extends DurableObject<Env> {
       );
       reply(200, body);
     } catch (error) {
-      const status = error instanceof WorkerError ? error.status : 500;
-      const code = error instanceof WorkerError ? error.code : "WORKER_ERROR";
-      const errMsg = error instanceof Error ? error.message : "Something went wrong.";
-      reply(status, { error: errMsg, code });
+      const { status, body } = clientError(error);
+      reply(status, body);
     }
   }
 

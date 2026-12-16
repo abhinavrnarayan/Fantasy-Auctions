@@ -1,4 +1,4 @@
-import type { User } from "@supabase/supabase-js";
+import { isAuthRetryableFetchError, type User } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 
@@ -115,6 +115,16 @@ export async function syncUserProfileFromAuthUser(user: User) {
   } satisfies UserProfile;
 }
 
+/**
+ * Supabase Auth did not answer (our read limit, or its 502/503/504). That is not "signed
+ * out": sending the user to the login page would be wrong. Say the server is busy.
+ */
+function throwIfAuthDown(error: unknown) {
+  if (error && isAuthRetryableFetchError(error)) {
+    throw new AppError("The server is busy. Try again in a moment.", 503, "SERVER_BUSY");
+  }
+}
+
 // cache(): the layout and the page both ask within one render; do the work once.
 export const getSessionUser = cache(loadSessionUser);
 
@@ -126,7 +136,9 @@ async function loadSessionUser() {
   const supabase = await createSupabaseServerClient();
   const {
     data: { user },
+    error: authError,
   } = await supabase.auth.getUser();
+  throwIfAuthDown(authError);
 
   if (!user) {
     return null;
@@ -181,7 +193,9 @@ export async function requireApiUser() {
   const supabase = await createSupabaseServerClient();
   const {
     data: { user },
+    error: authError,
   } = await supabase.auth.getUser();
+  throwIfAuthDown(authError);
 
   if (!user) {
     throw new AppError("Authentication required.", 401, "UNAUTHORIZED");
@@ -202,7 +216,8 @@ export async function requireApiUserId() {
   }
 
   const supabase = await createSupabaseServerClient();
-  const { data } = await supabase.auth.getClaims();
+  const { data, error: authError } = await supabase.auth.getClaims();
+  throwIfAuthDown(authError);
   const userId = data?.claims?.sub;
 
   if (!userId) {
@@ -215,7 +230,8 @@ export async function requireApiUserId() {
 /** requireApiUserId() for the live socket: verifies the token, never refreshes it. */
 export async function requireSocketUserId() {
   const supabase = await createSupabaseReadOnlyAuthClient();
-  const { data } = await supabase.auth.getClaims();
+  const { data, error: authError } = await supabase.auth.getClaims();
+  throwIfAuthDown(authError);
   const userId = data?.claims?.sub;
 
   if (!userId) {

@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 
 import { appConfig, assertSecretKeyEnv } from "@/lib/config";
+import { fetchWithReadLimit } from "@/lib/supabase/read-limit";
 import dns from "node:dns";
 
 dns.setDefaultResultOrder("ipv4first");
@@ -22,6 +23,7 @@ export function getSupabaseAdminClient() {
           autoRefreshToken: false,
           persistSession: false,
         },
+        global: { fetch: fetchWithReadLimit },
       },
     );
   }
