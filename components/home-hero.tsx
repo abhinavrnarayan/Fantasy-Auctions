@@ -123,54 +123,54 @@ export function HomeHero() {
                     text="Build your fantasy"
                     strokeColor="#f5b841"
                     fillColor="var(--fg1)"
-                    strokeWidth={1.5}
-                    drawDuration={1.15}
+                    strokeWidth={1.35}
+                    drawDuration={1.1}
                     fillDelay={0.14}
-                    stagger={0.035}
+                    stagger={0.032}
                     ease="power2.out"
                     trigger="mount"
                     fillMode="wipe"
                     wipeFrom="left"
                     fontFamily="var(--font-display), sans-serif"
-                    fontSize={54}
+                    fontSize={40}
                     fontWeight={800}
-                    letterSpacing={-1.5}
+                    letterSpacing={-1}
                     hoverRedraw
                   />
                   <StrokeText
                     text="IPL team through"
                     strokeColor="#38bdf8"
                     fillColor="var(--fg1)"
-                    strokeWidth={1.5}
-                    drawDuration={1.25}
+                    strokeWidth={1.35}
+                    drawDuration={1.2}
                     fillDelay={0.18}
-                    stagger={0.035}
+                    stagger={0.032}
                     ease="power2.out"
                     trigger="mount"
                     fillMode="wipe"
                     wipeFrom="left"
                     fontFamily="var(--font-display), sans-serif"
-                    fontSize={54}
+                    fontSize={40}
                     fontWeight={800}
-                    letterSpacing={-1.5}
+                    letterSpacing={-1}
                     hoverRedraw
                   />
                   <StrokeText
                     text="live player auctions."
                     strokeColor="#f5b841"
                     fillColor="var(--fg1)"
-                    strokeWidth={1.5}
-                    drawDuration={1.35}
+                    strokeWidth={1.35}
+                    drawDuration={1.3}
                     fillDelay={0.22}
-                    stagger={0.035}
+                    stagger={0.032}
                     ease="power2.out"
                     trigger="mount"
                     fillMode="wipe"
                     wipeFrom="left"
                     fontFamily="var(--font-display), sans-serif"
-                    fontSize={54}
+                    fontSize={40}
                     fontWeight={800}
-                    letterSpacing={-1.5}
+                    letterSpacing={-1}
                     hoverRedraw
                   />
                 </>
