@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { getAllowedIncrements } from "@/lib/domain/auction";
 import { spring } from "@/lib/animations";
 import type { AuctionState, Player, RoomMember, Team } from "@/lib/domain/types";
+import StarBorder from "@/components/react-bits/StarBorder";
 import { UserAvatar } from "@/components/profile/user-avatar";
 import { formatCurrencyShort, formatIncrement } from "@/lib/utils";
 
@@ -40,29 +41,37 @@ function BidButton({
   style?: React.CSSProperties;
   title?: string;
 }) {
-  const reduced = useReducedMotion();
   return (
-    <motion.button
-      className="button motion-owned"
+    <StarBorder
+      as="button"
+      backgroundColor="var(--flame)"
+      borderColor={highlighted ? "rgba(56, 189, 248, 0.85)" : "rgba(253, 230, 138, 0.42)"}
+      className="button"
+      clickPulse
+      color="#fde68a"
       disabled={disabled}
+      duration={4.2}
+      hover="lap"
       onClick={onClick}
+      radius={12}
+      stars={4}
       style={{
         ...(highlighted
           ? {
-              boxShadow: "0 0 0 2px rgba(212, 115, 72, 0.75), 0 0 20px rgba(212, 115, 72, 0.25)",
-              borderColor: "rgba(212, 115, 72, 0.85)",
+              boxShadow: "0 0 0 2px rgba(56, 189, 248, 0.72), 0 0 22px rgba(245, 184, 65, 0.42)",
+              borderColor: "rgba(56, 189, 248, 0.85)",
             }
           : {}),
         ...style,
       }}
+      textColor="var(--ink-on-primary)"
+      thickness={1.2}
       title={title}
+      trailColor="#7dd3fc"
       type="button"
-      whileHover={reduced || disabled ? undefined : { scale: 1.04, y: -2 }}
-      whileTap={reduced || disabled ? undefined : { scale: 0.96, y: 0 }}
-      transition={spring.snappy}
     >
       {children}
-    </motion.button>
+    </StarBorder>
   );
 }
 
@@ -210,8 +219,8 @@ function AdminBidPanel({
             <motion.div
               className="room-card"
               key={team.id}
-              animate={isLeading ? { borderColor: "var(--accent)" } : {}}
-              style={{ outline: isLeading ? "2px solid var(--accent, #4ade80)" : undefined }}
+              animate={isLeading ? { borderColor: "var(--success)" } : {}}
+              style={{ outline: isLeading ? "2px solid var(--success, #34d399)" : undefined }}
             >
               <div className="header-row" style={{ alignItems: "center" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: "0.55rem", minWidth: 0 }}>

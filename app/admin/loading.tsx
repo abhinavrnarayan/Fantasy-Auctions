@@ -2,7 +2,7 @@ export default function AdminLoading() {
   return (
     <main className="shell" style={{ paddingTop: "2rem" }}>
       <div
-        className="panel wabi-surface-warm"
+        className="panel"
         style={{
           marginBottom: "1.5rem",
           minHeight: "80px",

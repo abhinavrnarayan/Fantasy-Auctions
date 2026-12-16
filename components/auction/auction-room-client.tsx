@@ -6,6 +6,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActionLink } from "@/components/ui/action-link";
 import { UserAvatar } from "@/components/profile/user-avatar";
 import { SiteLogo } from "@/components/site-logo";
+import SpotlightCard from "@/components/react-bits/SpotlightCard";
+import ElectricBorder from "@/components/react-bits/ElectricBorder";
+import BlurText from "@/components/react-bits/BlurText/BlurText";
+import ShinyText from "@/components/react-bits/ShinyText";
+import StarBorder from "@/components/react-bits/StarBorder";
 
 import {
   AuctionChatPanel,
@@ -22,14 +27,6 @@ import { TimerBar } from "@/components/auction/timer-bar";
 import { PlayerLine, PlayerPhoto } from "@/components/room/player-line";
 import { SoldPlayerShowcase } from "@/components/sold-player-showcase";
 import { TradePanel } from "@/components/trades/trade-panel";
-import {
-  BrushDivider,
-  HankoSeal,
-  KintsugiCorner,
-  SeigaihaCorner,
-  StoneAccentDots,
-  SumiLandscapeWatermark,
-} from "@/components/wabi-sabi-ornaments";
 import { connectLiveSocket, type LiveSocket } from "@/lib/client/live-socket";
 import { appConfig, hasBrowserSupabaseEnv } from "@/lib/config";
 import { AUCTION_READY_EVENT, getAllowedIncrements, getNextBidAmount, MAX_AUCTION_ROUNDS } from "@/lib/domain/auction";
@@ -1059,38 +1056,55 @@ export function AuctionRoomClient({
     setAdvancePending(true);
     setActionError(null);
     try {
+      const currentTargetPlayerId = localAuctionStateRef.current.currentPlayerId;
       const requestBody: {
         expectedPlayerId: string | null;
         expectedVersion?: number;
         auto?: boolean;
       } = {
-        expectedPlayerId: localAuctionState.currentPlayerId,
+        expectedPlayerId: currentTargetPlayerId,
       };
       if (auto) {
-        requestBody.expectedVersion = localAuctionState.version;
+        requestBody.expectedVersion = localAuctionStateRef.current.version;
         requestBody.auto = true;
       }
 
-      const response = await sendCommand("advance", requestBody);
-      const payload = response.payload as {
-        error?: string;
-        expiresAt?: string | null;
-        phase?: string;
-        previousPlayerId?: string | null;
-        previousPlayerStatus?: "SOLD" | "UNSOLD" | null;
-        round?: number;
-        playerId?: string | null;
-        noop?: boolean;
-        version?: number;
-        winningBid?: number | null;
-        winningTeamId?: string | null;
+      const attempt = async () => {
+        const res = await sendCommand("advance", requestBody);
+        const body = res.payload as {
+          error?: string;
+          expiresAt?: string | null;
+          phase?: string;
+          previousPlayerId?: string | null;
+          previousPlayerStatus?: "SOLD" | "UNSOLD" | null;
+          round?: number;
+          playerId?: string | null;
+          noop?: boolean;
+          version?: number;
+          winningBid?: number | null;
+          winningTeamId?: string | null;
+        };
+        return { response: res, payload: body };
       };
-      if (response.status === 409 || (response.ok && payload.noop)) {
+
+      let { response, payload } = await attempt();
+      if (!auto && response.status === 409) {
+        await new Promise((resolve) => setTimeout(resolve, 250));
+        ({ response, payload } = await attempt());
+      }
+      if (response.ok && payload.noop) {
         // Another tab resolved it first, or our state is stale. Fetch the
         // truth; no broadcast, the winning tab already sent one.
         requestFullSync();
         if (auto) retryAutoAdvance();
         return;
+      }
+      if (response.status === 409) {
+        requestFullSync();
+        if (auto) {
+          retryAutoAdvance();
+          return;
+        }
       }
       if (!response.ok) throw new Error(payload.error ?? "Auction action failed.");
       const prevVersion = localAuctionStateRef.current.version;
@@ -1202,7 +1216,7 @@ export function AuctionRoomClient({
       });
       const nextVersion = payload.version ?? localAuctionStateRef.current.version;
       const nextPhase = payload.phase ?? localAuctionStateRef.current.phase;
-      if (!liveOpenRef.current || nextPhase !== "LIVE" || nextVersion > prevVersion + 2) {
+      if (!isNews || !liveOpenRef.current || nextPhase !== "LIVE" || nextVersion > prevVersion + 2) {
         requestFullSync();
       } else {
         syncedVersionRef.current = nextVersion;
@@ -1704,48 +1718,61 @@ export function AuctionRoomClient({
   return (
     <>
       {/* SOLD / UNSOLD overlay */}
-      {resultOverlay && (
-        <div
-          className={`result-overlay ${resultOverlay.kind === "SOLD" ? "sold" : "unsold"}`}
-          onClick={() => {
-            if (overlayTimeoutRef.current !== null) {
-              window.clearTimeout(overlayTimeoutRef.current);
-              overlayTimeoutRef.current = null;
-            }
-            setResultOverlay(null);
-          }}
-          role="status"
-          title="Tap to dismiss"
-        >
-          {/* Animated coiling dragons encapsulating the popup */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            alt=""
-            aria-hidden="true"
-            className="result-overlay-dragon result-overlay-dragon-back"
-            src="/videos/dragon.gif"
-          />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            alt=""
-            aria-hidden="true"
-            className="result-overlay-dragon result-overlay-dragon-front"
-            src="/videos/dragon.gif"
-          />
-          <div className="result-overlay-card">
-            <div className="result-overlay-label">{resultOverlay.kind}</div>
-            <div className="result-overlay-sub">
-              {resultOverlay.playerName}
-              {resultOverlay.kind === "SOLD" && resultOverlay.teamName && resultOverlay.price && (
-                <span style={{ display: "block", marginTop: "0.35rem", fontSize: "0.82em", opacity: 0.9 }}>
-                  to <strong>{resultOverlay.teamName}</strong> for <strong>{formatCurrencyShort(resultOverlay.price)}</strong>
-                </span>
-              )}
-            </div>
-            <span className="result-overlay-hint">Tap to dismiss</span>
+      {resultOverlay && (() => {
+        const isSold = resultOverlay.kind === "SOLD";
+        return (
+          <div
+            className={`result-overlay ${isSold ? "sold" : "unsold"}`}
+            onClick={() => {
+              if (overlayTimeoutRef.current !== null) {
+                window.clearTimeout(overlayTimeoutRef.current);
+                overlayTimeoutRef.current = null;
+              }
+              setResultOverlay(null);
+            }}
+            role="status"
+            title="Tap to dismiss"
+          >
+            <ElectricBorder
+              active
+              borderRadius={20}
+              chaos={0.85}
+              color={isSold ? "#34d399" : "#fb7185"}
+              glowColor={isSold ? "#fde68a" : "#f59e0b"}
+              intro
+              speed={1.2}
+            >
+              <div className="result-overlay-card">
+                <BlurText
+                  animateBy="letters"
+                  className="result-overlay-label"
+                  color={isSold ? "#a7f3d0" : "#fecdd3"}
+                  delay={45}
+                  effect="zoom"
+                  fromColor="#ffffff"
+                  stepDuration={0.3}
+                  text={resultOverlay.kind}
+                  trigger="load"
+                />
+                <div className="result-overlay-sub">
+                  <ShinyText
+                    color="#ffffff"
+                    shineColor={isSold ? "#34d399" : "#fde68a"}
+                    speed={2.4}
+                    text={resultOverlay.playerName}
+                  />
+                  {isSold && resultOverlay.teamName && resultOverlay.price && (
+                    <span style={{ display: "block", marginTop: "0.35rem", fontSize: "0.82em", opacity: 0.92 }}>
+                      to <strong>{resultOverlay.teamName}</strong> for <strong>{formatCurrencyShort(resultOverlay.price)}</strong>
+                    </span>
+                  )}
+                </div>
+                <span className="result-overlay-hint">Tap to dismiss</span>
+              </div>
+            </ElectricBorder>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {endRoundConfirmOpen && (
         <div className="app-modal-backdrop" onClick={() => setEndRoundConfirmOpen(false)}>
@@ -2080,18 +2107,29 @@ export function AuctionRoomClient({
         <div className={`auction-body${showPlayerBidBar ? " has-bottom-bar" : ""}`}>
           <div className="auction-content">
             {/* Player spotlight */}
-            <div className="panel wabi-surface-warm">
-              <KintsugiCorner position="top-right" />
-              <SeigaihaCorner position="bottom-left" />
-              <SumiLandscapeWatermark variant="mountains" />
+            <SpotlightCard
+              className="panel liquid-glass"
+              spotlightColor="rgba(56, 189, 248, 0.22)"
+              style={
+                {
+                  padding: "var(--sp-5)",
+                  borderRadius: "22px",
+                  "--spotlight-card-surface": "transparent",
+                  "--spotlight-card-border": "rgba(255, 255, 255, 0.14)",
+                  "--spotlight-card-shadow": "var(--sh-md), var(--sh-inset)",
+                } as React.CSSProperties
+              }
+            >
               <div
+                className="player-spotlight-row"
                 style={{
                   display: "flex",
-                  gap: "1.25rem",
+                  gap: "1rem",
                   alignItems: "flex-start",
                   flexWrap: "wrap",
                   position: "relative",
                   zIndex: 1,
+                  minWidth: 0,
                 }}
               >
                 <div className={`player-avatar${currentPlayer ? " player-avatar--photo" : ""}`}>
@@ -2102,7 +2140,7 @@ export function AuctionRoomClient({
                   )}
                 </div>
 
-                <div style={{ flex: 1, minWidth: "160px" }}>
+                <div style={{ flex: "1 1 180px", minWidth: 0, maxWidth: "100%" }}>
                   <div
                     style={{
                       display: "flex",
@@ -2112,9 +2150,7 @@ export function AuctionRoomClient({
                       flexWrap: "wrap",
                     }}
                   >
-                    <HankoSeal variant="vessel" size={20} />
                     <span className="eyebrow">On the block</span>
-                    <StoneAccentDots />
                     {currentPlayer ? (
                       <span className={`role-badge role-${currentPlayer.role.toUpperCase().replace(/[\s/]+/g, "-")}`}>{currentPlayer.role}</span>
                     ) : null}
@@ -2196,10 +2232,10 @@ export function AuctionRoomClient({
                   ) : null}
                 </div>
               </div>
-            </div>
+            </SpotlightCard>
 
             {/* Timer */}
-            <div className="panel wabi-surface-warm">
+            <div className="panel">
               <TimerBar
                 isPaused={isPaused}
                 pausedLabel={isReady ? "Waiting for the admin to start the timer" : undefined}
@@ -2279,7 +2315,7 @@ export function AuctionRoomClient({
                 );
               }
               return (
-                <div className="panel" style={{ borderColor: "rgba(212,115,72,0.34)", background: "rgba(212,115,72,0.06)" }}>
+                <div className="panel" style={{ borderColor: "rgba(56, 189, 248, 0.34)", background: "rgba(56, 189, 248, 0.08)" }}>
                   <h3 style={{ margin: "0 0 0.25rem" }}>Round {localAuctionState.currentRound} complete</h3>
                   <p className="subtle" style={{ margin: "0 0 0.75rem", fontSize: "0.875rem" }}>
                     Pick the unsold players you want in Round {localAuctionState.currentRound + 1}.
@@ -2356,7 +2392,7 @@ export function AuctionRoomClient({
               const atCap = localAuctionState.currentRound >= MAX_AUCTION_ROUNDS;
 
               return (
-                <div className="panel" style={{ borderColor: "rgba(212,115,72,0.34)", background: "rgba(212,115,72,0.06)" }}>
+                <div className="panel" style={{ borderColor: "rgba(56, 189, 248, 0.34)", background: "rgba(56, 189, 248, 0.08)" }}>
                   <h3 style={{ margin: "0 0 0.25rem" }}>Round {localAuctionState.currentRound} complete</h3>
                   {atCap ? (
                     <p className="subtle" style={{ margin: "0 0 0.75rem", fontSize: "0.875rem" }}>
@@ -2489,27 +2525,8 @@ export function AuctionRoomClient({
             )}
 
             {/* Recent bids & purchases */}
-            <div className="panel wabi-surface-warm">
-              <SeigaihaCorner position="bottom-right" />
-              <div style={{ position: "relative", zIndex: 1 }}>
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    gap: "0.5rem",
-                    marginBottom: "0.4rem",
-                  }}
-                >
-                  <div style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem" }}>
-                    <HankoSeal variant="leaf" size={18} />
-                    <h3 style={{ margin: 0 }}>Auction feed</h3>
-                  </div>
-                  <StoneAccentDots />
-                </div>
-                <div style={{ marginBottom: "0.65rem" }}>
-                  <BrushDivider />
-                </div>
+            <div className="panel">
+              <h3 style={{ margin: "0 0 0.75rem" }}>Auction feed</h3>
               <div className="bid-log" style={{ display: "flex", flexDirection: "column", gap: "0.4rem" }}>
                 {feedItems.length === 0 ? (
                   <div className="empty-state">No events recorded yet.</div>
@@ -2533,7 +2550,7 @@ export function AuctionRoomClient({
                     
                     if (item.type === "UNSOLD") {
                       return (
-                        <div className="bid-row" key={item.id} style={{ background: "rgba(201, 107, 99, 0.1)", borderLeft: "3px solid var(--danger)", paddingLeft: "0.5rem" }}>
+                        <div className="bid-row" key={item.id} style={{ background: "rgba(255, 77, 109, 0.12)", borderLeft: "3px solid var(--danger)", paddingLeft: "0.5rem" }}>
                           Unsold: <strong>{player?.name ?? "Unknown player"}</strong>
                         </div>
                       );
@@ -2570,7 +2587,6 @@ export function AuctionRoomClient({
                     );
                   })
                 )}
-              </div>
               </div>
             </div>
 
@@ -2634,15 +2650,13 @@ export function AuctionRoomClient({
 
               <div className="auction-bid-btn-row">
                 {isFirstBid ? (
-                  <button
+                  <StarBorder
+                    as="button"
+                    backgroundColor="var(--flame)"
+                    borderColor="rgba(253, 230, 138, 0.45)"
                     className="bid-button-lg"
-                    style={
-                      aiHighlightOpenBid
-                        ? {
-                            boxShadow: "0 0 0 2px rgba(212, 115, 72, 0.78), 0 0 20px rgba(212, 115, 72, 0.28)",
-                          }
-                        : undefined
-                    }
+                    clickPulse
+                    color="#fde68a"
                     disabled={
                       !isBiddingOpen ||
                       !currentPlayer ||
@@ -2650,7 +2664,21 @@ export function AuctionRoomClient({
                       selectedTeam.purseRemaining < (currentPlayer?.basePrice ?? 0) ||
                       bidPending
                     }
+                    duration={4.2}
+                    hover="lap"
                     onClick={() => void handleBid(undefined)}
+                    radius={14}
+                    stars={4}
+                    style={
+                      aiHighlightOpenBid
+                        ? {
+                            boxShadow: "0 0 0 2px rgba(56, 189, 248, 0.8), 0 0 22px rgba(245, 184, 65, 0.45)",
+                          }
+                        : undefined
+                    }
+                    textColor="var(--ink-on-primary)"
+                    thickness={1.2}
+                    trailColor="#7dd3fc"
                     type="button"
                   >
                     {bidPending ? (
@@ -2658,7 +2686,7 @@ export function AuctionRoomClient({
                     ) : (
                       `Open ${currentPlayer ? formatCurrencyShort(currentPlayer.basePrice) : ""}`
                     )}
-                  </button>
+                  </StarBorder>
                 ) : (
                   allowedIncrements.map((inc) => {
                     const nextAmount = (currentBid ?? 0) + inc;
@@ -2666,22 +2694,34 @@ export function AuctionRoomClient({
                       ? selectedTeam.purseRemaining >= nextAmount
                       : false;
                     return (
-                      <button
+                      <StarBorder
+                        as="button"
                         key={inc}
+                        backgroundColor={isLeading ? "var(--leading-bg)" : "var(--flame)"}
+                        borderColor={isLeading ? "var(--leading)" : "rgba(253, 230, 138, 0.45)"}
                         className={`bid-button-lg${isLeading ? " leading" : ""}`}
+                        clickPulse
+                        color={isLeading ? "#34d399" : "#fde68a"}
+                        disabled={
+                          !isBiddingOpen || !currentPlayer || isLeading || !canAfford || bidPending
+                        }
+                        duration={4.2}
+                        hover="lap"
+                        onClick={() => void handleBid(inc)}
+                        radius={14}
+                        stars={4}
                         style={
                           aiHighlightedIncrement === inc
                             ? {
                                 boxShadow:
-                                  "0 0 0 2px rgba(212, 115, 72, 0.78), 0 0 20px rgba(212, 115, 72, 0.28)",
+                                  "0 0 0 2px rgba(56, 189, 248, 0.8), 0 0 22px rgba(245, 184, 65, 0.45)",
                               }
                             : undefined
                         }
-                        disabled={
-                          !isBiddingOpen || !currentPlayer || isLeading || !canAfford || bidPending
-                        }
-                        onClick={() => void handleBid(inc)}
+                        textColor={isLeading ? "var(--leading-ink)" : "var(--ink-on-primary)"}
+                        thickness={1.2}
                         title={`Bid ${formatCurrencyShort(nextAmount)}`}
+                        trailColor="#7dd3fc"
                         type="button"
                       >
                         {bidPending ? (
@@ -2689,7 +2729,7 @@ export function AuctionRoomClient({
                         ) : (
                           `+${formatIncrement(inc)}`
                         )}
-                      </button>
+                      </StarBorder>
                     );
                   })
                 )}

@@ -558,13 +558,13 @@ export function HomeLiquidSphere() {
         radius
       );
       if (isLight) {
-        orbBg.addColorStop(0, "rgba(255, 252, 245, 0.97)");
-        orbBg.addColorStop(0.65, "rgba(235, 224, 206, 0.93)");
-        orbBg.addColorStop(1, "rgba(204, 186, 159, 0.96)");
+        orbBg.addColorStop(0, "rgba(255, 255, 255, 0.95)");
+        orbBg.addColorStop(0.65, "rgba(226, 236, 250, 0.92)");
+        orbBg.addColorStop(1, "rgba(198, 214, 240, 0.95)");
       } else {
-        orbBg.addColorStop(0, "rgba(44, 34, 26, 0.96)");
-        orbBg.addColorStop(0.68, "rgba(24, 19, 15, 0.97)");
-        orbBg.addColorStop(1, "rgba(12, 9, 7, 0.98)");
+        orbBg.addColorStop(0, "rgba(16, 24, 44, 0.94)");
+        orbBg.addColorStop(0.68, "rgba(8, 12, 24, 0.96)");
+        orbBg.addColorStop(1, "rgba(4, 6, 12, 0.99)");
       }
       ctx.fillStyle = orbBg;
       ctx.fillRect(0, 0, size, size);
@@ -590,16 +590,16 @@ export function HomeLiquidSphere() {
         const backGrad = ctx.createLinearGradient(0, waterLevel - 18, 0, size);
         backGrad.addColorStop(
           0,
-          isLight ? "rgba(199, 166, 99, 0.58)" : "rgba(223, 193, 128, 0.48)"
+          isLight ? "rgba(245, 184, 65, 0.54)" : "rgba(253, 230, 138, 0.45)"
         );
         backGrad.addColorStop(
           1,
-          isLight ? "rgba(140, 104, 76, 0.78)" : "rgba(105, 68, 42, 0.88)"
+          isLight ? "rgba(217, 147, 38, 0.72)" : "rgba(180, 118, 24, 0.78)"
         );
         ctx.fillStyle = backGrad;
         ctx.fill();
 
-        // Front primary wave (vermilion persimmon orange liquid)
+        // Front primary wave (deep Celestial Ice-Blue & Midnight Sea cosmic liquid)
         ctx.beginPath();
         ctx.moveTo(0, size);
         for (let i = 0; i < NUM_POINTS; i++) {
@@ -617,15 +617,15 @@ export function HomeLiquidSphere() {
         const frontGrad = ctx.createLinearGradient(0, waterLevel - 18, 0, size);
         frontGrad.addColorStop(
           0,
-          isLight ? "rgba(229, 104, 52, 0.9)" : "rgba(235, 129, 82, 0.92)"
+          isLight ? "rgba(56, 189, 248, 0.88)" : "rgba(125, 211, 252, 0.9)"
         );
         frontGrad.addColorStop(
-          0.45,
-          isLight ? "rgba(196, 74, 28, 0.94)" : "rgba(207, 94, 50, 0.94)"
+          0.48,
+          isLight ? "rgba(14, 165, 233, 0.92)" : "rgba(14, 165, 233, 0.92)"
         );
         frontGrad.addColorStop(
           1,
-          isLight ? "rgba(92, 42, 22, 0.97)" : "rgba(88, 34, 15, 0.98)"
+          isLight ? "rgba(12, 74, 110, 0.96)" : "rgba(8, 28, 58, 0.98)"
         );
         ctx.fillStyle = frontGrad;
         ctx.fill();
@@ -644,8 +644,8 @@ export function HomeLiquidSphere() {
           else ctx.lineTo(x, y);
         }
         ctx.strokeStyle = isLight
-          ? "rgba(255, 250, 238, 0.9)"
-          : "rgba(248, 238, 220, 0.78)";
+          ? "rgba(255, 255, 255, 0.94)"
+          : "rgba(253, 230, 138, 0.82)";
         ctx.lineWidth = 2.2;
         ctx.stroke();
       }
@@ -656,8 +656,8 @@ export function HomeLiquidSphere() {
         ctx.beginPath();
         ctx.ellipse(rp.x * size, rp.y * size, rp.r * 1.45, rp.r * 0.55, 0, 0, Math.PI * 2);
         ctx.strokeStyle = isLight
-          ? `rgba(255, 248, 235, ${rp.alpha})`
-          : `rgba(243, 237, 226, ${rp.alpha * 0.88})`;
+          ? `rgba(14, 165, 233, ${rp.alpha})`
+          : `rgba(186, 230, 253, ${rp.alpha * 0.86})`;
         ctx.lineWidth = 1.6;
         ctx.stroke();
 
@@ -674,7 +674,7 @@ export function HomeLiquidSphere() {
       for (const sp of sprayRef.current) {
         ctx.beginPath();
         ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(245, 168, 108, ${sp.alpha})`;
+        ctx.fillStyle = `rgba(253, 230, 138, ${sp.alpha})`;
         ctx.fill();
         sp.x += sp.vx;
         sp.y += sp.vy;
@@ -686,7 +686,7 @@ export function HomeLiquidSphere() {
       }
       sprayRef.current = nextSpray;
 
-      // Render progressive glass cracks & Kintsugi stress veins inside orb
+      // Render progressive glass cracks & stress veins inside orb
       const stressNorm = phaseRef.current.state === "shattered" ? 1 : stressRef.current / 100;
       if (cracksRef.current.length > 0 && stressNorm > 0.05) {
         const crackAlpha =
@@ -704,15 +704,15 @@ export function HomeLiquidSphere() {
           }
           // Dark fracture core + bright glass edge refraction
           ctx.strokeStyle = isLight
-            ? `rgba(42, 30, 22, ${crackAlpha * 0.72})`
-            : `rgba(255, 250, 240, ${crackAlpha * 0.94})`;
+            ? `rgba(15, 23, 42, ${crackAlpha * 0.72})`
+            : `rgba(255, 255, 255, ${crackAlpha * 0.94})`;
           ctx.lineWidth = c.width + 0.75;
           ctx.stroke();
 
           ctx.strokeStyle =
             phaseRef.current.state === "shattered"
-              ? `rgba(226, 236, 244, ${crackAlpha * 0.75})`
-              : `rgba(235, 174, 82, ${crackAlpha * 0.82})`;
+              ? `rgba(186, 230, 253, ${crackAlpha * 0.8})`
+              : `rgba(245, 184, 65, ${crackAlpha * 0.86})`;
           ctx.lineWidth = c.width * 0.55;
           ctx.stroke();
         }
@@ -851,9 +851,9 @@ export function HomeLiquidSphere() {
         const pw = 45 + puddleLevelRef.current * 115;
         const ph = 6 + puddleLevelRef.current * 10;
         const puddleGrad = fxCtx.createRadialGradient(fxCenterX, puddleY, 4, fxCenterX, puddleY, pw);
-        puddleGrad.addColorStop(0, `rgba(227, 110, 56, ${0.72 * puddleLevelRef.current})`);
-        puddleGrad.addColorStop(0.65, `rgba(182, 72, 28, ${0.46 * puddleLevelRef.current})`);
-        puddleGrad.addColorStop(1, "rgba(182, 72, 28, 0)");
+        puddleGrad.addColorStop(0, `rgba(56, 189, 248, ${0.72 * puddleLevelRef.current})`);
+        puddleGrad.addColorStop(0.65, `rgba(14, 165, 233, ${0.46 * puddleLevelRef.current})`);
+        puddleGrad.addColorStop(1, "rgba(14, 165, 233, 0)");
         fxCtx.beginPath();
         fxCtx.ellipse(fxCenterX, puddleY, pw, ph, 0, 0, Math.PI * 2);
         fxCtx.fillStyle = puddleGrad;
@@ -883,8 +883,8 @@ export function HomeLiquidSphere() {
         fxCtx.beginPath();
         fxCtx.arc(0, 0, drop.r, 0, Math.PI * 2);
         fxCtx.fillStyle = isLight
-          ? `rgba(212, 82, 32, ${drop.alpha})`
-          : `rgba(232, 114, 64, ${drop.alpha})`;
+          ? `rgba(14, 165, 233, ${drop.alpha})`
+          : `rgba(125, 211, 252, ${drop.alpha})`;
         fxCtx.fill();
         fxCtx.restore();
 
@@ -915,10 +915,10 @@ export function HomeLiquidSphere() {
         fxCtx.lineTo(-sh.size * 0.12, sh.size * 0.62);
         fxCtx.closePath();
         fxCtx.fillStyle = isLight
-          ? `rgba(255, 252, 245, ${sh.alpha * 0.72})`
-          : `rgba(235, 224, 206, ${sh.alpha * 0.42})`;
+          ? `rgba(255, 255, 255, ${sh.alpha * 0.78})`
+          : `rgba(226, 240, 255, ${sh.alpha * 0.44})`;
         fxCtx.fill();
-        fxCtx.strokeStyle = `rgba(232, 178, 96, ${sh.alpha * 0.9})`;
+        fxCtx.strokeStyle = `rgba(186, 230, 253, ${sh.alpha * 0.88})`;
         fxCtx.lineWidth = 1.1;
         fxCtx.stroke();
         fxCtx.restore();

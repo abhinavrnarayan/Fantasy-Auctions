@@ -797,7 +797,7 @@ export async function pauseAuction({ room, source }: { room: Room; source?: unkn
         .from("auction_state")
         .update(pauseValues)
         .eq("room_id", room.id)
-        .lt("version", pausedState.version)
+        .lte("version", pausedState.version)
         .select("*")
         .maybeSingle();
 
@@ -806,7 +806,7 @@ export async function pauseAuction({ room, source }: { room: Room; source?: unkn
           .from("auction_state")
           .update(omitOptionalColumns(pauseValues))
           .eq("room_id", room.id)
-          .lt("version", pausedState.version)
+          .lte("version", pausedState.version)
           .select("*")
           .maybeSingle());
       }

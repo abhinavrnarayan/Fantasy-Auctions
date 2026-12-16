@@ -1,8 +1,11 @@
+import dns from "node:dns";
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
 import { appConfig, assertBrowserSupabaseEnv } from "@/lib/config";
 import { fetchWithReadLimit } from "@/lib/supabase/read-limit";
+
+dns.setDefaultResultOrder("ipv4first");
 
 /**
  * For the WebSocket upgrade, whose response cannot set cookies. This client must

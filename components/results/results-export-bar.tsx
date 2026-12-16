@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { scorePlayer } from "@/lib/domain/scoring";
 import type { ResultsSnapshot } from "@/lib/domain/types";
@@ -85,12 +85,12 @@ export function ResultsExportBar({ snapshot }: { snapshot: ResultsSnapshot }) {
         const badgeWidth = vertical ? 120 : 150;
         const badgeTextX = badgeX + badgeWidth / 2;
         return `
-          <rect x="36" y="${y}" width="${width - 72}" height="58" rx="12" fill="#191714" stroke="rgba(235,226,212,0.12)" />
-          <rect x="56" y="${y + 11}" width="36" height="36" rx="8" fill="rgba(212,115,72,0.16)" stroke="rgba(212,115,72,0.4)" />
-          <text x="74" y="${y + 36}" text-anchor="middle" font-size="19" font-weight="700" fill="#e28b63">${index + 1}</text>
-          <text x="110" y="${y + 35}" font-size="${vertical ? 22 : 25}" font-weight="700" fill="#ede6db">${team.teamName}</text>
-          <rect x="${badgeX}" y="${y + 11}" width="${badgeWidth}" height="36" rx="10" fill="#d47348" />
-          <text x="${badgeTextX}" y="${y + 35}" text-anchor="middle" font-size="${vertical ? 18 : 22}" font-weight="700" fill="#16120f">${team.totalPoints} pts</text>
+          <rect x="36" y="${y}" width="${width - 72}" height="58" rx="12" fill="#0a0e18" stroke="rgba(255,255,255,0.14)" />
+          <rect x="56" y="${y + 11}" width="36" height="36" rx="8" fill="rgba(56,189,248,0.18)" stroke="rgba(56,189,248,0.45)" />
+          <text x="74" y="${y + 36}" text-anchor="middle" font-size="19" font-weight="700" fill="#7dd3fc">${index + 1}</text>
+          <text x="110" y="${y + 35}" font-size="${vertical ? 22 : 25}" font-weight="700" fill="#ffffff">${team.teamName}</text>
+          <rect x="${badgeX}" y="${y + 11}" width="${badgeWidth}" height="36" rx="10" fill="#f5b841" />
+          <text x="${badgeTextX}" y="${y + 35}" text-anchor="middle" font-size="${vertical ? 18 : 22}" font-weight="700" fill="#090b10">${team.totalPoints} pts</text>
         `;
       })
       .join("");
@@ -100,10 +100,10 @@ export function ResultsExportBar({ snapshot }: { snapshot: ResultsSnapshot }) {
       height,
       svg: `
         <svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
-          <rect width="100%" height="100%" fill="#12110f" />
-          <rect x="0" y="0" width="${width}" height="4" fill="#d47348" />
-          <text x="36" y="56" font-size="18" font-weight="600" letter-spacing="2" fill="#d47348">SFL · RESULTS</text>
-          <text x="36" y="${vertical ? 100 : 92}" font-size="${vertical ? 34 : 40}" font-weight="700" fill="#ede6db">Team Rankings</text>
+          <rect width="100%" height="100%" fill="#05070e" />
+          <rect x="0" y="0" width="${width}" height="4" fill="#f5b841" />
+          <text x="36" y="56" font-size="18" font-weight="600" letter-spacing="2" fill="#38bdf8">SFL · RESULTS</text>
+          <text x="36" y="${vertical ? 100 : 92}" font-size="${vertical ? 34 : 40}" font-weight="700" fill="#ffffff">Team Rankings</text>
           ${rowMarkup}
         </svg>
       `,

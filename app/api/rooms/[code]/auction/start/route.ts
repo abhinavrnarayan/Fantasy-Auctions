@@ -5,6 +5,7 @@ import { buildStartingAuctionState, shuffleItems } from "@/lib/domain/auction";
 import { AppError } from "@/lib/domain/errors";
 import { handleRouteError } from "@/lib/server/api";
 import { requireApiUser, syncUserProfileFromAuthUser } from "@/lib/server/auth";
+import { notifyWorkerRoomSync } from "@/lib/server/live-worker";
 import { reorderPlayersSafely } from "@/lib/server/player-order";
 import { getRoomEntities, requireRoomAdmin, invalidateRoomCache } from "@/lib/server/room";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -104,7 +105,8 @@ export async function POST(
       throw new AppError(error.message, 500, "AUCTION_START_FAILED");
     }
 
-    await invalidateRoomCache(room.id, room.code);
+    await notifyWorkerRoomSync(room.id, { force: true });
+    await invalidateRoomCache(room.id, room.code, { keepWorkerSync: true });
     revalidatePath(`/room/${room.code}`);
     revalidatePath(`/auction/${room.code}`);
     revalidatePath(`/results/${room.code}`);

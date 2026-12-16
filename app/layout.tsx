@@ -5,7 +5,8 @@ import IntroSplashWrapper from "@/components/intro-splash-wrapper";
 import AiLauncher from "@/components/ai/ai-launcher";
 import { AppSidebar } from "@/components/sidebar/app-sidebar";
 import { ThemeProvider } from "@/components/theme/theme-provider";
-import ColorBends from "@/components/color-bends";
+import { RouteBackground } from "@/components/route-background";
+import ClickSpark from "@/components/react-bits/ClickSpark/ClickSpark";
 import { getSessionUser } from "@/lib/server/auth";
 
 import "./globals.css";
@@ -221,30 +222,30 @@ export default async function RootLayout({
       </head>
       <body className={`${displayFont.variable} ${bodyFont.variable} ${monoFont.variable}`}>
         <ThemeProvider>
-          <ColorBends
-            colors={["#ff5c7a", "#8a5cff", "#00ffd1"]}
-            rotation={90}
-            speed={0.2}
-            scale={1}
-            frequency={1}
-            warpStrength={1}
-            mouseInfluence={1}
-            noise={0.15}
-            parallax={0.5}
-            iterations={1}
-            intensity={1.5}
-            bandWidth={6}
-            transparent
-          />
-          <div className="site-content-layer">
-            <a href="#main-content" className="skip-to-main">Skip to main content</a>
-            <IntroSplashWrapper />
-            <AppSidebar user={user} />
+          <RouteBackground />
+          <ClickSpark
+            sparkColor={["#7dd3fc", "#fde68a"]}
+            shape="dot"
+            sparkSize={2.2}
+            sparkRadius={13}
+            sparkCount={4}
+            duration={340}
+            easing="ease-out"
+            glow={0.35}
+            ring
+            layer="front"
+            style={{ height: "auto", minHeight: "100vh" }}
+          >
+            <div className="site-content-layer">
+              <a href="#main-content" className="skip-to-main">Skip to main content</a>
+              <IntroSplashWrapper />
+              <AppSidebar user={user} />
 
-            {children}
+              {children}
 
-            <AiLauncher />
-          </div>
+              <AiLauncher />
+            </div>
+          </ClickSpark>
         </ThemeProvider>
       </body>
     </html>

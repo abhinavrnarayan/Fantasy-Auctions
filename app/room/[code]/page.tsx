@@ -1,13 +1,6 @@
 import Link from "next/link";
 import { ActionLink } from "@/components/ui/action-link";
 import { SiteLogo } from "@/components/site-logo";
-import {
-  HankoSeal,
-  KintsugiCorner,
-  KintsugiSeam,
-  StoneAccentDots,
-  SumiLandscapeWatermark,
-} from "@/components/wabi-sabi-ornaments";
 
 import { ImportResultsForm } from "@/components/room/import-results-form";
 import { ResetRoomPanel } from "@/components/room/reset-room-panel";
@@ -91,7 +84,7 @@ export default async function RoomPage({
 
   return (
     <main className="shell">
-      <RoomLiveSync auctionPhase={snapshot.auctionState?.phase ?? null} roomId={snapshot.room.id} roomCode={snapshot.room.code} />
+      <RoomLiveSync roomId={snapshot.room.id} roomCode={snapshot.room.code} />
       <div className="nav">
         <div>
           <div className="brand"><SiteLogo suffix="Room" /></div>
@@ -128,35 +121,23 @@ export default async function RoomPage({
         </div>
       </div>
 
-      <section className="panel wabi-surface-warm">
-        <KintsugiCorner position="top-right" />
-        <SumiLandscapeWatermark variant="vessel" />
-        <div className="header-row" style={{ position: "relative", zIndex: 1 }}>
+      <section className="panel">
+        <div className="header-row">
           <div>
-            <div style={{ display: "inline-flex", alignItems: "center", gap: "0.55rem" }}>
-              <HankoSeal variant="vessel" size={24} />
-              <span className="eyebrow">Room setup</span>
-            </div>
+            <span className="eyebrow">Room setup</span>
             <h1 className="page-title" style={{ fontSize: "clamp(1.6rem, 6vw, 3.2rem)", marginTop: "0.45rem" }}>
               Get the room ready
             </h1>
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: "0.9rem" }}>
-            <div className="pill-row">
-              <span className="pill">{deriveRoleLabel(snapshot.currentMember)}</span>
-              <span className="pill highlight">
-                {auctionPhaseLabel(snapshot.auctionState?.phase)}
-              </span>
-            </div>
-            <StoneAccentDots />
+          <div className="pill-row">
+            <span className="pill">{deriveRoleLabel(snapshot.currentMember)}</span>
+            <span className="pill highlight">
+              {auctionPhaseLabel(snapshot.auctionState?.phase)}
+            </span>
           </div>
         </div>
 
-        <div style={{ position: "relative", zIndex: 1, marginTop: "0.75rem" }}>
-          <KintsugiSeam />
-        </div>
-
-        <div className="stats-strip" style={{ marginTop: "0.75rem", position: "relative", zIndex: 1 }}>
+        <div className="stats-strip" style={{ marginTop: "1.1rem" }}>
           <div className="stat-tile">
             <strong>{formatCurrency(snapshot.room.purse)}</strong>
             Starting purse
@@ -205,7 +186,7 @@ export default async function RoomPage({
           {snapshot.currentMember.isAdmin ? (
             <>
               {/* Admin My Team — same panel as member view */}
-              <div className="panel" style={{ borderColor: "rgba(212, 115, 72, 0.28)", background: "var(--surface-card)" }}>
+              <div className="panel" style={{ borderColor: "rgba(56, 189, 248, 0.32)", background: "var(--surface-card)" }}>
                 <h2 style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
                   <span>My Team</span>
                   <span className="eyebrow" style={{ fontSize: "0.65rem" }}>Admin</span>

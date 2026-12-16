@@ -1,14 +1,6 @@
 import { AuthSubmitButton } from "@/components/auth/auth-submit-button";
 import { ActionLink } from "@/components/ui/action-link";
 import { SiteLogo } from "@/components/site-logo";
-import {
-  BrushDivider,
-  HankoSeal,
-  KintsugiCorner,
-  KintsugiSeam,
-  SeigaihaCorner,
-  SumiLandscapeWatermark,
-} from "@/components/wabi-sabi-ornaments";
 
 import { signOutAction } from "@/app/login/actions";
 import { CreateRoomForm } from "@/components/lobby/create-room-form";
@@ -106,52 +98,30 @@ export default async function LobbyPage() {
       ) : null}
 
       <section className="grid two" style={{ marginTop: "1rem" }}>
-        <div className="panel wabi-surface-warm">
-          <KintsugiCorner position="top-right" />
-          <SeigaihaCorner position="bottom-right" />
-          <SumiLandscapeWatermark variant="vessel" />
-          <div style={{ position: "relative", zIndex: 1 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: "0.55rem", marginBottom: "0.45rem" }}>
-              <HankoSeal variant="vessel" size={22} />
-              <span className="eyebrow">Private House</span>
-            </div>
-            <h2>Create a room</h2>
-            <p className="subtle">
-              Start a private SFL room with its own purse, squad size, timer, and auction settings.
-            </p>
-            <div style={{ margin: "0.65rem 0" }}>
-              <BrushDivider />
-            </div>
-            <CreateRoomForm />
+        <div className="panel">
+          <div style={{ marginBottom: "0.45rem" }}>
+            <span className="eyebrow">Private House</span>
           </div>
+          <h2>Create a room</h2>
+          <p className="subtle" style={{ marginBottom: "1rem" }}>
+            Start a private SFL room with its own purse, squad size, timer, and auction settings.
+          </p>
+          <CreateRoomForm />
         </div>
 
-        <div className="panel wabi-surface-warm">
-          <KintsugiCorner position="top-right" />
-          <SeigaihaCorner position="bottom-right" />
-          <SumiLandscapeWatermark variant="bamboo" />
-          <div style={{ position: "relative", zIndex: 1 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: "0.55rem", marginBottom: "0.45rem" }}>
-              <HankoSeal variant="leaf" size={22} />
-              <span className="eyebrow">Invite Access</span>
-            </div>
-            <h2>Join by code</h2>
-            <p className="subtle">
-              Enter a room code and join the auction with your group.
-            </p>
-            <div style={{ margin: "0.65rem 0" }}>
-              <BrushDivider />
-            </div>
-            <JoinRoomForm />
+        <div className="panel">
+          <div style={{ marginBottom: "0.45rem" }}>
+            <span className="eyebrow">Invite Access</span>
           </div>
+          <h2>Join by code</h2>
+          <p className="subtle" style={{ marginBottom: "1rem" }}>
+            Enter a room code and join the auction with your group.
+          </p>
+          <JoinRoomForm />
         </div>
       </section>
 
-      <div style={{ margin: "1rem 0 0.25rem" }}>
-        <KintsugiSeam />
-      </div>
-
-      <div style={{ marginTop: "1rem" }}>
+      <div style={{ marginTop: "1.25rem" }}>
         <DrawerSection
           title="Your rooms"
           eyebrow="Rooms"

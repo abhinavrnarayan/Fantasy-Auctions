@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { handleRouteError } from "@/lib/server/api";
 import { requireApiUserId } from "@/lib/server/auth";
 import { getAuctionLiveSnapshot } from "@/lib/server/auction-live";
+import { fetchSnapshotFromWorker, isLiveWorkerEnabled } from "@/lib/server/live-worker";
 import { getAuctionStateOnly, requireRoomMemberCached } from "@/lib/server/room";
 
 export const dynamic = "force-dynamic";
@@ -22,6 +23,21 @@ export async function GET(
     const userId = await requireApiUserId();
     const { room } = await requireRoomMemberCached(code, userId);
     const knownVersion = Number(new URL(request.url).searchParams.get("v") ?? NaN);
+
+    if (isLiveWorkerEnabled()) {
+      const workerSnap = await fetchSnapshotFromWorker(room.id);
+      if (workerSnap) {
+        if (workerSnap.auctionState.version === knownVersion) {
+          return NextResponse.json({ unchanged: true, serverTime: Date.now() });
+        }
+        return NextResponse.json({
+          ...workerSnap,
+          roomTimerSeconds: room.timerSeconds,
+          serverTime: Date.now(),
+        });
+      }
+    }
+
     const auctionState = await getAuctionStateOnly(room.id);
 
     if (!auctionState || auctionState.version === knownVersion) {

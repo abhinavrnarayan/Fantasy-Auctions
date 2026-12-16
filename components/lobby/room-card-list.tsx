@@ -145,7 +145,7 @@ export function RoomCardList({ rooms }: { rooms: RoomSummary[] }) {
             animate={reduced ? undefined : { opacity: 1, y: 0 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1], delay: i * 0.04 }}
             whileHover={
-              reduced ? undefined : { y: -2, boxShadow: "0 12px 32px rgba(212, 115, 72, 0.12)" }
+              reduced ? undefined : { y: -2, boxShadow: "0 12px 32px rgba(56, 189, 248, 0.2)" }
             }
             className="room-card"
           >
@@ -163,9 +163,9 @@ export function RoomCardList({ rooms }: { rooms: RoomSummary[] }) {
                     <span
                       className="pill"
                       style={{
-                        color: "var(--accent-text)",
-                        borderColor: "rgba(212,115,72,0.34)",
-                        background: "rgba(212,115,72,0.1)",
+                        color: "var(--success-ink)",
+                        borderColor: "rgba(52, 211, 153, 0.36)",
+                        background: "rgba(52, 211, 153, 0.14)",
                       }}
                     >
                       Auction complete

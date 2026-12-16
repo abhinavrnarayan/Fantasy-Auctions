@@ -53,12 +53,12 @@ function getInitials(displayName: string | null, email: string | null): string {
 }
 
 const AVATAR_GRADIENTS = [
-  "linear-gradient(135deg, #d47348, #9a4726)",
-  "linear-gradient(135deg, #84a57d, #556e50)",
-  "linear-gradient(135deg, #c7a96b, #8a7241)",
-  "linear-gradient(135deg, #9e6a52, #634031)",
-  "linear-gradient(135deg, #6d7f74, #445249)",
-  "linear-gradient(135deg, #b85b33, #7a391e)",
+  "linear-gradient(135deg, #f5b841, #b45309)",
+  "linear-gradient(135deg, #38bdf8, #0369a1)",
+  "linear-gradient(135deg, #34d399, #047857)",
+  "linear-gradient(135deg, #fbbf24, #d97706)",
+  "linear-gradient(135deg, #0ea5e9, #1d4ed8)",
+  "linear-gradient(135deg, #10b981, #0f766e)",
 ];
 function avatarColor(id: string) {
   return AVATAR_GRADIENTS[id.charCodeAt(0) % AVATAR_GRADIENTS.length];

@@ -5,13 +5,6 @@ import { ProfileAvatarViewer } from "@/components/profile/profile-avatar-viewer"
 import { ProfileForm } from "@/components/profile/profile-form";
 import { ActionLink } from "@/components/ui/action-link";
 import { SiteLogo } from "@/components/site-logo";
-import {
-  HankoSeal,
-  KintsugiCorner,
-  KintsugiSeam,
-  SeigaihaCorner,
-  SumiLandscapeWatermark,
-} from "@/components/wabi-sabi-ornaments";
 
 export const metadata: Metadata = {
   title: "Profile",
@@ -32,7 +25,7 @@ const NOTICES: Record<string, string> = {
 
 /* Deterministic avatar background from user id */
 const COLORS = [
-  "#d47348","#84a57d","#c7a96b","#9e6a52","#6d7f74","#b85b33",
+  "#f5b841","#38bdf8","#34d399","#fbbf24","#0ea5e9","#10b981",
 ];
 function avatarBg(id: string) {
   return COLORS[id.charCodeAt(0) % COLORS.length];
@@ -80,8 +73,7 @@ export default async function ProfilePage({
 
       <div className="profile-page-grid">
         {/* ── Avatar card ── */}
-        <section className="panel profile-avatar-card wabi-surface-warm">
-          <KintsugiCorner position="top-right" />
+        <section className="panel profile-avatar-card">
           <ProfileAvatarViewer
             avatarBg={bg}
             avatarUrl={user.avatarUrl}
@@ -104,15 +96,11 @@ export default async function ProfilePage({
         </section>
 
         {/* ── Edit panel ── */}
-        <section className="panel wabi-surface-warm">
-          <SumiLandscapeWatermark variant="bamboo" />
-          <div style={{ position: "relative", zIndex: 1 }}>
-            <div style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", marginBottom: "0.5rem" }}>
-              <HankoSeal variant="leaf" size={22} />
-              <span className="eyebrow">Identity</span>
-            </div>
-            <h2 style={{ marginTop: 0 }}>Edit profile</h2>
-            <KintsugiSeam />
+        <section className="panel">
+          <div style={{ marginBottom: "0.5rem" }}>
+            <span className="eyebrow">Identity</span>
+          </div>
+          <h2 style={{ marginTop: 0 }}>Edit profile</h2>
 
             {errorKey && ERRORS[errorKey] && (
               <div role="alert" className="notice warning" style={{ marginBottom: "1rem" }}>
@@ -132,23 +120,19 @@ export default async function ProfilePage({
               initialAvatarUrl={user.avatarUrl}
               initials={initials}
             />
-          </div>
         </section>
 
         {/* ── Account info ── */}
-        <section className="panel wabi-surface-warm">
-          <SeigaihaCorner position="bottom-right" />
-          <div style={{ position: "relative", zIndex: 1 }}>
-            <h2 style={{ marginTop: 0 }}>Account details</h2>
-            <dl className="profile-details-list">
-              <dt>Email</dt>
-              <dd>{user.email ?? "—"}</dd>
-              <dt>Account ID</dt>
-              <dd className="mono" style={{ fontSize: "0.8rem" }} title="Short reference only; full ID is hidden">
-                {user.id.slice(0, 8)}…{user.id.slice(-4)}
-              </dd>
-            </dl>
-          </div>
+        <section className="panel">
+          <h2 style={{ marginTop: 0 }}>Account details</h2>
+          <dl className="profile-details-list">
+            <dt>Email</dt>
+            <dd>{user.email ?? "—"}</dd>
+            <dt>Account ID</dt>
+            <dd className="mono" style={{ fontSize: "0.8rem" }} title="Short reference only; full ID is hidden">
+              {user.id.slice(0, 8)}…{user.id.slice(-4)}
+            </dd>
+          </dl>
         </section>
       </div>
     </main>

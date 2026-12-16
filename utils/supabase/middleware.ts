@@ -47,8 +47,8 @@ export async function updateSession(request: NextRequest) {
 
   try {
     await Promise.race([
-      supabase.auth.getUser(),
-      new Promise((resolve) => setTimeout(resolve, 3_500)),
+      supabase.auth.getClaims(),
+      new Promise((resolve) => setTimeout(resolve, 2_500)),
     ]);
   } catch {
     // Allow page requests to proceed instead of stalling until Vercel's 25s limit on Auth 504s.

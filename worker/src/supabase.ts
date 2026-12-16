@@ -279,14 +279,15 @@ export async function commitResolutionToSupabase(
   await flushDirtyStateToSupabase(env, bundle);
 
   try {
-    const rpcRes = await sbFetch<Array<{ version: number }>>(
+    let expectedVersion = auctionState.version;
+    let rpcRes = await sbFetch<Array<{ version: number }>>(
       env,
       "rpc/resolve_auction_player",
       {
         method: "POST",
         body: JSON.stringify({
           p_room_id: room.id,
-          p_expected_version: auctionState.version,
+          p_expected_version: expectedVersion,
           p_next_phase: resolution.nextPhase,
           p_next_player_id: resolution.nextPlayerId,
           p_next_round: resolution.nextRound,
@@ -295,7 +296,45 @@ export async function commitResolutionToSupabase(
         }),
       },
     );
-    const row = rpcRes.data?.[0];
+    let row = rpcRes.data?.[0];
+    if (!row) {
+      // Retry only when Postgres is BEHIND this Durable Object on the SAME player (a
+      // non-dirty bundle skipped flushing). A newer version means someone else already
+      // wrote, e.g. this very sale succeeded and only its reply was lost: writing our
+      // bid then would sell the next player to the previous winner (test DB-26).
+      const curRes = await sbFetch<Array<{ version: number; current_player_id: string | null }>>(
+        env,
+        `auction_state?room_id=eq.${room.id}&select=version,current_player_id`,
+      );
+      const dbVersion = Number(curRes.data?.[0]?.version ?? 0);
+      if (
+        dbVersion > 0 &&
+        dbVersion < auctionState.version &&
+        curRes.data?.[0]?.current_player_id === auctionState.currentPlayerId
+      ) {
+        expectedVersion = auctionState.version;
+        bundle.dirty = true;
+        bundle.auctionState = { ...auctionState, version: expectedVersion };
+        await flushDirtyStateToSupabase(env, bundle);
+        rpcRes = await sbFetch<Array<{ version: number }>>(
+          env,
+          "rpc/resolve_auction_player",
+          {
+            method: "POST",
+            body: JSON.stringify({
+              p_room_id: room.id,
+              p_expected_version: expectedVersion,
+              p_next_phase: resolution.nextPhase,
+              p_next_player_id: resolution.nextPlayerId,
+              p_next_round: resolution.nextRound,
+              p_expires_at: resolution.expiresAt,
+              p_last_event: resolution.lastEvent,
+            }),
+          },
+        );
+        row = rpcRes.data?.[0];
+      }
+    }
     if (!row) {
       throw new WorkerError("Auction state changed. Refresh and retry.", 409, "VERSION_CONFLICT");
     }
@@ -528,16 +567,37 @@ export async function commitStartNextRoundToSupabase(
   const selectedPlayerIds = shuffled.map((p) => p.id);
   const expiresAt = new Date(Date.now() + room.timerSeconds * 1000).toISOString();
 
-  const res = await sbFetch<Array<Record<string, unknown>>>(env, "rpc/start_next_round", {
+  let expectedVersion = auctionState.version;
+  let res = await sbFetch<Array<Record<string, unknown>>>(env, "rpc/start_next_round", {
     method: "POST",
     body: JSON.stringify({
       p_room_id: room.id,
-      p_expected_version: auctionState.version,
+      p_expected_version: expectedVersion,
       p_player_ids: selectedPlayerIds,
       p_expires_at: expiresAt,
     }),
   });
-  const row = res.data?.[0];
+  let row = res.data?.[0];
+  if (!row) {
+    const curRes = await sbFetch<Array<{ version: number }>>(
+      env,
+      `auction_state?room_id=eq.${room.id}&select=version`,
+    );
+    const dbVersion = Number(curRes.data?.[0]?.version ?? 0);
+    if (dbVersion > 0 && dbVersion !== expectedVersion) {
+      expectedVersion = dbVersion;
+      res = await sbFetch<Array<Record<string, unknown>>>(env, "rpc/start_next_round", {
+        method: "POST",
+        body: JSON.stringify({
+          p_room_id: room.id,
+          p_expected_version: expectedVersion,
+          p_player_ids: selectedPlayerIds,
+          p_expires_at: expiresAt,
+        }),
+      });
+      row = res.data?.[0];
+    }
+  }
   if (!row) {
     throw new WorkerError("Auction state changed. Refresh and retry.", 409, "VERSION_CONFLICT");
   }

@@ -71,9 +71,9 @@ export function SiteLogo({ suffix, size = 28, compact = false, className }: Site
             style={{
               width: "6px",
               height: "6px",
-              borderRadius: "999px",
+              borderRadius: "9999px",
               background: "var(--primary)",
-              boxShadow: "0 0 0 1px rgba(199, 166, 99, 0.45)",
+              boxShadow: "0 0 8px rgba(245, 184, 65, 0.78)",
               display: "inline-block",
               flexShrink: 0,
             }}
@@ -88,9 +88,9 @@ export function SiteLogo({ suffix, size = 28, compact = false, className }: Site
                 textTransform: "uppercase",
                 color: "var(--parchment-ink)",
                 padding: "0.28em 0.68em",
-                border: "1px solid rgba(199, 166, 99, 0.48)",
+                border: "1px solid rgba(255, 255, 255, 0.22)",
                 background: "var(--surface-parchment)",
-                borderRadius: "999px",
+                borderRadius: "9999px",
                 whiteSpace: "nowrap",
               }}
             >

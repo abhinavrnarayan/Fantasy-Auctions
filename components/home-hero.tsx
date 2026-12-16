@@ -1,18 +1,15 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 
+import { INTRO_REVEAL_EVENT } from "@/components/intro-splash";
 import { ActionLink } from "@/components/ui/action-link";
 import { SiteLogo } from "@/components/site-logo";
 import { HomeLiquidSphere } from "@/components/home-liquid-sphere";
-import {
-  HankoSeal,
-  KintsugiCorner,
-  KintsugiSeam,
-  SeigaihaCorner,
-  StoneAccentDots,
-  SumiLandscapeWatermark,
-} from "@/components/wabi-sabi-ornaments";
+import ShinyText from "@/components/react-bits/ShinyText";
+import StrokeText from "@/components/react-bits/StrokeText/StrokeText";
+import Magnet from "@/components/react-bits/Magnet/Magnet";
 import { fadeUp, staggerContainer, spring } from "@/lib/animations";
 
 const HIGHLIGHTS = [
@@ -23,6 +20,29 @@ const HIGHLIGHTS = [
 
 export function HomeHero() {
   const reduced = useReducedMotion();
+  const [strokeReady, setStrokeReady] = useState(false);
+
+  useEffect(() => {
+    if (reduced) {
+      setStrokeReady(true);
+      return;
+    }
+
+    let delayTimer: number | undefined;
+    const startDraw = () => {
+      window.clearTimeout(delayTimer);
+      delayTimer = window.setTimeout(() => setStrokeReady(true), 260);
+    };
+
+    window.addEventListener(INTRO_REVEAL_EVENT, startDraw, { once: true });
+    const fallbackTimer = window.setTimeout(() => setStrokeReady(true), 2900);
+
+    return () => {
+      window.removeEventListener(INTRO_REVEAL_EVENT, startDraw);
+      window.clearTimeout(delayTimer);
+      window.clearTimeout(fallbackTimer);
+    };
+  }, [reduced]);
 
   return (
     <main className="shell home-shell">
@@ -36,21 +56,27 @@ export function HomeHero() {
           <SiteLogo suffix="Fantasy IPL" />
         </div>
         <div className="button-row home-nav-actions">
-          <motion.div whileHover={reduced ? undefined : { scale: 1.02 }} whileTap={reduced ? undefined : { scale: 0.98 }} transition={spring.snappy}>
-            <ActionLink className="button ghost" href="/login" pendingLabel="Opening…">
-              Sign in
-            </ActionLink>
-          </motion.div>
-          <motion.div whileHover={reduced ? undefined : { scale: 1.02 }} whileTap={reduced ? undefined : { scale: 0.98 }} transition={spring.snappy}>
-            <ActionLink className="button ghost" href="/signup" pendingLabel="Opening…">
-              Create account
-            </ActionLink>
-          </motion.div>
-          <motion.div whileHover={reduced ? undefined : { scale: 1.02, y: -1 }} whileTap={reduced ? undefined : { scale: 0.98 }} transition={spring.snappy}>
-            <ActionLink className="button" href="/lobby" pendingLabel="Opening…">
-              Open lobby
-            </ActionLink>
-          </motion.div>
+          <Magnet magnetStrength={4} padding={26} scale={1.03}>
+            <motion.div whileHover={reduced ? undefined : { scale: 1.02 }} whileTap={reduced ? undefined : { scale: 0.96 }} transition={spring.snappy}>
+              <ActionLink className="button ghost" href="/login" pendingLabel="Opening…">
+                Sign in
+              </ActionLink>
+            </motion.div>
+          </Magnet>
+          <Magnet magnetStrength={4} padding={26} scale={1.03}>
+            <motion.div whileHover={reduced ? undefined : { scale: 1.02 }} whileTap={reduced ? undefined : { scale: 0.96 }} transition={spring.snappy}>
+              <ActionLink className="button ghost" href="/signup" pendingLabel="Opening…">
+                Create account
+              </ActionLink>
+            </motion.div>
+          </Magnet>
+          <Magnet magnetStrength={3.5} padding={32} scale={1.04}>
+            <motion.div whileHover={reduced ? undefined : { scale: 1.02, y: -1 }} whileTap={reduced ? undefined : { scale: 0.96 }} transition={spring.snappy}>
+              <ActionLink className="button" href="/lobby" pendingLabel="Opening…">
+                Open lobby
+              </ActionLink>
+            </motion.div>
+          </Magnet>
         </div>
       </motion.div>
 
@@ -60,35 +86,96 @@ export function HomeHero() {
         initial={reduced ? undefined : "hidden"}
         animate={reduced ? undefined : "visible"}
       >
-        <KintsugiCorner position="top-right" />
-        <SeigaihaCorner position="bottom-left" />
-        <SumiLandscapeWatermark variant="pine" />
-
         {/* Meta header row */}
         <motion.div className="hero-meta-row" variants={reduced ? undefined : fadeUp}>
           <div className="hero-eyebrow-group">
-            <HankoSeal variant="crest" size={26} />
             <span className="eyebrow">Fantasy IPL Auction Game</span>
           </div>
           <div className="hero-badge-group">
-            <span className="wabi-parchment-chip">
-              Season 2027 · Real-time auction house
+            <span className="season-badge-pill">
+              <ShinyText
+                text="Season 2027 · Real-time auction house"
+                speed={3.2}
+                color="rgba(255, 255, 255, 0.88)"
+                shineColor="#fde68a"
+              />
             </span>
-            <StoneAccentDots />
           </div>
         </motion.div>
 
         {/* Balanced desktop split / centered mobile stage */}
         <div className="hero-stage">
           <div className="hero-copy">
-            <motion.h1 variants={reduced ? undefined : fadeUp}>
-              Build your fantasy IPL team through live player auctions.
-            </motion.h1>
+            <h1
+              className="hero-stroke-heading"
+              aria-label="Build your fantasy IPL team through live player auctions."
+            >
+              {strokeReady ? (
+                <>
+                  <StrokeText
+                    text="Build your fantasy"
+                    strokeColor="#f5b841"
+                    fillColor="var(--fg1)"
+                    strokeWidth={1.35}
+                    drawDuration={1.1}
+                    fillDelay={0.14}
+                    stagger={0.032}
+                    ease="power2.out"
+                    trigger="mount"
+                    fillMode="wipe"
+                    wipeFrom="left"
+                    fontFamily="var(--font-display), sans-serif"
+                    fontSize={40}
+                    fontWeight={800}
+                    letterSpacing={-1}
+                    hoverRedraw
+                  />
+                  <StrokeText
+                    text="IPL team through"
+                    strokeColor="#38bdf8"
+                    fillColor="var(--fg1)"
+                    strokeWidth={1.35}
+                    drawDuration={1.2}
+                    fillDelay={0.18}
+                    stagger={0.032}
+                    ease="power2.out"
+                    trigger="mount"
+                    fillMode="wipe"
+                    wipeFrom="left"
+                    fontFamily="var(--font-display), sans-serif"
+                    fontSize={40}
+                    fontWeight={800}
+                    letterSpacing={-1}
+                    hoverRedraw
+                  />
+                  <StrokeText
+                    text="live player auctions."
+                    strokeColor="#f5b841"
+                    fillColor="var(--fg1)"
+                    strokeWidth={1.35}
+                    drawDuration={1.3}
+                    fillDelay={0.22}
+                    stagger={0.032}
+                    ease="power2.out"
+                    trigger="mount"
+                    fillMode="wipe"
+                    wipeFrom="left"
+                    fontFamily="var(--font-display), sans-serif"
+                    fontSize={40}
+                    fontWeight={800}
+                    letterSpacing={-1}
+                    hoverRedraw
+                  />
+                </>
+              ) : (
+                <span aria-hidden="true" style={{ opacity: 0 }}>
+                  Build your fantasy IPL team through live player auctions.
+                </span>
+              )}
+            </h1>
             <motion.p className="subtle hero-lead" variants={reduced ? undefined : fadeUp}>
               SFL Fantasy League — private rooms, real-time bidding, and live IPL match scoring.
             </motion.p>
-
-            <KintsugiSeam />
 
             <motion.div className="hero-highlights" variants={reduced ? undefined : fadeUp}>
               {HIGHLIGHTS.map(({ index, label }) => (

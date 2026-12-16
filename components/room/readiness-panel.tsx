@@ -241,7 +241,7 @@ export function ReadinessPanel({
             marginBottom: "1rem",
             padding: "0.9rem",
             background: "var(--surface-inset)",
-            borderColor: "rgba(212,115,72,0.28)",
+            borderColor: "rgba(56, 189, 248, 0.3)",
           }}
         >
           <div style={{ display: "grid", gap: "0.9rem" }}>
@@ -412,7 +412,7 @@ export function ReadinessPanel({
             style={{
               padding: "0.95rem 1rem",
               background: "var(--surface-inset)",
-              borderColor: "rgba(212,115,72,0.3)",
+              borderColor: "rgba(56, 189, 248, 0.34)",
               display: "grid",
               gap: "0.75rem",
             }}
