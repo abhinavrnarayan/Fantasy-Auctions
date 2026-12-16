@@ -38,8 +38,7 @@ export function RouteBackground() {
       mouseRepulsion={false}
       clickWarp={false}
       intro={false}
-      transparent={false}
-      backgroundColor={isLight ? "#eef2fb" : "#05070e"}
+      transparent
       lightMode={isLight}
       starColors={
         isLight

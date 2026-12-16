@@ -118,41 +118,112 @@ export async function syncUserProfileFromAuthUser(user: User) {
 // cache(): the layout and the page both ask within one render; do the work once.
 export const getSessionUser = cache(loadSessionUser);
 
+const AUTH_TIMEOUT_MS = 3_500;
+
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error("Auth lookup timed out.")), ms),
+    ),
+  ]);
+}
+
 async function loadSessionUser() {
   if (!hasBrowserSupabaseEnv) {
     return null;
   }
 
   const supabase = await createSupabaseServerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  let userId: string | null = null;
+  let claimsEmail: string | null = null;
+  let claimsMeta: Record<string, unknown> = {};
+  let resolvedUser: User | null = null;
 
-  if (!user) {
-    return null;
+  try {
+    const { data, error } = await withTimeout(supabase.auth.getClaims(), AUTH_TIMEOUT_MS);
+    if (error) {
+      throw error;
+    }
+    const claims = data?.claims as Record<string, unknown> | undefined;
+    userId = typeof claims?.sub === "string" ? claims.sub : null;
+    if (!userId) {
+      return null;
+    }
+    claimsEmail = typeof claims?.email === "string" ? claims.email : null;
+    claimsMeta =
+      claims?.user_metadata && typeof claims.user_metadata === "object"
+        ? (claims.user_metadata as Record<string, unknown>)
+        : {};
+  } catch {
+    try {
+      const {
+        data: { user },
+      } = await withTimeout(supabase.auth.getUser(), AUTH_TIMEOUT_MS);
+      if (!user) {
+        return null;
+      }
+      resolvedUser = user;
+      userId = user.id;
+    } catch {
+      return null;
+    }
   }
 
   if (!hasSecretKeyEnv) {
-    return mapAuthUser(user);
+    if (resolvedUser) {
+      return mapAuthUser(resolvedUser);
+    }
+    return {
+      id: userId,
+      email: claimsEmail,
+      displayName:
+        (typeof claimsMeta.full_name === "string" && claimsMeta.full_name) ||
+        (typeof claimsMeta.name === "string" && claimsMeta.name) ||
+        (typeof claimsMeta.user_name === "string" && claimsMeta.user_name) ||
+        null,
+      avatarUrl: typeof claimsMeta.avatar_url === "string" ? claimsMeta.avatar_url : null,
+    } satisfies UserProfile;
   }
 
   const admin = getSupabaseAdminClient();
   const { data: profile, error } = await admin
     .from("users")
     .select("id, email, display_name, avatar_url")
-    .eq("id", user.id)
+    .eq("id", userId)
     .maybeSingle();
 
   if (error) {
     if (isMissingSupabaseTableError(error.message)) {
-      return mapAuthUser(user);
+      if (resolvedUser) return mapAuthUser(resolvedUser);
+      return {
+        id: userId,
+        email: claimsEmail,
+        displayName:
+          (typeof claimsMeta.full_name === "string" && claimsMeta.full_name) ||
+          (typeof claimsMeta.name === "string" && claimsMeta.name) ||
+          (typeof claimsMeta.user_name === "string" && claimsMeta.user_name) ||
+          null,
+        avatarUrl: typeof claimsMeta.avatar_url === "string" ? claimsMeta.avatar_url : null,
+      } satisfies UserProfile;
     }
 
     throw new AppError(error.message, 500, "USER_FETCH_FAILED");
   }
 
   if (!profile) {
-    return syncUserProfileFromAuthUser(user);
+    if (!resolvedUser) {
+      try {
+        const {
+          data: { user },
+        } = await withTimeout(supabase.auth.getUser(), AUTH_TIMEOUT_MS);
+        if (!user) return null;
+        resolvedUser = user;
+      } catch {
+        return null;
+      }
+    }
+    return syncUserProfileFromAuthUser(resolvedUser);
   }
 
   return {
