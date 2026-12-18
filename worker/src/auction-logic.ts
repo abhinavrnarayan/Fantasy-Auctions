@@ -60,6 +60,7 @@ export interface SquadEntry {
   playerId: string;
   purchasePrice: number;
   acquiredInRound: number;
+  isRetained?: boolean;
   createdAt: string;
 }
 

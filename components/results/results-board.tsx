@@ -282,7 +282,7 @@ export function ResultsBoard({ snapshot }: { snapshot: ResultsSnapshot }) {
                           role={entry.player?.role ?? ""}
                         />
                         <div className="subtle" style={{ fontSize: "0.78rem", marginTop: "0.25rem" }}>
-                          Bought for {formatCurrencyShort(entry.purchasePrice)}
+                          {entry.isRetained ? "Retained at" : "Bought for"} {formatCurrencyShort(entry.purchasePrice)}
                         </div>
                       </div>
                       <div className="results-player-points">{entry.points} pts</div>

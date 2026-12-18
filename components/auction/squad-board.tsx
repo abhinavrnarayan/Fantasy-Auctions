@@ -89,6 +89,7 @@ function PlayerRow({
         <span className="squad-player-name">
           <PlayerLine card={card} name={player?.name ?? "Unknown"} role={player?.role ?? ""} size={34} />
         </span>
+        {entry.isRetained ? <span className="pill highlight" style={{ fontSize: "0.68rem", padding: "0.1rem 0.45rem" }}>Retained</span> : null}
         <span className="squad-player-price">{formatCurrencyShort(entry.purchasePrice)}</span>
         {canRelease ? (
           <button

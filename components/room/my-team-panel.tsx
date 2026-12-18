@@ -320,6 +320,7 @@ export function MyTeamPanel({
                     role={player?.role ?? ""}
                     size={42}
                   />
+                  {entry.isRetained ? <span className="pill highlight" style={{ fontSize: "0.68rem", padding: "0.1rem 0.45rem" }}>Retained</span> : null}
                   <strong
                     style={{
                       color: isAdmin ? "var(--primary-strong)" : "var(--text)",

@@ -38,6 +38,8 @@ export interface Room {
   squadSize: number;
   timerSeconds: number;
   bidIncrement: number;
+  /** Most retained players per team. 0 = a normal auction; above 0 = a re-auction room. */
+  retentionLimit: number;
   ownerId: string;
   createdAt: string;
 }
@@ -110,6 +112,8 @@ export interface SquadEntry {
   playerId: string;
   purchasePrice: number;
   acquiredInRound: number;
+  /** Kept by the team before the auction (re-auction room), not bought in it. */
+  isRetained?: boolean;
   createdAt: string;
 }
 

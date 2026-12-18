@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { createPortal } from "react-dom";
 
 import { toErrorMessage } from "@/lib/utils";
 
@@ -56,7 +57,9 @@ export function ResetRoomPanel({ roomCode }: { roomCode: string }) {
 
       {message ? <div className="notice success" style={{ marginTop: "0.75rem" }}>{message}</div> : null}
 
-      {confirmOpen ? (
+      {/* Portal: .panel has backdrop-filter, which traps a position:fixed child inside the panel,
+          under the cards drawn after it. In document.body the dialog covers the whole page. */}
+      {confirmOpen ? createPortal(
         <div className="app-modal-backdrop" onClick={() => !pending && setConfirmOpen(false)}>
           <div aria-modal="true" className="app-modal" onClick={(event) => event.stopPropagation()} role="dialog">
             <div className="app-modal-head">
@@ -76,7 +79,8 @@ export function ResetRoomPanel({ roomCode }: { roomCode: string }) {
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body,
       ) : null}
     </section>
   );

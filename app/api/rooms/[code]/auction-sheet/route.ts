@@ -1,6 +1,6 @@
 /**
  * GET /api/rooms/[code]/auction-sheet — the room's player names, IDs and team
- * members as Excel, for every member. It is also the file the offline auction upload reads back.
+ * members as Excel, for every member. Read only; the admin imports with /excel.
  */
 import { buildAuctionSheet, type SheetLot } from "@/lib/server/auction-sheet";
 import { AppError } from "@/lib/domain/errors";

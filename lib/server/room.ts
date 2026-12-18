@@ -108,6 +108,7 @@ export function mapRoom(row: Record<string, unknown>): Room {
     squadSize: Number(row.squad_size),
     timerSeconds: Number(row.timer_seconds),
     bidIncrement: Number(row.bid_increment),
+    retentionLimit: Number(row.retention_limit ?? 0),
     ownerId: String(row.owner_id),
     createdAt: String(row.created_at),
   };
@@ -181,6 +182,7 @@ export function mapSquadEntry(row: Record<string, unknown>): SquadEntry {
     playerId: String(row.player_id),
     purchasePrice: Number(row.purchase_price),
     acquiredInRound: Number(row.acquired_in_round),
+    isRetained: row.is_retained === true,
     createdAt: String(row.created_at),
   };
 }
@@ -235,12 +237,16 @@ export async function getRoomMember(roomId: string, userId: string) {
   return data ? mapMember(data as Record<string, unknown>) : null;
 }
 
+// rooms!inner(*), not a list of columns: a list missed retention_limit, so a re-auction room
+// looked like a normal room to every admin route (Excel import ran as an auction result, saves
+// were refused). Naming the new column instead breaks every room route on a database without
+// migration 023. "*" gives mapRoom what the database has.
 export async function requireRoomMember(code: string, userId: string) {
   const admin = getSupabaseAdminClient();
   const { data, error } = await admin
     .from("room_members")
     .select(
-      "room_id, user_id, is_admin, is_player, users(email, display_name, avatar_url), rooms!inner(id, code, name, purse, squad_size, timer_seconds, bid_increment, owner_id, created_at)",
+      "room_id, user_id, is_admin, is_player, users(email, display_name, avatar_url), rooms!inner(*)",
     )
     .eq("user_id", userId)
     .eq("rooms.code", code.toUpperCase())

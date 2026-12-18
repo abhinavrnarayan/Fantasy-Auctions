@@ -2,12 +2,12 @@ import Link from "next/link";
 import { ActionLink } from "@/components/ui/action-link";
 import { SiteLogo } from "@/components/site-logo";
 
-import { ImportResultsForm } from "@/components/room/import-results-form";
 import { ResetRoomPanel } from "@/components/room/reset-room-panel";
+import { RetentionPanel } from "@/components/room/retention-panel";
 import { MyTeamPanel } from "@/components/room/my-team-panel";
 import { ReadinessPanel } from "@/components/room/readiness-panel";
 import { RoomInvitePanel } from "@/components/room/room-invite-panel";
-import { RoomAuctionExportButton } from "@/components/room/room-auction-export-button";
+import { RoomExcelMenu } from "@/components/room/room-excel";
 import { RoomLiveSync } from "@/components/room/room-live-sync";
 import { StartAuctionButton } from "@/components/room/start-auction-button";
 import { TeamOwnershipPanel } from "@/components/room/team-ownership-panel";
@@ -93,12 +93,9 @@ export default async function RoomPage({
         </div>
         <div className="link-row">
           {snapshot.currentMember.isAdmin ? (
-            <RoomAuctionExportButton
-              room={snapshot.room}
-              playerCards={snapshot.playerCards}
-              players={snapshot.players}
-              squads={snapshot.squads}
-              teams={snapshot.teams}
+            <RoomExcelMenu
+              mode={snapshot.room.retentionLimit > 0 && (snapshot.auctionState?.phase ?? "WAITING") === "WAITING" ? "retention" : "auction"}
+              roomCode={snapshot.room.code}
             />
           ) : null}
           <a className="button ghost" href={`/api/rooms/${snapshot.room.code}/auction-sheet`}>
@@ -154,6 +151,12 @@ export default async function RoomPage({
             <strong>{formatCurrency(snapshot.room.bidIncrement)}</strong>
             Increment
           </div>
+          {snapshot.room.retentionLimit > 0 ? (
+            <div className="stat-tile">
+              <strong>{snapshot.room.retentionLimit}</strong>
+              Most retained per team
+            </div>
+          ) : null}
         </div>
         {snapshot.auctionState?.phase === "COMPLETED" ? (
           <div className="notice success" style={{ marginTop: "1rem" }}>
@@ -360,23 +363,38 @@ export default async function RoomPage({
 
       {snapshot.currentMember.isAdmin && <ResetRoomPanel roomCode={snapshot.room.code} />}
 
-      {snapshot.currentMember.isAdmin && (
+      {snapshot.currentMember.isAdmin &&
+      snapshot.room.retentionLimit > 0 &&
+      (snapshot.auctionState?.phase ?? "WAITING") === "WAITING" ? (
         <div style={{ marginTop: "1rem" }}>
           <DrawerSection
-            title="Upload offline auction"
-            eyebrow="Excel"
+            title="Retained players"
+            eyebrow="Re-auction"
+            defaultOpen
             summary={
               <span className="subtle" style={{ fontSize: "0.82rem" }}>
-                Fill the player list with your offline auction&apos;s sales and upload it to set every team and squad.
+                Choose who each team keeps before the auction: pick, drag and drop, or import an Excel file.
+                {snapshot.teams.length === 0 ? " Create the teams first." : ""}
               </span>
             }
-            accentColor="rgba(235, 226, 212, 0.14)"
-            width="min(600px, 100vw)"
+            accentColor="rgba(245, 184, 65, 0.3)"
+            width="min(1100px, 100vw)"
           >
-            <ImportResultsForm roomCode={snapshot.room.code} />
+            {snapshot.teams.length > 0 ? (
+              <RetentionPanel
+                limit={snapshot.room.retentionLimit}
+                players={snapshot.players}
+                roomCode={snapshot.room.code}
+                squads={snapshot.squads}
+                teams={snapshot.teams}
+              />
+            ) : (
+              <div className="notice">Create the teams first. Retained players are chosen for the teams that exist.</div>
+            )}
           </DrawerSection>
         </div>
-      )}
+      ) : null}
+
 
 
 

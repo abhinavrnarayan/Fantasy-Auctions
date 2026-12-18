@@ -90,6 +90,14 @@ function toClientMessage(status: number, code: string, originalMessage: string):
     "PURSE_EXCEEDED",
     "SQUAD_FULL",
     "PHOTO_NOT_READ",
+    // Re-auction rooms with retained players (migration 023)
+    "RETENTION_REFUSED",
+    "RETENTION_INVALID",
+    "RETENTION_LIMIT_INVALID",
+    "NOT_A_REAUCTION_ROOM",
+    "NOT_A_ROOM_FILE",
+    "IMPORT_REFUSED",
+    "IMPORT_INVALID",
     // Match update timer (migration 021)
     "CRON_SECRET_MISSING",
     "TIMER_NEEDS_LIVE_SITE",

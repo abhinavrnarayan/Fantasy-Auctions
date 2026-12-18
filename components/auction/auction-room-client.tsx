@@ -1682,7 +1682,8 @@ export function AuctionRoomClient({
         ...localBids.map((b) => ({
           type: "BID" as const, id: b.id, createdAt: b.createdAt, teamId: b.teamId, playerId: b.playerId, amount: b.amount,
         })),
-        ...localSquads.map((sq) => ({
+        // A retained player was kept before the auction, so he is not a sale in the feed.
+        ...localSquads.filter((sq) => !sq.isRetained).map((sq) => ({
           type: "SOLD" as const, id: `sq-${sq.id}`, createdAt: sq.createdAt, teamId: sq.teamId, playerId: sq.playerId, amount: sq.purchasePrice,
         })),
         // An unsold lot has no bid or squad row; its status time places it in the feed.

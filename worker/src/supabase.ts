@@ -144,6 +144,7 @@ function mapSquadEntry(row: Record<string, unknown>): SquadEntry {
     playerId: String(row.player_id),
     purchasePrice: Number(row.purchase_price),
     acquiredInRound: Number(row.acquired_in_round),
+    isRetained: row.is_retained === true,
     createdAt: String(row.created_at),
   };
 }

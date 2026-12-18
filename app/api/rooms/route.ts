@@ -17,6 +17,10 @@ export async function POST(request: Request) {
     const input = await readJson(request, createRoomSchema);
     const admin = getSupabaseAdminClient();
     const { season } = await getPoolSettings();
+    const retentionLimit = input.retentionLimit ?? 0;
+    if (retentionLimit > input.squadSize) {
+      throw new AppError("Retained players per team cannot be more than the squad size.", 400, "RETENTION_LIMIT_INVALID");
+    }
 
     let roomRow: Record<string, unknown> | null = null;
 
@@ -31,6 +35,8 @@ export async function POST(request: Request) {
           squad_size: input.squadSize,
           timer_seconds: input.timerSeconds,
           bid_increment: input.bidIncrement,
+          // Only sent for a re-auction room, so a normal room still works before migration 023.
+          ...(retentionLimit > 0 ? { retention_limit: retentionLimit } : {}),
           owner_id: authUser.id,
           season,
         })

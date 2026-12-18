@@ -20,7 +20,9 @@ export function RouteBackground() {
     );
   }
 
-  const isLight = theme === "light";
+  // The starfield draws dark stars with dark glows on a light page; the light theme has its
+  // own daylight background instead (globals.css .daylight-layer).
+  if (theme === "light") return <div className="daylight-layer" aria-hidden="true" />;
 
   return (
     <Galaxy
@@ -39,12 +41,7 @@ export function RouteBackground() {
       clickWarp={false}
       intro={false}
       transparent
-      lightMode={isLight}
-      starColors={
-        isLight
-          ? ["#0f172a", "#b45309", "#0369a1", "#334155"]
-          : ["#ffffff", "#fde68a", "#bae6fd", "#f5b841"]
-      }
+      starColors={["#ffffff", "#fde68a", "#bae6fd", "#f5b841"]}
     />
   );
 }

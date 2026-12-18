@@ -6,6 +6,8 @@ export const createRoomSchema = z.object({
   squadSize: z.coerce.number().int().min(1).max(40),
   timerSeconds: z.coerce.number().int().min(5).max(180),
   bidIncrement: z.coerce.number().int().positive().max(10000000),
+  /** Most retained players per team. 0 (the default) = a normal auction. */
+  retentionLimit: z.coerce.number().int().min(0).max(15).default(0),
 });
 
 export const joinRoomSchema = z.object({

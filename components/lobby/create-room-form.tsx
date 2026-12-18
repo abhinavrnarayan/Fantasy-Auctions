@@ -12,6 +12,7 @@ const defaultForm = {
   squadSize: 18,
   timerSeconds: 20,
   bidIncrement: 1_000_000,
+  retentionLimit: 0,
 };
 
 export function CreateRoomForm() {
@@ -74,6 +75,63 @@ export function CreateRoomForm() {
         />
       </div>
 
+      <div className="field">
+        <span className="label" id="room-type-label">Room type</span>
+        <div aria-labelledby="room-type-label" role="radiogroup" style={{ display: "flex", gap: "0.6rem", flexWrap: "wrap" }}>
+          <button
+            aria-checked={form.retentionLimit === 0}
+            className={form.retentionLimit === 0 ? "button" : "button ghost"}
+            onClick={() => setForm((f) => ({ ...f, retentionLimit: 0 }))}
+            role="radio"
+            style={{ minHeight: 44 }}
+            type="button"
+          >
+            Fresh auction
+          </button>
+          <button
+            aria-checked={form.retentionLimit > 0}
+            className={form.retentionLimit > 0 ? "button" : "button ghost"}
+            onClick={() => setForm((f) => ({ ...f, retentionLimit: f.retentionLimit > 0 ? f.retentionLimit : Math.min(6, f.squadSize) }))}
+            role="radio"
+            style={{ minHeight: 44 }}
+            type="button"
+          >
+            Re-auction with retained players
+          </button>
+        </div>
+        {form.retentionLimit > 0 ? (
+          <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", marginTop: "0.5rem" }}>
+            <span className="subtle">Most retained players per team</span>
+            <button
+              aria-label="Fewer retained players"
+              className="button ghost"
+              disabled={form.retentionLimit <= 1}
+              onClick={() => setForm((f) => ({ ...f, retentionLimit: f.retentionLimit - 1 }))}
+              style={{ minHeight: 44, minWidth: 44, padding: 0 }}
+              type="button"
+            >
+              −
+            </button>
+            <strong data-testid="retention-limit" style={{ minWidth: 24, textAlign: "center" }}>{form.retentionLimit}</strong>
+            <button
+              aria-label="More retained players"
+              className="button ghost"
+              disabled={form.retentionLimit >= Math.min(15, form.squadSize)}
+              onClick={() => setForm((f) => ({ ...f, retentionLimit: f.retentionLimit + 1 }))}
+              style={{ minHeight: 44, minWidth: 44, padding: 0 }}
+              type="button"
+            >
+              +
+            </button>
+          </div>
+        ) : null}
+        {form.retentionLimit > 0 ? (
+          <div className="subtle" style={{ fontSize: "0.82rem", marginTop: "0.3rem" }}>
+            After the teams join, you choose who each team keeps. Retained players leave the pool and their price comes off the team purse.
+          </div>
+        ) : null}
+      </div>
+
       <div className="form-grid two">
         <div className="field">
           <label htmlFor="room-purse">Purse</label>
@@ -125,6 +183,7 @@ export function CreateRoomForm() {
               setForm((current) => ({
                 ...current,
                 squadSize: Number(event.target.value),
+                retentionLimit: current.retentionLimit > 0 ? Math.max(1, Math.min(current.retentionLimit, Number(event.target.value) || 1)) : 0,
               }))
             }
           />
